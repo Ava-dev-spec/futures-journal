@@ -1328,9 +1328,9 @@
             <div>
               <h3 class="text-sm sm:text-base font-bold flex items-center gap-2" style="color: #065f46;">
                 <i class="fa-solid fa-trophy text-amber-500"></i>
-                <span>英语世界 133 位实盘验证期货与衍生品交易员全谱</span>
+                <span id="championArchiveHeading">英语世界 170 位实盘验证期货与衍生品交易员全谱</span>
               </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">收录 7 大实战流派（锦标赛冠军 / 交易所席位 / 电子盘订单流 / 审计 CTA / 金融怪杰 / 海龟原班）与终章 10 条执行铁律</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">收录 7 大实战流派（场内/自营盘口、电子盘订单流、锦标赛冠军、审计对冲基金、稳健长青 CTA、海龟原班）与终章 10 条执行铁律</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="toggleChampionStarFilter()" id="btnChampionStarFilter" class="px-3 py-1.5 rounded-lg text-xs font-medium border bg-slate-900 text-slate-400 border-slate-800 transition flex items-center gap-1.5">
@@ -1349,7 +1349,7 @@
               <i class="fa-solid fa-magnifying-glass text-emerald-600/70 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
               <input type="text" id="championQuickSearch" oninput="renderChampionQuotes()" placeholder="快速搜索：交易员中英文名、编号(#001)、订单流、DOM、Gamma、海龟、NQ、国债..." class="w-full rounded-lg pl-8 pr-3 py-2 text-xs focus:outline-none">
             </div>
-            <span id="championResultHint" class="text-[11px] font-medium shrink-0 px-2" style="color: #2f604f;">正在加载 133 位实盘验证交易员...</span>
+            <span id="championResultHint" class="text-[11px] font-medium shrink-0 px-2" style="color: #2f604f;">正在加载 170 位实盘验证交易员...</span>
           </div>
 
           <!-- 7 大流派 + 终章十条铁律 筛选 Pills -->
@@ -1960,10 +1960,10 @@
       setupLightboxInteractions();
     });
 
-    // 加载英语世界 133 位实盘验证期货交易员全谱（静态 JSON，不占用浏览器 localStorage 额度）
+    // 加载英语世界实盘验证期货交易员全谱（静态 JSON，不占用浏览器 localStorage 额度）
     async function loadRemoteChampions() {
       try {
-        const res = await fetch('./data/champions-133.json?v=20261222v1');
+        const res = await fetch('./data/champions-133.json?v=20261222v2');
         if (!res.ok) return;
         const payload = await res.json();
         if (payload && Array.isArray(payload.traders)) {
@@ -4247,6 +4247,10 @@
       if (!pillsEl || !listEl) return;
 
       const allTraders = getAllChampions();
+      const headingEl = document.getElementById('championArchiveHeading');
+      if (headingEl && allTraders.length > 0) {
+        headingEl.innerText = `英语世界 ${allTraders.length} 位实盘验证期货与衍生品交易员全谱`;
+      }
       const catStyleMap = {
         '盘口直觉与日内短线狙击派': { bg: '#e0f2fe', color: '#0369a1', border: '#7dd3fc', icon: 'fa-bolt', short: '盘口日内短线' },
         '电子盘订单流与波动率做市派': { bg: '#cffafe', color: '#0e7490', border: '#67e8f9', icon: 'fa-layer-group', short: '订单流与波动率' },
@@ -4337,7 +4341,7 @@
             <h4 class="font-bold text-sm flex items-center gap-2" style="color: #92400e;">
               <i class="fa-solid fa-scroll"></i> 终章：跨流派共通的十条执行铁律（Universal Execution Laws）
             </h4>
-            <p class="text-xs mt-1 leading-relaxed" style="color: #78350f;">尽管这 133 位交易员横跨 1970 年代场内交易池与 2026 年电子订单流/波动率市场，且风格涵盖秒级剥头皮至数年宏观趋势，但实盘审计与公开访谈显示，他们在核心风控与执行纪律上高度收敛于以下十条铁律：</p>
+            <p class="text-xs mt-1 leading-relaxed" style="color: #78350f;">尽管这 ${allTraders.length} 位实盘验证交易员横跨 1970 年代场内交易池与 2026 年电子订单流/波动率市场，且风格涵盖秒级剥头皮至数年宏观趋势，但实盘审计与公开访谈显示，他们在核心风控与执行纪律上高度收敛于以下十条铁律：</p>
           </div>
           ${filteredLaws.map(law => `
             <div class="study-note-card p-5 rounded-xl flex items-start gap-4">
