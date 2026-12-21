@@ -1818,11 +1818,12 @@
         let changed = false;
         const existingById = new Map(studyNotes.map(n => [n.id, n]));
 
-        // 按顺序合并新论文（保留用户在本地已改过的掌握状态或编辑内容）
+        // 按顺序合并新论文（保留用户在本地已改过的掌握状态，同时自动同步最新排版内容）
         remoteList.forEach(item => {
           if (!item || !item.title) return;
           const id = item.id || `paper-${item.date || getLocalDateStr()}-${item.title.slice(0, 16)}`;
-          if (!existingById.has(id)) {
+          const existing = existingById.get(id);
+          if (!existing) {
             studyNotes.unshift({
               id,
               date: item.date || getLocalDateStr(),
@@ -1840,6 +1841,14 @@
               autoSynced: true
             });
             changed = true;
+          } else if (existing.autoSynced) {
+            const fields = ['title', 'originalTitle', 'source', 'practicalImpact', 'summary', 'actionItems'];
+            fields.forEach(f => {
+              if (item[f] && existing[f] !== item[f]) {
+                existing[f] = item[f];
+                changed = true;
+              }
+            });
           }
         });
 

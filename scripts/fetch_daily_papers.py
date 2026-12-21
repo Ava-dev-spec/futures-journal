@@ -3,8 +3,16 @@
 每天自动从 arXiv 抓取最新英文期货/交易微观结构/期权/波动率相关论文，
 调用 Gemini API 翻译总结成面向手工期货交易员的大白话干货，
 并追加写入仓库的 data/daily-papers.json（自动去重）。
+
+用法：
+  日常云端运行（拉取最新 2 篇记在今天）：
+    python scripts/fetch_daily_papers.py
+  历史补录（按实际发布日期补录过去 30 天高相关论文）：
+    python scripts/fetch_daily_papers.py --backfill-days 30 --per-day 1
 """
 
+import argparse
+import concurrent.futures
 import datetime
 import json
 import os
@@ -12,19 +20,13 @@ import re
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections import defaultdict
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = REPO_ROOT / "data" / "daily-papers.json"
-
-ARXIV_API_URL = (
-    "https://export.arxiv.org/api/query?"
-    "search_query=(cat:q-fin.TR+OR+cat:q-fin.ST+OR+cat:q-fin.RM+OR+cat:q-fin.PM)"
-    "&sortBy=submittedDate&sortOrder=descending&max_results=45"
-)
 
 # 与期货手工交易高度相关的关键词及权重
 RELEVANCE_KEYWORDS = {
@@ -65,8 +67,8 @@ RELEVANCE_KEYWORDS = {
 
 # 按优先级排列的可用 Gemini 模型列表（自动容错回退）
 GEMINI_MODELS = [
-    "gemini-3.5-flash",
     "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
     "gemini-3-flash-preview",
     "gemini-flash-latest",
 ]
@@ -74,17 +76,50 @@ GEMINI_MODELS = [
 MAX_PAPERS_PER_RUN = int(os.environ.get("MAX_PAPERS_PER_RUN", "2"))
 
 
-def get_beijing_today_str() -> str:
+def get_beijing_today() -> datetime.date:
     tz_bj = datetime.timezone(datetime.timedelta(hours=8))
-    return datetime.datetime.now(tz_bj).strftime("%Y-%m-%d")
+    return datetime.datetime.now(tz_bj).date()
 
 
-def fetch_arxiv_candidates() -> list[dict]:
+def format_multiline_field(val) -> str:
+    """将模型返回的字符串或列表统一规范为清晰编号文本，避免出现 ['...']。"""
+    if isinstance(val, list):
+        lines = []
+        for idx, item in enumerate(val, start=1):
+            text = str(item).strip()
+            if not text:
+                continue
+            if re.match(r"^\d+[\.、\)]", text):
+                lines.append(text)
+            else:
+                lines.append(f"{idx}. {text}")
+        return "\n".join(lines)
+    if val is None:
+        return ""
+    text = str(val).strip()
+    # 兼容清理历史 Python list 字符串格式
+    if text.startswith("['") and text.endswith("']"):
+        try:
+            import ast
+            parsed = ast.literal_eval(text)
+            if isinstance(parsed, list):
+                return format_multiline_field(parsed)
+        except Exception:
+            pass
+    return text
+
+
+def fetch_arxiv_candidates(max_results: int = 50) -> list[dict]:
+    url = (
+        "https://export.arxiv.org/api/query?"
+        "search_query=(cat:q-fin.TR+OR+cat:q-fin.ST+OR+cat:q-fin.RM+OR+cat:q-fin.PM)"
+        f"&sortBy=submittedDate&sortOrder=descending&max_results={max_results}"
+    )
     req = urllib.request.Request(
-        ARXIV_API_URL,
+        url,
         headers={"User-Agent": "TradeLogPro-DailyPaperBot/1.0 (https://github.com/Ava-dev-spec/futures-journal)"},
     )
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with urllib.request.urlopen(req, timeout=45) as resp:
         xml_bytes = resp.read()
 
     root = ET.fromstring(xml_bytes)
@@ -103,7 +138,6 @@ def fetch_arxiv_candidates() -> list[dict]:
         if not title or not summary:
             continue
 
-        # 转为标准 https://arxiv.org/abs/... 链接
         abs_url = raw_id.replace("http://", "https://")
         arxiv_id_match = re.search(r"abs/([^v]+)", abs_url)
         arxiv_code = arxiv_id_match.group(1) if arxiv_id_match else abs_url
@@ -126,7 +160,6 @@ def fetch_arxiv_candidates() -> list[dict]:
             }
         )
 
-    entries.sort(key=lambda x: (x["score"], x["published"]), reverse=True)
     return entries
 
 
@@ -140,13 +173,13 @@ def call_gemini_summarize(paper: dict, api_key: str) -> dict:
 - 发布日期：{paper['published']}
 - 英文摘要：{paper['abstract']}
 
-请严格只返回合法的 JSON 对象（不要 markdown 代码块包裹，不要额外文字），包含以下 5 个字段：
+请严格只返回合法的 JSON 对象（不要 markdown 代码块包裹，不要额外文字），所有字符串字段请用纯文本换行分点，包含以下 5 个字段：
 {{
-  "title": "一句通俗直白的中文标题（20-35字，一眼看懂核心结论）",
+  "title": "一句通俗直白的中文标题（18-32字，一眼看懂核心结论）",
   "tags": ["期货论文", "核心标签1", "核心标签2", "核心标签3"],
-  "practicalImpact": "【最重要的部分】完全用接地气的大白话写（不要堆砌晦涩数学公式和学术黑话），直接告诉做手工期货交易的我：这篇论文对我看盘、入场时机、止损避坑、仓位节奏、或者识别假突破/流动性陷阱到底有什么具体帮助？分 2-3 点讲透。",
-  "summary": "简明扼要分点总结这篇论文研究的核心问题、用了什么市场数据/方法、得出了哪 2-3 条最关键的实证结论。",
-  "actionItems": "给出 2-3 条我今天/明天盘中就能直接对照观察、或写进交易检查表的具体落地动作。"
+  "practicalImpact": "【最重要的部分】完全用接地气的大白话写（不要堆砌晦涩公式和学术黑话），直接告诉做手工期货交易的我：这篇论文对我看盘、入场时机、止损避坑、仓位节奏、或识别流动性陷阱到底有什么具体帮助？分 2-3 点（用 1. 2. 3. 换行）讲透。",
+  "summary": "简明扼要分点总结这篇论文研究的核心问题、用了什么市场数据/方法、得出了哪 2-3 条最关键的实证结论（用 1. 2. 3. 换行）。",
+  "actionItems": "给出 2-3 条盘中就能直接对照观察、或写进交易检查表的具体落地动作（纯字符串，用 1. 2. 3. 换行，不要返回数组）。"
 }}"""
 
     payload = {
@@ -161,7 +194,7 @@ def call_gemini_summarize(paper: dict, api_key: str) -> dict:
     last_err = None
     for model in GEMINI_MODELS:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        for attempt in range(2):
+        for attempt in range(3):
             req = urllib.request.Request(
                 url,
                 data=body,
@@ -175,12 +208,11 @@ def call_gemini_summarize(paper: dict, api_key: str) -> dict:
                 with urllib.request.urlopen(req, timeout=45) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 raw_text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-                # 兜底清理可能存在的 markdown 代码块
                 raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
                 raw_text = re.sub(r"\s*```$", "", raw_text)
                 parsed = json.loads(raw_text)
                 if parsed.get("title") and parsed.get("practicalImpact"):
-                    print(f"[OK] 使用模型 {model} 完成总结: {parsed['title']}")
+                    print(f"[OK] ({model}) {paper['published']} -> {parsed['title']}")
                     return parsed
             except urllib.error.HTTPError as e:
                 err_body = ""
@@ -188,13 +220,14 @@ def call_gemini_summarize(paper: dict, api_key: str) -> dict:
                     err_body = e.read().decode("utf-8", errors="ignore")
                 except Exception:
                     pass
-                last_err = f"{model} HTTP {e.code}: {err_body[:200]}"
+                last_err = f"{model} HTTP {e.code}: {err_body[:180]}"
                 if e.code in (429, 500, 503):
-                    time.sleep(3)
+                    time.sleep(2 * (attempt + 1))
                     continue
                 break
             except Exception as e:
                 last_err = f"{model} Error: {e}"
+                time.sleep(1)
                 break
 
     raise RuntimeError(f"所有 Gemini 模型调用均失败: {last_err}")
@@ -218,61 +251,115 @@ def save_papers(items: list[dict]) -> None:
         f.write("\n")
 
 
+def build_entry(paper: dict, result: dict, date_str: str) -> dict:
+    orig_label = f"{paper['title']} ({paper['authors']}, {paper['published']})"
+    return {
+        "id": f"paper-{date_str}-{paper['arxiv_code'].replace('/', '_').replace('.', '_')}",
+        "date": date_str,
+        "title": str(result.get("title", paper["title"])).strip(),
+        "originalTitle": orig_label,
+        "category": "论文研读",
+        "tags": result.get("tags") if isinstance(result.get("tags"), list) else ["期货论文", "AI研读"],
+        "source": paper["url"],
+        "practicalImpact": format_multiline_field(result.get("practicalImpact", "")),
+        "summary": format_multiline_field(result.get("summary", "")),
+        "actionItems": format_multiline_field(result.get("actionItems", "")),
+        "images": [],
+    }
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Fetch & summarize daily English futures papers")
+    parser.add_argument("--backfill-days", type=int, default=0, help="补录过去 N 天按实际发布日期分布的高相关论文")
+    parser.add_argument("--per-day", type=int, default=1, help="历史补录时每天最多收录几篇")
+    parser.add_argument("--max-total", type=int, default=30, help="历史补录总篇数上限")
+    args = parser.parse_args()
+
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         print("错误：未检测到环境变量 GEMINI_API_KEY，请在 GitHub Repository Secrets 中配置。", file=sys.stderr)
         return 1
 
-    today_str = get_beijing_today_str()
+    today = get_beijing_today()
+    today_str = today.strftime("%Y-%m-%d")
+
     existing = load_existing_papers()
+    # 顺手规范已有条目的字段格式
+    for item in existing:
+        for k in ("practicalImpact", "summary", "actionItems"):
+            if k in item:
+                item[k] = format_multiline_field(item[k])
+
     existing_sources = {item.get("source", "").strip() for item in existing}
     existing_orig_titles = {item.get("originalTitle", "").strip().lower() for item in existing}
 
-    print(f"[INFO] 正在从 arXiv 获取最新英文期货/交易论文（北京时间日期：{today_str}）...")
-    candidates = fetch_arxiv_candidates()
-    print(f"[INFO] 共获取 {len(candidates)} 篇候选论文，开始筛选未收录的高相关论文...")
+    if args.backfill_days > 0:
+        cutoff = (today - datetime.timedelta(days=args.backfill_days)).strftime("%Y-%m-%d")
+        print(f"[INFO] 补录模式：抓取过去 {args.backfill_days} 天（{cutoff} ~ {today_str}）高相关英文期货/交易论文...")
+        candidates = fetch_arxiv_candidates(max_results=260)
+        print(f"[INFO] 共获取 {len(candidates)} 篇候选论文。")
 
-    fresh_selected = []
-    for p in candidates:
-        orig_label = f"{p['title']} ({p['authors']}, {p['published']})"
-        if p["url"] in existing_sources or orig_label.lower() in existing_orig_titles:
-            continue
-        # 优先选择相关度分值 > 0 的论文
-        if p["score"] > 0:
-            fresh_selected.append((p, orig_label))
-        if len(fresh_selected) >= MAX_PAPERS_PER_RUN:
-            break
+        by_date = defaultdict(list)
+        for p in candidates:
+            if p["published"] < cutoff:
+                continue
+            orig_label = f"{p['title']} ({p['authors']}, {p['published']})"
+            if p["url"] in existing_sources or orig_label.lower() in existing_orig_titles:
+                continue
+            if p["score"] >= 6:
+                by_date[p["published"]].append(p)
 
-    if not fresh_selected:
-        print("[INFO] 暂无新的未收录高相关论文，跳过本次更新。")
-        return 0
+        selected = []
+        for d in sorted(by_date.keys(), reverse=True):
+            day_list = sorted(by_date[d], key=lambda x: x["score"], reverse=True)
+            for p in day_list[: args.per_day]:
+                selected.append((p, d))
+                if len(selected) >= args.max_total:
+                    break
+            if len(selected) >= args.max_total:
+                break
 
-    added = []
-    for idx, (paper, orig_label) in enumerate(fresh_selected, start=1):
-        print(f"[INFO] ({idx}/{len(fresh_selected)}) 正在总结：{paper['title']} (score={paper['score']})")
-        result = call_gemini_summarize(paper, api_key)
-        entry = {
-            "id": f"paper-{today_str}-{paper['arxiv_code'].replace('/', '_').replace('.', '_')}",
-            "date": today_str,
-            "title": result.get("title", paper["title"]).strip(),
-            "originalTitle": orig_label,
-            "category": "论文研读",
-            "tags": result.get("tags") if isinstance(result.get("tags"), list) else ["期货论文", "AI研读"],
-            "source": paper["url"],
-            "practicalImpact": str(result.get("practicalImpact", "")).strip(),
-            "summary": str(result.get("summary", "")).strip(),
-            "actionItems": str(result.get("actionItems", "")).strip(),
-            "images": [],
-        }
-        added.append(entry)
-        time.sleep(1.5)
+        print(f"[INFO] 覆盖 {len(by_date)} 个发布日，选中 {len(selected)} 篇高相关论文，开始并发调用 Gemini 总结...")
+        added = []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+            future_map = {
+                executor.submit(call_gemini_summarize, p, api_key): (p, d)
+                for p, d in selected
+            }
+            for fut in concurrent.futures.as_completed(future_map):
+                p, d = future_map[fut]
+                try:
+                    res = fut.result()
+                    added.append(build_entry(p, res, d))
+                except Exception as exc:
+                    print(f"[WARN] 跳过失败论文 {p['title']}: {exc}", file=sys.stderr)
+    else:
+        print(f"[INFO] 日常模式：获取最新英文期货/交易论文（北京时间日期：{today_str}）...")
+        candidates = fetch_arxiv_candidates(max_results=45)
+        candidates.sort(key=lambda x: (x["score"], x["published"]), reverse=True)
 
-    # 新论文插到最前面，保留全部历史记录（最多保留最近 365 篇以保证网页轻快）
+        selected = []
+        for p in candidates:
+            orig_label = f"{p['title']} ({p['authors']}, {p['published']})"
+            if p["url"] in existing_sources or orig_label.lower() in existing_orig_titles:
+                continue
+            if p["score"] > 0:
+                selected.append((p, today_str))
+            if len(selected) >= MAX_PAPERS_PER_RUN:
+                break
+
+        added = []
+        for idx, (p, d) in enumerate(selected, start=1):
+            print(f"[INFO] ({idx}/{len(selected)}) 正在总结：{p['title']} (score={p['score']})")
+            res = call_gemini_summarize(p, api_key)
+            added.append(build_entry(p, res, d))
+            time.sleep(1.5)
+
     merged = added + existing
-    merged = merged[:365]
+    merged.sort(key=lambda x: (x.get("date", ""), x.get("id", "")), reverse=True)
+    merged = merged[:500]
     save_papers(merged)
-    print(f"[DONE] 成功写入 {len(added)} 篇最新期货论文到 {DATA_FILE}，当前共 {len(merged)} 篇。")
+    print(f"[DONE] 本次新增 {len(added)} 篇论文，当前共收录 {len(merged)} 篇 -> {DATA_FILE}")
     return 0
 
 
