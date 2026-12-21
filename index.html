@@ -428,10 +428,24 @@
 
         <!-- 截图上传图片区 Image Upload Section -->
         <div>
-          <label class="block mb-1 font-medium text-slate-400">
-            <i class="fa-solid fa-image text-blue-400 mr-1"></i> 上传 K 线 / 订单流图表截图 (支持多张)
-          </label>
-          <input type="file" id="formImagesInput" accept="image/*" multiple onchange="handleImageUpload(event)" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-blue-400 hover:file:bg-slate-700 cursor-pointer bg-slate-950 rounded-lg border border-slate-800 p-1">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="font-medium text-slate-400">
+              <i class="fa-solid fa-image text-blue-400 mr-1"></i> K 线 / 订单流图表截图 (支持多张)
+            </label>
+            <div class="flex items-center gap-2">
+              <span id="pasteFeedback" class="hidden text-[11px] text-emerald-400 font-medium"></span>
+              <button type="button" onclick="pasteFromClipboard()" class="px-2.5 py-1 rounded-md bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 text-[11px] font-medium transition flex items-center gap-1">
+                <i class="fa-solid fa-paste text-[10px]"></i>
+                <span>粘贴剪贴板截图</span>
+              </button>
+            </div>
+          </div>
+          <input type="file" id="formImagesInput" accept="image/*" multiple onchange="handleImageUpload(event)" class="hidden">
+          <div id="imageDropZone" onclick="document.getElementById('formImagesInput').click()" class="w-full bg-slate-950 border border-dashed border-slate-700 hover:border-blue-500/70 hover:bg-slate-900/60 rounded-lg p-4 text-center cursor-pointer transition">
+            <i class="fa-solid fa-clipboard-check text-blue-400 text-lg mb-1"></i>
+            <p class="text-xs text-slate-300 font-medium">截图后直接按 <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[11px] text-blue-300 font-mono">Ctrl + V</kbd> 粘贴即可上传</p>
+            <p class="text-[11px] text-slate-500 mt-1">也可拖拽图片到此处，或点击选择本地文件（自动高清压缩）</p>
+          </div>
           <!-- 图片预警提示与预览列表 -->
           <div id="imagePreviewContainer" class="flex flex-wrap gap-2 mt-3"></div>
         </div>
@@ -549,6 +563,7 @@
       loadData();
       renderApp();
       setupMobileNav();
+      setupClipboardAndDrop();
     });
 
     function loadData() {
@@ -567,7 +582,13 @@
     }
 
     function saveToLocalStorage() {
-      localStorage.setItem('tradelog_trades', JSON.stringify(trades));
+      try {
+        localStorage.setItem('tradelog_trades', JSON.stringify(trades));
+        return true;
+      } catch (e) {
+        alert('本地存储空间已满（浏览器上限约 5MB）。请先点击左侧「导出备份」保存当前数据，并删除部分旧记录的截图后再试。');
+        return false;
+      }
     }
 
     function switchView(viewName) {
@@ -994,26 +1015,159 @@
       });
     }
 
-    // 图像上传与处理
-    function handleImageUpload(e) {
-      const files = Array.from(e.target.files);
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          tempFormImages.push(event.target.result);
-          renderImagePreviews();
-        };
-        reader.readAsDataURL(file);
+    // 图像上传、剪贴板粘贴、拖拽与自动压缩处理
+    function setupClipboardAndDrop() {
+      // 弹窗打开时，支持任意位置直接 Ctrl + V 粘贴图片
+      document.addEventListener('paste', (e) => {
+        const modal = document.getElementById('tradeModal');
+        if (!modal || modal.classList.contains('hidden')) return;
+
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+
+        const imageFiles = [];
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.startsWith('image/')) {
+            const file = items[i].getAsFile();
+            if (file) imageFiles.push(file);
+          }
+        }
+
+        if (imageFiles.length > 0) {
+          e.preventDefault();
+          processImageFiles(imageFiles, '已从剪贴板粘贴');
+        }
       });
+
+      // 拖拽上传支持
+      const dropZone = document.getElementById('imageDropZone');
+      if (!dropZone) return;
+
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('border-blue-500', 'bg-blue-600/10');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('border-blue-500', 'bg-blue-600/10');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
+        if (files.length > 0) {
+          processImageFiles(files, '已拖入');
+        }
+      });
+    }
+
+    async function pasteFromClipboard() {
+      if (!navigator.clipboard || !navigator.clipboard.read) {
+        showPasteFeedback('请直接按 Ctrl + V 粘贴截图', true);
+        return;
+      }
+      try {
+        const clipboardItems = await navigator.clipboard.read();
+        const imageBlobs = [];
+        for (const item of clipboardItems) {
+          const imageType = item.types.find(t => t.startsWith('image/'));
+          if (imageType) {
+            const blob = await item.getType(imageType);
+            imageBlobs.push(blob);
+          }
+        }
+        if (imageBlobs.length > 0) {
+          processImageFiles(imageBlobs, '已从剪贴板粘贴');
+        } else {
+          showPasteFeedback('剪贴板里当前没有图片', true);
+        }
+      } catch (err) {
+        showPasteFeedback('请允许剪贴板权限，或直接按 Ctrl + V', true);
+      }
+    }
+
+    function showPasteFeedback(msg, isWarn = false) {
+      const el = document.getElementById('pasteFeedback');
+      if (!el) return;
+      el.innerText = msg;
+      el.className = `text-[11px] font-medium ${isWarn ? 'text-amber-400' : 'text-emerald-400'}`;
+      el.classList.remove('hidden');
+      clearTimeout(window._pasteFeedbackTimer);
+      window._pasteFeedbackTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3000);
+    }
+
+    function handleImageUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (files.length > 0) {
+        processImageFiles(files, '已添加');
+        e.target.value = '';
+      }
+    }
+
+    function compressImageBlob(blob, maxDim = 1600, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onerror = () => resolve(event.target.result);
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const ratio = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            let compressed = canvas.toDataURL('image/webp', quality);
+            if (!compressed.startsWith('data:image/webp')) {
+              compressed = canvas.toDataURL('image/jpeg', 0.85);
+            }
+            resolve(compressed);
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function processImageFiles(files, prefixText = '已添加') {
+      let addedCount = 0;
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageBlob(file);
+          tempFormImages.push(dataUrl);
+          addedCount++;
+        } catch (err) {
+          console.error('图片处理失败:', err);
+        }
+      }
+      if (addedCount > 0) {
+        renderImagePreviews();
+        showPasteFeedback(`${prefixText} ${addedCount} 张截图`);
+      }
     }
 
     function renderImagePreviews() {
       const container = document.getElementById('imagePreviewContainer');
       container.innerHTML = tempFormImages.map((imgSrc, index) => `
-        <div class="relative w-16 h-16 group rounded-lg overflow-hidden border border-slate-700">
-          <img src="${imgSrc}" class="w-full h-full object-cover">
-          <button type="button" onclick="removeTempImage(${index})" class="absolute inset-0 bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-            <i class="fa-solid fa-trash text-xs"></i>
+        <div class="relative w-20 h-16 group rounded-lg overflow-hidden border border-slate-700">
+          <img src="${imgSrc}" onclick="openImageModal('${imgSrc}')" class="w-full h-full object-cover cursor-pointer">
+          <button type="button" onclick="removeTempImage(${index})" class="absolute top-1 right-1 w-5 h-5 rounded bg-black/75 hover:bg-rose-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition" title="删除截图">
+            <i class="fa-solid fa-xmark text-[10px]"></i>
           </button>
         </div>
       `).join('');
@@ -1151,6 +1305,7 @@
         images: [...tempFormImages]
       };
 
+      const prevTrades = [...trades];
       const existingIndex = trades.findIndex(t => t.id === id);
       if (existingIndex >= 0) {
         trades[existingIndex] = newTrade;
@@ -1158,7 +1313,10 @@
         trades.unshift(newTrade);
       }
 
-      saveToLocalStorage();
+      if (!saveToLocalStorage()) {
+        trades = prevTrades;
+        return;
+      }
       closeTradeModal();
       applyFilters();
 
