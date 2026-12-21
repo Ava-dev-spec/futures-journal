@@ -1,0 +1,42 @@
+name: Daily Futures Papers Auto-Sync
+
+on:
+  schedule:
+    # 每天 UTC 00:00 运行 = 北京时间每天早上 08:00 自动采集并上线（电脑关机也照常执行）
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    # 支持随时在 GitHub 网页或手机上手动点击「Run workflow」立即采集一次
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest English futures papers & summarize with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MAX_PAPERS_PER_RUN: '2'
+        run: python scripts/fetch_daily_papers.py
+
+      - name: Commit and push updated daily-papers.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet data/daily-papers.json; then
+            echo "No new papers to commit."
+          else
+            DATE_BJ=$(TZ='Asia/Shanghai' date +'%Y-%m-%d')
+            git add data/daily-papers.json
+            git commit -m "chore: 云端自动更新每日期货论文 ${DATE_BJ}"
+            git push
+          fi
