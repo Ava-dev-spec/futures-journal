@@ -333,31 +333,22 @@
   <!-- 隐藏的 JSON 导入 Input File -->
   <input type="file" id="importJsonInput" accept=".json,application/json" onchange="handleImportJson(event)" class="hidden">
 
-  <!-- ==================== 首页入口：三颗大圆形按钮（复盘 / 预测 / 学习） ==================== -->
-  <div id="landingPortal" class="fixed inset-0 z-40 bg-brand-darker flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto" style="background-image: radial-gradient(circle at 20% 50%, rgba(37, 99, 235, 0.18), transparent 40%), radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.14), transparent 40%), radial-gradient(circle at 80% 50%, rgba(16, 185, 129, 0.18), transparent 40%);">
+  <!-- ==================== 首页入口：三颗大圆形按钮（预测 / 复盘 / 学习） ==================== -->
+  <div id="landingPortal" class="fixed inset-0 z-40 bg-brand-darker flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto" style="background-image: radial-gradient(circle at 20% 50%, rgba(245, 158, 11, 0.16), transparent 40%), radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.18), transparent 40%), radial-gradient(circle at 80% 50%, rgba(16, 185, 129, 0.18), transparent 40%);">
     <!-- 顶部极简标题 -->
     <div class="text-center mb-10 sm:mb-14 space-y-2">
       <div class="inline-flex items-center space-x-3 mb-2">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 via-amber-500 to-emerald-500 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/25">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 via-blue-600 to-emerald-500 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/25">
           <i class="fa-solid fa-chart-line"></i>
         </div>
         <h1 class="font-bold text-slate-100 tracking-wide text-2xl sm:text-3xl">TradeLog <span class="text-xs text-blue-400 bg-blue-950 px-2 py-0.5 rounded border border-blue-800/50 align-middle">PRO</span></h1>
       </div>
-      <p class="text-xs sm:text-sm text-slate-400 tracking-wider">期货交易复盘 · 盘前预测 · 学习终端</p>
+      <p class="text-xs sm:text-sm text-slate-400 tracking-wider">盘前预测 · 盘后复盘 · 交易学习终端</p>
     </div>
 
-    <!-- 始终一排三颗大圆形按钮 -->
+    <!-- 始终一排三颗大圆形按钮：左 预测 / 中 复盘 / 右 学习 -->
     <div class="flex flex-row items-center justify-center gap-4 sm:gap-8 md:gap-14 w-full max-w-5xl">
-      <!-- 左边大圆形按钮：复盘（深蓝） -->
-      <button onclick="enterSection('review')" class="portal-orb portal-orb-blue group focus:outline-none">
-        <div class="portal-orb-icon bg-blue-500/20 border border-blue-400/40 text-blue-400 group-hover:bg-blue-600 group-hover:text-white">
-          <i class="fa-solid fa-calendar-check"></i>
-        </div>
-        <span class="portal-orb-title">复盘</span>
-        <span class="text-[10px] sm:text-xs text-slate-400 group-hover:text-blue-300 transition">日历 · 日志 · 绩效</span>
-      </button>
-
-      <!-- 中间大圆形按钮：预测（琥珀金） -->
+      <!-- 最左边大圆形按钮：预测（琥珀金） -->
       <button onclick="enterSection('forecast')" class="portal-orb portal-orb-amber group focus:outline-none">
         <div class="portal-orb-icon bg-amber-500/20 border border-amber-400/40 text-amber-400 group-hover:bg-amber-600 group-hover:text-white">
           <i class="fa-solid fa-compass"></i>
@@ -366,7 +357,16 @@
         <span class="text-[10px] sm:text-xs text-slate-400 group-hover:text-amber-300 transition">盘前计划 · 剧本 · 截图</span>
       </button>
 
-      <!-- 右边大圆形按钮：学习（翡翠绿） -->
+      <!-- 中间大圆形按钮：复盘（深蓝） -->
+      <button onclick="enterSection('review')" class="portal-orb portal-orb-blue group focus:outline-none">
+        <div class="portal-orb-icon bg-blue-500/20 border border-blue-400/40 text-blue-400 group-hover:bg-blue-600 group-hover:text-white">
+          <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <span class="portal-orb-title">复盘</span>
+        <span class="text-[10px] sm:text-xs text-slate-400 group-hover:text-blue-300 transition">日历 · 日志 · 绩效</span>
+      </button>
+
+      <!-- 最右边大圆形按钮：学习（翡翠绿） -->
       <button onclick="enterSection('study')" class="portal-orb portal-orb-green group focus:outline-none">
         <div class="portal-orb-icon bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white">
           <i class="fa-solid fa-graduation-cap"></i>
