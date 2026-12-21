@@ -44,101 +44,201 @@
     }
   </style>
 </head>
-<body class="h-screen overflow-hidden flex flex-col md:flex-row">
+<body class="h-screen overflow-hidden flex flex-col">
 
   <!-- 隐藏的 JSON 导入 Input File -->
   <input type="file" id="importJsonInput" accept=".json,application/json" onchange="handleImportJson(event)" class="hidden">
 
+  <!-- ==================== 首页入口：左右两个大圆形按钮（复盘 / 学习） ==================== -->
+  <div id="landingPortal" class="fixed inset-0 z-40 bg-brand-darker flex flex-col items-center justify-center p-6 overflow-y-auto" style="background-image: radial-gradient(circle at 30% 45%, rgba(37, 99, 235, 0.14), transparent 45%), radial-gradient(circle at 70% 45%, rgba(99, 102, 241, 0.14), transparent 45%);">
+    <!-- 顶部极简标题 -->
+    <div class="text-center mb-10 sm:mb-14 space-y-2">
+      <div class="inline-flex items-center space-x-2.5 mb-2">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/25">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <h1 class="font-bold text-slate-100 tracking-wide text-2xl sm:text-3xl">TradeLog <span class="text-xs text-blue-400 bg-blue-950 px-2 py-0.5 rounded border border-blue-800/50 align-middle">PRO</span></h1>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-400 tracking-wider">个人期货交易复盘与学习终端</p>
+    </div>
+
+    <!-- 左右两个大圆形导航按钮 -->
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-16">
+      <!-- 左边圆形按钮：复盘 -->
+      <button onclick="enterSection('review')" class="group relative w-48 h-48 sm:w-60 sm:h-60 rounded-full border-2 border-blue-500/40 hover:border-blue-400 bg-gradient-to-b from-blue-600/20 via-slate-900/90 to-slate-950 flex flex-col items-center justify-center gap-3 transition-all duration-200 hover:scale-105 shadow-2xl shadow-blue-950/60 cursor-pointer focus:outline-none">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-blue-600/20 border border-blue-500/40 group-hover:bg-blue-600 group-hover:text-white text-blue-400 flex items-center justify-center transition-all duration-200">
+          <i class="fa-solid fa-calendar-check text-2xl sm:text-3xl"></i>
+        </div>
+        <span class="text-2xl sm:text-3xl font-bold text-slate-100 tracking-widest group-hover:text-white">复盘</span>
+        <span class="text-[11px] sm:text-xs text-slate-400 group-hover:text-blue-300 transition">日历 · 日志 · 绩效</span>
+      </button>
+
+      <!-- 右边圆形按钮：学习 -->
+      <button onclick="enterSection('study')" class="group relative w-48 h-48 sm:w-60 sm:h-60 rounded-full border-2 border-indigo-500/40 hover:border-indigo-400 bg-gradient-to-b from-indigo-600/20 via-slate-900/90 to-slate-950 flex flex-col items-center justify-center gap-3 transition-all duration-200 hover:scale-105 shadow-2xl shadow-indigo-950/60 cursor-pointer focus:outline-none">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-indigo-600/20 border border-indigo-500/40 group-hover:bg-indigo-600 group-hover:text-white text-indigo-400 flex items-center justify-center transition-all duration-200">
+          <i class="fa-solid fa-graduation-cap text-2xl sm:text-3xl"></i>
+        </div>
+        <span class="text-2xl sm:text-3xl font-bold text-slate-100 tracking-widest group-hover:text-white">学习</span>
+        <span class="text-[11px] sm:text-xs text-slate-400 group-hover:text-indigo-300 transition">笔记 · 案例 · 清单</span>
+      </button>
+    </div>
+
+    <p class="mt-12 text-[11px] text-slate-600">点击左侧进入交易复盘，点击右侧进入交易学习</p>
+  </div>
+
+  <!-- 主工作区容器（进入复盘或学习后显示，完整保留原页面布局） -->
+  <div id="appWorkspace" class="hidden flex-1 flex-col md:flex-row h-full overflow-hidden">
+
   <!-- 侧边栏 Sidebar -->
-  <aside class="w-full md:w-64 bg-brand-darker border-b md:border-b-0 md:border-r border-slate-800/80 flex flex-col justify-between shrink-0 z-20">
+  <aside class="w-full md:w-64 bg-brand-darker border-b md:border-b-0 md:border-r border-slate-800/80 flex flex-col justify-between shrink-0 z-20 overflow-y-auto">
     <div>
-      <!-- 品牌 Logo -->
+      <!-- 品牌 Logo + 返回首页按钮 -->
       <div class="p-4 flex items-center justify-between border-b border-slate-800/60">
         <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/20">
+          <div id="sidebarLogoIcon" class="w-9 h-9 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/20">
             <i class="fa-solid font-bold fa-chart-line"></i>
           </div>
           <div>
             <h1 class="font-bold text-slate-100 tracking-wide text-base leading-tight">TradeLog <span class="text-xs text-blue-400 bg-blue-950 px-1.5 py-0.5 rounded border border-blue-800/50">PRO</span></h1>
-            <p class="text-xs text-slate-500">交易复盘日志</p>
+            <p id="sidebarSubtitle" class="text-xs text-slate-500">交易复盘日志</p>
           </div>
         </div>
-        <button id="mobileNavToggle" class="md:hidden text-slate-400 hover:text-white p-2">
-          <i class="fa-solid fa-bars text-lg"></i>
-        </button>
+        <div class="flex items-center gap-1">
+          <button onclick="returnToLanding()" class="text-slate-400 hover:text-white hover:bg-slate-800 p-2 rounded-lg transition" title="返回首页（切换复盘/学习）">
+            <i class="fa-solid fa-house text-sm"></i>
+          </button>
+          <button id="mobileNavToggle" class="md:hidden text-slate-400 hover:text-white p-2">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
       </div>
 
-      <!-- 视图导航 Navigation -->
-      <nav id="sidebarNav" class="p-3 space-y-1 hidden md:block">
-        <button onclick="switchView('calendar')" id="nav-calendar" class="nav-btn active w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all text-blue-400 bg-blue-600/10 border border-blue-500/20">
-          <i class="fa-solid fa-calendar-days w-5"></i>
-          <span>日历视图</span>
-        </button>
-        <button onclick="switchView('timeline')" id="nav-timeline" class="nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
-          <i class="fa-solid fa-clock-rotate-left w-5"></i>
-          <span>列表视图</span>
-        </button>
-        <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
-          <i class="fa-solid fa-chart-pie w-5"></i>
-          <span>绩效仪表盘</span>
-        </button>
-        <button onclick="switchView('rules')" id="nav-rules" class="nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
-          <i class="fa-solid fa-shield-halved w-5"></i>
-          <span>核心交易纪律</span>
-        </button>
-      </nav>
+      <div id="sidebarNav" class="hidden md:block">
+      <!-- ==================== 复盘部分侧边栏 ==================== -->
+      <div id="sidebar-review-group">
+        <!-- 视图导航 Navigation -->
+        <nav class="p-3 space-y-1">
+          <button onclick="switchView('calendar')" id="nav-calendar" class="nav-btn active w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all text-blue-400 bg-blue-600/10 border border-blue-500/20">
+            <i class="fa-solid fa-calendar-days w-5"></i>
+            <span>日历视图</span>
+          </button>
+          <button onclick="switchView('timeline')" id="nav-timeline" class="nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
+            <i class="fa-solid fa-clock-rotate-left w-5"></i>
+            <span>列表视图</span>
+          </button>
+          <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
+            <i class="fa-solid fa-chart-pie w-5"></i>
+            <span>绩效仪表盘</span>
+          </button>
+          <button onclick="switchView('rules')" id="nav-rules" class="nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
+            <i class="fa-solid fa-shield-halved w-5"></i>
+            <span>核心交易纪律</span>
+          </button>
+        </nav>
 
-      <!-- 筛选组件 Filters -->
-      <div class="px-4 py-3 hidden md:block border-t border-slate-800/60 mt-2">
-        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-3">过滤器</span>
-        
-        <div class="space-y-3 text-xs">
-          <div>
-            <label class="text-slate-400 mb-1 block">交易品种</label>
-            <select id="filterSymbol" onchange="applyFilters()" class="w-full bg-slate-900 border border-slate-800 text-slate-200 rounded-lg p-2 focus:outline-none focus:border-blue-500">
-              <option value="ALL">全部品种</option>
-              <option value="NQ">纳斯达克 (NQ)</option>
-              <option value="XAUUSD">黄金 (XAUUSD)</option>
-              <option value="BTCUSD">比特币 (BTC)</option>
-              <option value="EURUSD">欧元 (EURUSD)</option>
-            </select>
-          </div>
+        <!-- 筛选组件 Filters -->
+        <div class="px-4 py-3 border-t border-slate-800/60 mt-2">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-3">复盘过滤器</span>
+          
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="text-slate-400 mb-1 block">交易品种</label>
+              <select id="filterSymbol" onchange="applyFilters()" class="w-full bg-slate-900 border border-slate-800 text-slate-200 rounded-lg p-2 focus:outline-none focus:border-blue-500">
+                <option value="ALL">全部品种</option>
+                <option value="NQ">纳斯达克 (NQ)</option>
+                <option value="XAUUSD">黄金 (XAUUSD)</option>
+                <option value="BTCUSD">比特币 (BTC)</option>
+                <option value="EURUSD">欧元 (EURUSD)</option>
+              </select>
+            </div>
 
-          <div>
-            <label class="text-slate-400 mb-1 block">结果分类</label>
-            <select id="filterOutcome" onchange="applyFilters()" class="w-full bg-slate-900 border border-slate-800 text-slate-200 rounded-lg p-2 focus:outline-none focus:border-blue-500">
-              <option value="ALL">全部结果</option>
-              <option value="PROFIT">仅盈利交易</option>
-              <option value="LOSS">仅亏损交易</option>
-            </select>
-          </div>
+            <div>
+              <label class="text-slate-400 mb-1 block">结果分类</label>
+              <select id="filterOutcome" onchange="applyFilters()" class="w-full bg-slate-900 border border-slate-800 text-slate-200 rounded-lg p-2 focus:outline-none focus:border-blue-500">
+                <option value="ALL">全部结果</option>
+                <option value="PROFIT">仅盈利交易</option>
+                <option value="LOSS">仅亏损交易</option>
+              </select>
+            </div>
 
-          <div>
-            <label class="text-slate-400 mb-1 block">纪律执行评分</label>
-            <select id="filterRating" onchange="applyFilters()" class="w-full bg-slate-900 border border-slate-800 text-slate-200 rounded-lg p-2 focus:outline-none focus:border-blue-500">
-              <option value="ALL">全部评分</option>
-              <option value="5">5 星（完美执行）</option>
-              <option value="3_LESS">3 星或以下（有违规）</option>
-            </select>
+            <div>
+              <label class="text-slate-400 mb-1 block">纪律执行评分</label>
+              <select id="filterRating" onchange="applyFilters()" class="w-full bg-slate-900 border border-slate-800 text-slate-200 rounded-lg p-2 focus:outline-none focus:border-blue-500">
+                <option value="ALL">全部评分</option>
+                <option value="5">5 星（完美执行）</option>
+                <option value="3_LESS">3 星或以下（有违规）</option>
+              </select>
+            </div>
           </div>
         </div>
+      </div>
+
+      <!-- ==================== 学习部分侧边栏 ==================== -->
+      <div id="sidebar-study-group" class="hidden">
+        <nav class="p-3 space-y-1">
+          <button onclick="switchStudyView('notes')" id="nav-study-notes" class="study-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all text-indigo-400 bg-indigo-600/10 border border-indigo-500/20">
+            <i class="fa-solid fa-book-open w-5"></i>
+            <span>知识笔记库</span>
+          </button>
+          <button onclick="switchStudyView('tasks')" id="nav-study-tasks" class="study-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
+            <i class="fa-solid fa-list-check w-5"></i>
+            <span>待学清单</span>
+          </button>
+        </nav>
+
+        <!-- 学习过滤器 -->
+        <div class="px-4 py-3 border-t border-slate-800/60 mt-2">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-3">学习筛选</span>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="text-slate-400 mb-1 block">关键词搜索</label>
+              <input type="text" id="studySearchInput" oninput="renderStudyNotes()" placeholder="搜索标题、正文、标签..." class="w-full bg-slate-900 border border-slate-800 text-slate-200 rounded-lg p-2 focus:outline-none focus:border-indigo-500">
+            </div>
+            <div>
+              <label class="text-slate-400 mb-1 block">知识分类</label>
+              <select id="studyFilterCategory" onchange="renderStudyNotes()" class="w-full bg-slate-900 border border-slate-800 text-slate-200 rounded-lg p-2 focus:outline-none focus:border-indigo-500">
+                <option value="ALL">全部分类</option>
+                <option value="订单流与盘口">订单流与盘口</option>
+                <option value="期权墙与GEX">期权墙与 GEX</option>
+                <option value="市场结构与Setup">市场结构与 Setup</option>
+                <option value="风控与交易心理">风控与交易心理</option>
+                <option value="书籍与课程总结">书籍与课程总结</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-slate-400 mb-1 block">掌握状态</label>
+              <select id="studyFilterStatus" onchange="renderStudyNotes()" class="w-full bg-slate-900 border border-slate-800 text-slate-200 rounded-lg p-2 focus:outline-none focus:border-indigo-500">
+                <option value="ALL">全部状态</option>
+                <option value="LEARNING">学习中</option>
+                <option value="MASTERED">已掌握</option>
+                <option value="STARRED">重点收藏</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
       </div>
     </div>
 
     <!-- 底部新建按钮 & 备份导入/导出 -->
-    <div class="p-3 border-t border-slate-800/60 hidden md:block space-y-2">
-      <button onclick="openTradeModal()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-lg shadow-blue-600/20 text-sm">
+    <div class="p-3 border-t border-slate-800/60 hidden md:block space-y-2 shrink-0">
+      <button id="btnPrimaryNewTrade" onclick="openTradeModal()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-lg shadow-blue-600/20 text-sm">
         <i class="fa-solid fa-plus"></i>
         <span>记录新交易</span>
+      </button>
+      <button id="btnPrimaryNewNote" onclick="openNoteModal()" class="hidden w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-lg shadow-indigo-600/20 text-sm">
+        <i class="fa-solid fa-plus"></i>
+        <span>记录学习笔记</span>
       </button>
       
       <!-- 导入与导出按钮组 -->
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="triggerImportJson()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2 px-2 rounded-lg flex items-center justify-center space-x-1 transition border border-slate-700 hover:border-slate-600" title="从 JSON 文件恢复数据">
+        <button onclick="triggerImportJson()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2 px-2 rounded-lg flex items-center justify-center space-x-1 transition border border-slate-700 hover:border-slate-600" title="从 JSON 文件恢复全部数据">
           <i class="fa-solid fa-upload text-blue-400 mr-1"></i>
           <span>导入备份</span>
         </button>
-        <button onclick="exportData()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2 px-2 rounded-lg flex items-center justify-center space-x-1 transition border border-slate-700 hover:border-slate-600" title="导出 JSON 数据包">
+        <button onclick="exportData()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2 px-2 rounded-lg flex items-center justify-center space-x-1 transition border border-slate-700 hover:border-slate-600" title="导出复盘+学习完整 JSON 备份">
           <i class="fa-solid fa-download text-emerald-400 mr-1"></i>
           <span>导出备份</span>
         </button>
@@ -149,12 +249,12 @@
   <!-- 主内容区域 Main Area -->
   <main class="flex-1 flex flex-col h-full overflow-hidden bg-brand-darker">
     
-    <!-- 顶部 KPI Header -->
-    <header class="bg-brand-darker/80 border-b border-slate-800/80 px-6 py-4 flex-shrink-0">
+    <!-- 顶部 KPI Header：复盘模式 -->
+    <header id="header-review" class="bg-brand-darker/80 border-b border-slate-800/80 px-6 py-4 flex-shrink-0">
       <div class="flex flex-wrap items-center justify-between gap-4">
         
         <div class="flex items-center space-x-2">
-          <h2 id="viewTitle" class="text-xl font-bold text-slate-100">复盘日志</h2>
+          <h2 id="viewTitle" class="text-xl font-bold text-slate-100">日历复盘看板</h2>
           <span id="logCountBadge" class="bg-slate-800 text-blue-400 text-xs font-mono px-2 py-0.5 rounded-full border border-slate-700">0 笔</span>
         </div>
 
@@ -184,6 +284,41 @@
           </button>
           <button onclick="openTradeModal()" class="bg-blue-600 text-white p-2 rounded-lg text-sm">
             <i class="fa-solid fa-plus mr-1"></i> 新增
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 顶部 KPI Header：学习模式 -->
+    <header id="header-study" class="hidden bg-brand-darker/80 border-b border-slate-800/80 px-6 py-4 flex-shrink-0">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center space-x-2">
+          <h2 id="studyViewTitle" class="text-xl font-bold text-slate-100">知识笔记库</h2>
+          <span id="studyCountBadge" class="bg-slate-800 text-indigo-400 text-xs font-mono px-2 py-0.5 rounded-full border border-slate-700">0 篇</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-6">
+          <div class="bg-slate-900/80 border border-slate-800 px-3 py-1.5 rounded-lg flex flex-col justify-center min-w-[100px]">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider">知识笔记</span>
+            <span id="kpiStudyTotal" class="mono font-bold text-sm text-slate-100">0 篇</span>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 px-3 py-1.5 rounded-lg flex flex-col justify-center min-w-[100px]">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider">已掌握内化</span>
+            <span id="kpiStudyMastered" class="mono font-bold text-sm text-emerald-400">0 篇</span>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 px-3 py-1.5 rounded-lg flex flex-col justify-center min-w-[100px]">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider">案例截图</span>
+            <span id="kpiStudyImages" class="mono font-bold text-sm text-blue-400">0 张</span>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 px-3 py-1.5 rounded-lg flex flex-col justify-center min-w-[100px]">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider">待学完成率</span>
+            <span id="kpiStudyTaskRate" class="mono font-bold text-sm text-indigo-400">0%</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 md:hidden">
+          <button onclick="openNoteModal()" class="bg-indigo-600 text-white px-3 py-2 rounded-lg text-xs font-medium">
+            <i class="fa-solid fa-plus mr-1"></i> 新笔记
           </button>
         </div>
       </div>
@@ -339,8 +474,172 @@
         </div>
       </section>
 
+      <!-- ==================== 学习视图 1：知识笔记库 ==================== -->
+      <section id="view-study-notes" class="hidden max-w-5xl mx-auto space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" id="studyCategoryPills">
+            <!-- 动态渲染分类统计快捷标签 -->
+          </div>
+          <button onclick="openNoteModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition flex items-center gap-1.5 shadow-lg shadow-indigo-600/20">
+            <i class="fa-solid fa-plus"></i>
+            <span>新增学习笔记</span>
+          </button>
+        </div>
+
+        <div id="studyNotesList" class="space-y-4">
+          <!-- 动态渲染学习笔记卡片 -->
+        </div>
+      </section>
+
+      <!-- ==================== 学习视图 2：待学清单 ==================== -->
+      <section id="view-study-tasks" class="hidden max-w-4xl mx-auto space-y-5">
+        <!-- 进度条与快速添加 -->
+        <div class="glass-card p-5 rounded-xl border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+                <i class="fa-solid fa-rocket text-indigo-400"></i> 交易进阶待学清单
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">把想啃的书籍、指标、盘口技巧和课程列出来，逐项攻克。</p>
+            </div>
+            <span id="studyTaskProgressText" class="mono text-xs font-bold text-indigo-400">0 / 0 已完成</span>
+          </div>
+
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+            <div id="studyTaskProgressBar" class="h-full bg-indigo-500 transition-all" style="width: 0%"></div>
+          </div>
+
+          <!-- 添加任务表单 -->
+          <form onsubmit="addStudyTask(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2">
+            <input type="text" id="newTaskTitle" required placeholder="输入待学主题（例如：ATAS 吸收与挂撤单实战识别）..." class="sm:col-span-6 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+            <select id="newTaskCategory" class="sm:col-span-3 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="订单流与盘口">订单流与盘口</option>
+              <option value="期权墙与GEX">期权墙与 GEX</option>
+              <option value="市场结构与Setup">市场结构与 Setup</option>
+              <option value="风控与交易心理">风控与交易心理</option>
+              <option value="书籍与课程总结">书籍与课程总结</option>
+              <option value="其他">其他</option>
+            </select>
+            <select id="newTaskPriority" class="sm:col-span-1 bg-slate-950 border border-slate-800 rounded-lg px-2 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="HIGH">高</option>
+              <option value="MEDIUM" selected>中</option>
+              <option value="LOW">低</option>
+            </select>
+            <button type="submit" class="sm:col-span-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium py-2 px-3 rounded-lg transition">
+              <i class="fa-solid fa-plus mr-1"></i>添加
+            </button>
+          </form>
+        </div>
+
+        <!-- 清单筛选 Tab -->
+        <div class="flex items-center gap-2 text-xs">
+          <button onclick="setStudyTaskFilter('ALL')" id="task-filter-ALL" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 font-medium transition">全部</button>
+          <button onclick="setStudyTaskFilter('TODO')" id="task-filter-TODO" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200 transition">待学习</button>
+          <button onclick="setStudyTaskFilter('DONE')" id="task-filter-DONE" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200 transition">已完成</button>
+        </div>
+
+        <!-- 任务列表 -->
+        <div id="studyTasksList" class="space-y-2.5">
+          <!-- 动态渲染 -->
+        </div>
+      </section>
+
     </div>
   </main>
+  </div>
+
+  <!-- Modal: 新增/编辑学习笔记 Modal Form -->
+  <div id="noteModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
+        <h3 id="noteModalTitle" class="font-bold text-slate-100 flex items-center gap-2">
+          <i class="fa-solid fa-graduation-cap text-indigo-400"></i> 记录学习笔记
+        </h3>
+        <button onclick="closeNoteModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="noteForm" onsubmit="saveStudyNote(event)" class="p-6 overflow-y-auto space-y-4 text-xs text-slate-300">
+        <input type="hidden" id="noteId">
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-2">
+            <label class="block mb-1 font-medium text-slate-400">笔记标题 *</label>
+            <input type="text" id="noteFormTitle" required placeholder="例如：NQ 期权墙 Positive Gamma 震荡区间打法" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block mb-1 font-medium text-slate-400">日期 *</label>
+            <input type="date" id="noteFormDate" required class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block mb-1 font-medium text-slate-400">知识分类 *</label>
+            <select id="noteFormCategory" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="订单流与盘口">订单流与盘口</option>
+              <option value="期权墙与GEX">期权墙与 GEX</option>
+              <option value="市场结构与Setup">市场结构与 Setup</option>
+              <option value="风控与交易心理">风控与交易心理</option>
+              <option value="书籍与课程总结">书籍与课程总结</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div>
+            <label class="block mb-1 font-medium text-slate-400">掌握状态</label>
+            <select id="noteFormStatus" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="LEARNING">学习中</option>
+              <option value="MASTERED">已掌握</option>
+              <option value="STARRED">重点收藏</option>
+            </select>
+          </div>
+          <div>
+            <label class="block mb-1 font-medium text-slate-400">关键词标签 (逗号分隔)</label>
+            <input type="text" id="noteFormTags" placeholder="例如: NQ, GEX, 挂撤单" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block mb-1 font-medium text-slate-400">参考来源 / 链接（选填）</label>
+          <input type="text" id="noteFormSource" placeholder="例如：书籍章节、YouTube 链接、实战研究记录..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+        </div>
+
+        <div>
+          <label class="block mb-1 font-medium text-slate-400">核心要点与笔记正文 *</label>
+          <textarea id="noteFormContent" rows="5" required placeholder="记录核心概念、实战触发条件、注意事项与总结..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-indigo-500 leading-relaxed"></textarea>
+        </div>
+
+        <!-- 学习案例截图上传区 -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="font-medium text-slate-400">
+              <i class="fa-solid fa-image text-indigo-400 mr-1"></i> 案例 / 教学图表截图 (支持多张)
+            </label>
+            <div class="flex items-center gap-2">
+              <span id="notePasteFeedback" class="hidden text-[11px] text-emerald-400 font-medium"></span>
+              <button type="button" onclick="pasteFromClipboard('note')" class="px-2.5 py-1 rounded-md bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-[11px] font-medium transition flex items-center gap-1">
+                <i class="fa-solid fa-paste text-[10px]"></i>
+                <span>粘贴剪贴板截图</span>
+              </button>
+            </div>
+          </div>
+          <input type="file" id="noteImagesInput" accept="image/*" multiple onchange="handleNoteImageUpload(event)" class="hidden">
+          <div id="noteImageDropZone" onclick="document.getElementById('noteImagesInput').click()" class="w-full bg-slate-950 border border-dashed border-slate-700 hover:border-indigo-500/70 hover:bg-slate-900/60 rounded-lg p-4 text-center cursor-pointer transition">
+            <i class="fa-solid fa-clipboard-check text-indigo-400 text-lg mb-1"></i>
+            <p class="text-xs text-slate-300 font-medium">截图后直接按 <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[11px] text-indigo-300 font-mono">Ctrl + V</kbd> 粘贴即可上传</p>
+            <p class="text-[11px] text-slate-500 mt-1">也可拖拽图片到此处，或点击选择本地文件</p>
+          </div>
+          <div id="noteImagePreviewContainer" class="flex flex-wrap gap-2 mt-3"></div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-800 flex justify-end space-x-3">
+          <button type="button" onclick="closeNoteModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition shadow-lg shadow-indigo-600/20">保存笔记</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal: 新增/编辑交易 Modal Form -->
   <div id="tradeModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
@@ -585,13 +884,54 @@
     let filteredTrades = [];
     let currentCalDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // 默认打开当月
     let selectedCalendarDateStr = null;
-    let tempFormImages = []; // 临时保存上传图片的 Base64
+    let tempFormImages = []; // 临时保存复盘上传图片的 Base64
     let pnlChartInstance = null;
     let errorChartInstance = null;
+
+    // ==================== 学习板块数据与状态 ====================
+    const INITIAL_STUDY_NOTES = [
+      {
+        id: 'note-1',
+        date: getLocalDateStr(),
+        title: 'Positive Gamma 环境下 NQ 关键期权墙（Call/Put Wall）反转特征',
+        category: '期权墙与GEX',
+        status: 'STARRED',
+        tags: ['NQ', 'GEX', '期权墙'],
+        source: '实盘盘口观察整理',
+        content: '1. 在 Positive Gamma 环境下，做市商倾向于高抛低吸对冲，市场波动收敛，价格触及 Call Wall / Put Wall 后假突破概率显著提高。\n2. 入场前必须结合订单流（Delta 背离 / 主动大单被吸收 / 挂单撤单情况）二次确认，避免左侧硬扛。\n3. 目标位优先看 Gamma Flip 或日内 VWAP 均值回归。',
+        images: []
+      },
+      {
+        id: 'note-2',
+        date: getLocalDateStr(),
+        title: '订单流挂撤单（Spoofing）与真吸收的盘口区分要点',
+        category: '订单流与盘口',
+        status: 'LEARNING',
+        tags: ['ATAS', 'DOM', '订单流'],
+        source: 'ATAS 订单流复盘心得',
+        content: '1. 假挂单（诱单）：价格逼近大挂单 2-3 个 Tick 时挂单突然消失，通常是诱导散户追单。\n2. 真吸收（Absorption）：价格打到关键价位后，成交量持续放大且 Delta 明显偏单边，但价格无法继续推进，随后反向 K 线吞没。',
+        images: []
+      }
+    ];
+
+    const INITIAL_STUDY_TASKS = [
+      { id: 'task-1', title: '整理 10 个 NQ 美盘开盘流动性扫荡（Liquidity Sweep）成功案例截图', category: '市场结构与Setup', priority: 'HIGH', done: false },
+      { id: 'task-2', title: '复盘近两周在关键期权墙（GEX）处的挂撤单与成交吸收规律', category: '期权墙与GEX', priority: 'HIGH', done: false },
+      { id: 'task-3', title: '完善连续亏损 2 笔后的强制冷却执行检查表', category: '风控与交易心理', priority: 'MEDIUM', done: true }
+    ];
+
+    let activeSection = 'review'; // 'review' | 'study'
+    let activeReviewView = 'calendar';
+    let activeStudyView = 'notes';
+    let studyNotes = [];
+    let studyTasks = [];
+    let studyTaskFilter = 'ALL';
+    let tempNoteImages = [];
 
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
       renderApp();
+      renderStudyModule();
       setupMobileNav();
       setupClipboardAndDrop();
       setupLightboxInteractions();
@@ -610,6 +950,30 @@
         saveToLocalStorage();
       }
       filteredTrades = [...trades];
+
+      const localNotes = localStorage.getItem('tradelog_study_notes');
+      if (localNotes) {
+        try {
+          studyNotes = JSON.parse(localNotes);
+        } catch (e) {
+          studyNotes = INITIAL_STUDY_NOTES;
+        }
+      } else {
+        studyNotes = INITIAL_STUDY_NOTES;
+        saveStudyData();
+      }
+
+      const localTasks = localStorage.getItem('tradelog_study_tasks');
+      if (localTasks) {
+        try {
+          studyTasks = JSON.parse(localTasks);
+        } catch (e) {
+          studyTasks = INITIAL_STUDY_TASKS;
+        }
+      } else {
+        studyTasks = INITIAL_STUDY_TASKS;
+        saveStudyData();
+      }
     }
 
     function saveToLocalStorage() {
@@ -622,9 +986,91 @@
       }
     }
 
+    function saveStudyData() {
+      try {
+        localStorage.setItem('tradelog_study_notes', JSON.stringify(studyNotes));
+        localStorage.setItem('tradelog_study_tasks', JSON.stringify(studyTasks));
+        return true;
+      } catch (e) {
+        alert('本地存储空间已满（浏览器上限约 5MB）。请先点击左侧「导出备份」保存当前数据，并清理部分旧截图后再试。');
+        return false;
+      }
+    }
+
+    // 进入指定主板块（从双圆首页进入复盘或学习）
+    function enterSection(section) {
+      const landing = document.getElementById('landingPortal');
+      const workspace = document.getElementById('appWorkspace');
+      if (landing) landing.classList.add('hidden');
+      if (workspace) {
+        workspace.classList.remove('hidden');
+        workspace.classList.add('flex');
+      }
+      switchSection(section);
+    }
+
+    // 返回双圆按钮首页
+    function returnToLanding() {
+      const landing = document.getElementById('landingPortal');
+      const workspace = document.getElementById('appWorkspace');
+      if (workspace) {
+        workspace.classList.add('hidden');
+        workspace.classList.remove('flex');
+      }
+      if (landing) landing.classList.remove('hidden');
+    }
+
+    // 切换主板块：交易复盘 / 交易学习
+    function switchSection(section) {
+      activeSection = section;
+
+      const reviewSide = document.getElementById('sidebar-review-group');
+      const studySide = document.getElementById('sidebar-study-group');
+      const reviewHeader = document.getElementById('header-review');
+      const studyHeader = document.getElementById('header-study');
+      const btnNewTrade = document.getElementById('btnPrimaryNewTrade');
+      const btnNewNote = document.getElementById('btnPrimaryNewNote');
+      const subtitle = document.getElementById('sidebarSubtitle');
+      const logoIcon = document.getElementById('sidebarLogoIcon');
+
+      // 先隐藏全部视图
+      ['calendar', 'timeline', 'dashboard', 'rules', 'study-notes', 'study-tasks'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      if (section === 'review') {
+        reviewSide.classList.remove('hidden');
+        studySide.classList.add('hidden');
+        reviewHeader.classList.remove('hidden');
+        studyHeader.classList.add('hidden');
+        btnNewTrade.classList.remove('hidden');
+        btnNewNote.classList.add('hidden');
+        if (subtitle) subtitle.innerText = '交易复盘日志';
+        if (logoIcon) logoIcon.innerHTML = '<i class="fa-solid font-bold fa-chart-line"></i>';
+
+        switchView(activeReviewView);
+      } else {
+        reviewSide.classList.add('hidden');
+        studySide.classList.remove('hidden');
+        reviewHeader.classList.add('hidden');
+        studyHeader.classList.remove('hidden');
+        btnNewTrade.classList.add('hidden');
+        btnNewNote.classList.remove('hidden');
+        if (subtitle) subtitle.innerText = '交易学习系统';
+        if (logoIcon) logoIcon.innerHTML = '<i class="fa-solid fa-graduation-cap"></i>';
+
+        switchStudyView(activeStudyView);
+      }
+    }
+
     function switchView(viewName) {
+      activeReviewView = viewName;
+      ['calendar', 'timeline', 'dashboard', 'rules', 'study-notes', 'study-tasks'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
       ['calendar', 'timeline', 'dashboard', 'rules'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.add('hidden');
         const navEl = document.getElementById(`nav-${v}`);
         if (navEl) {
           navEl.classList.remove('active', 'text-blue-400', 'bg-blue-600/10', 'border', 'border-blue-500/20');
@@ -652,6 +1098,32 @@
       if (viewName === 'calendar') renderCalendar();
       if (viewName === 'timeline') renderTimelineList();
       if (viewName === 'dashboard') renderDashboardCharts();
+    }
+
+    function switchStudyView(viewName) {
+      activeStudyView = viewName;
+      ['calendar', 'timeline', 'dashboard', 'rules', 'study-notes', 'study-tasks'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+      ['notes', 'tasks'].forEach(v => {
+        const navEl = document.getElementById(`nav-study-${v}`);
+        if (navEl) {
+          navEl.classList.remove('text-indigo-400', 'bg-indigo-600/10', 'border', 'border-indigo-500/20');
+          navEl.classList.add('text-slate-400');
+        }
+      });
+
+      const targetView = document.getElementById(`view-study-${viewName}`);
+      const targetNav = document.getElementById(`nav-study-${viewName}`);
+      if (targetView) targetView.classList.remove('hidden');
+      if (targetNav) {
+        targetNav.classList.add('text-indigo-400', 'bg-indigo-600/10', 'border', 'border-indigo-500/20');
+        targetNav.classList.remove('text-slate-400');
+      }
+
+      document.getElementById('studyViewTitle').innerText = viewName === 'notes' ? '知识笔记库' : '待学清单';
+      renderStudyModule();
     }
 
     function renderApp() {
@@ -1046,12 +1518,15 @@
       });
     }
 
-    // 图像上传、剪贴板粘贴、拖拽与自动压缩处理
+    // 图像上传、剪贴板粘贴、拖拽与自动压缩处理（同时支持复盘弹窗与学习笔记弹窗）
     function setupClipboardAndDrop() {
-      // 弹窗打开时，支持任意位置直接 Ctrl + V 粘贴图片
       document.addEventListener('paste', (e) => {
-        const modal = document.getElementById('tradeModal');
-        if (!modal || modal.classList.contains('hidden')) return;
+        const tradeModal = document.getElementById('tradeModal');
+        const noteModal = document.getElementById('noteModal');
+        let target = null;
+        if (tradeModal && !tradeModal.classList.contains('hidden')) target = 'trade';
+        else if (noteModal && !noteModal.classList.contains('hidden')) target = 'note';
+        if (!target) return;
 
         const items = e.clipboardData && e.clipboardData.items;
         if (!items) return;
@@ -1066,19 +1541,24 @@
 
         if (imageFiles.length > 0) {
           e.preventDefault();
-          processImageFiles(imageFiles, '已从剪贴板粘贴');
+          processImageFiles(imageFiles, '已从剪贴板粘贴', target);
         }
       });
 
-      // 拖拽上传支持
-      const dropZone = document.getElementById('imageDropZone');
+      // 绑定拖拽区（复盘 & 学习）
+      bindDropZone('imageDropZone', 'trade', 'border-blue-500', 'bg-blue-600/10');
+      bindDropZone('noteImageDropZone', 'note', 'border-indigo-500', 'bg-indigo-600/10');
+    }
+
+    function bindDropZone(elementId, target, borderCls, bgCls) {
+      const dropZone = document.getElementById(elementId);
       if (!dropZone) return;
 
       ['dragenter', 'dragover'].forEach(evtName => {
         dropZone.addEventListener(evtName, (e) => {
           e.preventDefault();
           e.stopPropagation();
-          dropZone.classList.add('border-blue-500', 'bg-blue-600/10');
+          dropZone.classList.add(borderCls, bgCls);
         });
       });
 
@@ -1086,21 +1566,21 @@
         dropZone.addEventListener(evtName, (e) => {
           e.preventDefault();
           e.stopPropagation();
-          dropZone.classList.remove('border-blue-500', 'bg-blue-600/10');
+          dropZone.classList.remove(borderCls, bgCls);
         });
       });
 
       dropZone.addEventListener('drop', (e) => {
         const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
         if (files.length > 0) {
-          processImageFiles(files, '已拖入');
+          processImageFiles(files, '已拖入', target);
         }
       });
     }
 
-    async function pasteFromClipboard() {
+    async function pasteFromClipboard(target = 'trade') {
       if (!navigator.clipboard || !navigator.clipboard.read) {
-        showPasteFeedback('请直接按 Ctrl + V 粘贴截图', true);
+        showPasteFeedback('请直接按 Ctrl + V 粘贴截图', true, target);
         return;
       }
       try {
@@ -1114,23 +1594,24 @@
           }
         }
         if (imageBlobs.length > 0) {
-          processImageFiles(imageBlobs, '已从剪贴板粘贴');
+          processImageFiles(imageBlobs, '已从剪贴板粘贴', target);
         } else {
-          showPasteFeedback('剪贴板里当前没有图片', true);
+          showPasteFeedback('剪贴板里当前没有图片', true, target);
         }
       } catch (err) {
-        showPasteFeedback('请允许剪贴板权限，或直接按 Ctrl + V', true);
+        showPasteFeedback('请允许剪贴板权限，或直接按 Ctrl + V', true, target);
       }
     }
 
-    function showPasteFeedback(msg, isWarn = false) {
-      const el = document.getElementById('pasteFeedback');
+    function showPasteFeedback(msg, isWarn = false, target = 'trade') {
+      const el = document.getElementById(target === 'note' ? 'notePasteFeedback' : 'pasteFeedback');
       if (!el) return;
       el.innerText = msg;
       el.className = `text-[11px] font-medium ${isWarn ? 'text-amber-400' : 'text-emerald-400'}`;
       el.classList.remove('hidden');
-      clearTimeout(window._pasteFeedbackTimer);
-      window._pasteFeedbackTimer = setTimeout(() => {
+      const timerKey = target === 'note' ? '_notePasteFeedbackTimer' : '_pasteFeedbackTimer';
+      clearTimeout(window[timerKey]);
+      window[timerKey] = setTimeout(() => {
         el.classList.add('hidden');
       }, 3000);
     }
@@ -1138,7 +1619,15 @@
     function handleImageUpload(e) {
       const files = Array.from(e.target.files || []);
       if (files.length > 0) {
-        processImageFiles(files, '已添加');
+        processImageFiles(files, '已添加', 'trade');
+        e.target.value = '';
+      }
+    }
+
+    function handleNoteImageUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (files.length > 0) {
+        processImageFiles(files, '已添加', 'note');
         e.target.value = '';
       }
     }
@@ -1175,21 +1664,47 @@
       });
     }
 
-    async function processImageFiles(files, prefixText = '已添加') {
+    async function processImageFiles(files, prefixText = '已添加', target = 'trade') {
       let addedCount = 0;
       for (const file of files) {
         try {
           const dataUrl = await compressImageBlob(file);
-          tempFormImages.push(dataUrl);
+          if (target === 'note') {
+            tempNoteImages.push(dataUrl);
+          } else {
+            tempFormImages.push(dataUrl);
+          }
           addedCount++;
         } catch (err) {
           console.error('图片处理失败:', err);
         }
       }
       if (addedCount > 0) {
-        renderImagePreviews();
-        showPasteFeedback(`${prefixText} ${addedCount} 张截图`);
+        if (target === 'note') {
+          renderNoteImagePreviews();
+        } else {
+          renderImagePreviews();
+        }
+        showPasteFeedback(`${prefixText} ${addedCount} 张截图`, false, target);
       }
+    }
+
+    function renderNoteImagePreviews() {
+      const container = document.getElementById('noteImagePreviewContainer');
+      if (!container) return;
+      container.innerHTML = tempNoteImages.map((imgSrc, index) => `
+        <div class="relative w-20 h-16 group rounded-lg overflow-hidden border border-slate-700">
+          <img src="${imgSrc}" onclick="openImageModal('${imgSrc}')" class="w-full h-full object-cover cursor-pointer">
+          <button type="button" onclick="removeTempNoteImage(${index})" class="absolute top-1 right-1 w-5 h-5 rounded bg-black/75 hover:bg-rose-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition" title="删除截图">
+            <i class="fa-solid fa-xmark text-[10px]"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function removeTempNoteImage(index) {
+      tempNoteImages.splice(index, 1);
+      renderNoteImagePreviews();
     }
 
     function renderImagePreviews() {
@@ -1513,9 +2028,357 @@
       }
     }
 
-    // 导出 JSON 数据
+    // ==================== 学习板块核心逻辑 ====================
+    function renderStudyModule() {
+      calculateStudyKPIs();
+      renderStudyNotes();
+      renderStudyTasks();
+    }
+
+    function calculateStudyKPIs() {
+      const totalNotes = studyNotes.length;
+      const masteredNotes = studyNotes.filter(n => n.status === 'MASTERED').length;
+      const totalImages = studyNotes.reduce((sum, n) => sum + ((n.images && n.images.length) || 0), 0);
+      const totalTasks = studyTasks.length;
+      const doneTasks = studyTasks.filter(t => t.done).length;
+      const taskRate = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      const elTotal = document.getElementById('kpiStudyTotal');
+      if (elTotal) elTotal.innerText = `${totalNotes} 篇`;
+      const elMastered = document.getElementById('kpiStudyMastered');
+      if (elMastered) elMastered.innerText = `${masteredNotes} 篇`;
+      const elImages = document.getElementById('kpiStudyImages');
+      if (elImages) elImages.innerText = `${totalImages} 张`;
+      const elRate = document.getElementById('kpiStudyTaskRate');
+      if (elRate) elRate.innerText = `${taskRate}%`;
+
+      const badge = document.getElementById('studyCountBadge');
+      if (badge) {
+        badge.innerText = activeStudyView === 'notes' ? `${totalNotes} 篇` : `${doneTasks}/${totalTasks} 项`;
+      }
+    }
+
+    function selectStudyCategoryPill(cat) {
+      document.getElementById('studyFilterCategory').value = cat;
+      renderStudyNotes();
+    }
+
+    function renderStudyNotes() {
+      const keyword = (document.getElementById('studySearchInput')?.value || '').trim().toLowerCase();
+      const category = document.getElementById('studyFilterCategory')?.value || 'ALL';
+      const status = document.getElementById('studyFilterStatus')?.value || 'ALL';
+
+      // 渲染分类快捷计数 Pills
+      const pillsEl = document.getElementById('studyCategoryPills');
+      if (pillsEl) {
+        const categories = ['ALL', '订单流与盘口', '期权墙与GEX', '市场结构与Setup', '风控与交易心理', '书籍与课程总结', '其他'];
+        pillsEl.innerHTML = categories.map(cat => {
+          const count = cat === 'ALL' ? studyNotes.length : studyNotes.filter(n => n.category === cat).length;
+          if (cat !== 'ALL' && count === 0) return '';
+          const isActive = category === cat;
+          const label = cat === 'ALL' ? '全部' : cat;
+          return `
+            <button onclick="selectStudyCategoryPill('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition border ${
+              isActive
+                ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40'
+                : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+            }">
+              ${label} <span class="mono opacity-70 ml-1">${count}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const filtered = studyNotes.filter(n => {
+        if (category !== 'ALL' && n.category !== category) return false;
+        if (status !== 'ALL' && n.status !== status) return false;
+        if (keyword) {
+          const haystack = `${n.title || ''} ${n.content || ''} ${(n.tags || []).join(' ')} ${n.source || ''}`.toLowerCase();
+          if (!haystack.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById('studyNotesList');
+      if (!listEl) return;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="glass-card p-10 rounded-xl border border-slate-800 text-center space-y-2">
+            <i class="fa-solid fa-book-open text-2xl text-slate-600"></i>
+            <p class="text-xs text-slate-500">暂无符合条件的学习笔记，点击右上角「新增学习笔记」开始沉淀交易体系。</p>
+          </div>
+        `;
+        return;
+      }
+
+      const statusConfig = {
+        LEARNING: { text: '学习中', cls: 'bg-blue-500/10 text-blue-400 border-blue-500/30', icon: 'fa-spinner' },
+        MASTERED: { text: '已掌握', cls: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30', icon: 'fa-circle-check' },
+        STARRED: { text: '重点收藏', cls: 'bg-amber-500/10 text-amber-400 border-amber-500/30', icon: 'fa-star' }
+      };
+
+      listEl.innerHTML = filtered.map(n => {
+        const st = statusConfig[n.status] || statusConfig.LEARNING;
+        const tagsHtml = (n.tags && n.tags.length > 0)
+          ? n.tags.map(tag => `<span class="text-[10px] bg-slate-800/90 text-slate-300 border border-slate-700 px-2 py-0.5 rounded">#${escapeHtml(tag)}</span>`).join('')
+          : '';
+        const imagesHtml = (n.images && n.images.length > 0) ? `
+          <div class="mt-3 pt-3 border-t border-slate-800/60">
+            <span class="text-slate-500 text-[11px] block mb-2"><i class="fa-solid fa-images mr-1"></i>案例截图 (${n.images.length}) · 点击可滚轮放大查看</span>
+            <div class="flex flex-wrap gap-2">
+              ${n.images.map(img => `
+                <img src="${img}" onclick="openImageModal('${img}')" class="w-24 h-16 object-cover rounded-lg border border-slate-700 hover:border-indigo-400 cursor-pointer transition">
+              `).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="glass-card p-5 rounded-xl border border-slate-800/80 hover:border-indigo-500/30 transition-all group">
+            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-800/60 pb-3 mb-3">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="mono text-[11px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">${escapeHtml(n.date || '')}</span>
+                  <span class="text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded">${escapeHtml(n.category || '其他')}</span>
+                  <button onclick="cycleNoteStatus('${n.id}')" class="text-[11px] font-medium px-2 py-0.5 rounded border ${st.cls} hover:opacity-80 transition" title="点击切换掌握状态">
+                    <i class="fa-solid ${st.icon} mr-1 text-[10px]"></i>${st.text}
+                  </button>
+                </div>
+                <h4 class="font-bold text-slate-100 text-base leading-snug">${escapeHtml(n.title)}</h4>
+              </div>
+
+              <div class="flex items-center space-x-1 opacity-80 group-hover:opacity-100 transition">
+                <button onclick="editStudyNote('${n.id}')" class="text-slate-400 hover:text-indigo-400 p-1.5 rounded hover:bg-slate-800" title="编辑笔记">
+                  <i class="fa-solid fa-pen text-xs"></i>
+                </button>
+                <button onclick="deleteStudyNote('${n.id}')" class="text-slate-400 hover:text-rose-400 p-1.5 rounded hover:bg-slate-800" title="删除笔记">
+                  <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-300 leading-relaxed whitespace-pre-line bg-slate-950/50 p-3.5 rounded-lg border border-slate-800/50">${escapeHtml(n.content)}</div>
+
+            ${imagesHtml}
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-2 text-[11px] text-slate-500">
+              <div class="flex flex-wrap items-center gap-1.5">${tagsHtml}</div>
+              ${n.source ? `<span><i class="fa-solid fa-link text-slate-600 mr-1"></i>${escapeHtml(n.source)}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openNoteModal() {
+      document.getElementById('noteForm').reset();
+      document.getElementById('noteId').value = '';
+      document.getElementById('noteFormDate').value = getLocalDateStr();
+      tempNoteImages = [];
+      renderNoteImagePreviews();
+      document.getElementById('noteModalTitle').innerHTML = '<i class="fa-solid fa-graduation-cap text-indigo-400"></i> 记录学习笔记';
+
+      const modal = document.getElementById('noteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNoteModal() {
+      const modal = document.getElementById('noteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveStudyNote(e) {
+      e.preventDefault();
+      const id = document.getElementById('noteId').value || 'note-' + Date.now();
+      const rawTags = document.getElementById('noteFormTags').value || '';
+      const tags = rawTags.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+
+      const newNote = {
+        id,
+        date: document.getElementById('noteFormDate').value,
+        title: document.getElementById('noteFormTitle').value.trim(),
+        category: document.getElementById('noteFormCategory').value,
+        status: document.getElementById('noteFormStatus').value,
+        tags,
+        source: document.getElementById('noteFormSource').value.trim(),
+        content: document.getElementById('noteFormContent').value.trim(),
+        images: [...tempNoteImages]
+      };
+
+      const prevNotes = [...studyNotes];
+      const idx = studyNotes.findIndex(n => n.id === id);
+      if (idx >= 0) {
+        studyNotes[idx] = newNote;
+      } else {
+        studyNotes.unshift(newNote);
+      }
+
+      if (!saveStudyData()) {
+        studyNotes = prevNotes;
+        return;
+      }
+      closeNoteModal();
+      renderStudyModule();
+    }
+
+    function editStudyNote(id) {
+      const n = studyNotes.find(item => item.id === id);
+      if (!n) return;
+
+      document.getElementById('noteId').value = n.id;
+      document.getElementById('noteFormDate').value = n.date || getLocalDateStr();
+      document.getElementById('noteFormTitle').value = n.title || '';
+      document.getElementById('noteFormCategory').value = n.category || '其他';
+      document.getElementById('noteFormStatus').value = n.status || 'LEARNING';
+      document.getElementById('noteFormTags').value = (n.tags || []).join(', ');
+      document.getElementById('noteFormSource').value = n.source || '';
+      document.getElementById('noteFormContent').value = n.content || '';
+      tempNoteImages = n.images ? [...n.images] : [];
+      renderNoteImagePreviews();
+
+      document.getElementById('noteModalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square text-indigo-400"></i> 编辑学习笔记';
+      const modal = document.getElementById('noteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function deleteStudyNote(id) {
+      if (confirm('确定要删除这条学习笔记吗？')) {
+        studyNotes = studyNotes.filter(n => n.id !== id);
+        saveStudyData();
+        renderStudyModule();
+      }
+    }
+
+    function cycleNoteStatus(id) {
+      const order = ['LEARNING', 'MASTERED', 'STARRED'];
+      const note = studyNotes.find(n => n.id === id);
+      if (!note) return;
+      const nextIdx = (order.indexOf(note.status) + 1) % order.length;
+      note.status = order[nextIdx];
+      saveStudyData();
+      renderStudyModule();
+    }
+
+    // 待学清单逻辑
+    function addStudyTask(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('newTaskTitle');
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      studyTasks.unshift({
+        id: 'task-' + Date.now(),
+        title,
+        category: document.getElementById('newTaskCategory').value,
+        priority: document.getElementById('newTaskPriority').value,
+        done: false
+      });
+
+      titleInput.value = '';
+      saveStudyData();
+      renderStudyModule();
+    }
+
+    function toggleStudyTask(id) {
+      const task = studyTasks.find(t => t.id === id);
+      if (!task) return;
+      task.done = !task.done;
+      saveStudyData();
+      renderStudyModule();
+    }
+
+    function deleteStudyTask(id) {
+      studyTasks = studyTasks.filter(t => t.id !== id);
+      saveStudyData();
+      renderStudyModule();
+    }
+
+    function setStudyTaskFilter(filter) {
+      studyTaskFilter = filter;
+      ['ALL', 'TODO', 'DONE'].forEach(f => {
+        const btn = document.getElementById(`task-filter-${f}`);
+        if (!btn) return;
+        if (f === filter) {
+          btn.className = 'px-3 py-1.5 rounded-lg bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 font-medium transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200 transition';
+        }
+      });
+      renderStudyTasks();
+    }
+
+    function renderStudyTasks() {
+      const total = studyTasks.length;
+      const doneCount = studyTasks.filter(t => t.done).length;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+      const textEl = document.getElementById('studyTaskProgressText');
+      if (textEl) textEl.innerText = `${doneCount} / ${total} 已完成 (${pct}%)`;
+      const barEl = document.getElementById('studyTaskProgressBar');
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      const filtered = studyTasks.filter(t => {
+        if (studyTaskFilter === 'TODO') return !t.done;
+        if (studyTaskFilter === 'DONE') return t.done;
+        return true;
+      });
+
+      const listEl = document.getElementById('studyTasksList');
+      if (!listEl) return;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="glass-card p-8 rounded-xl border border-slate-800 text-center text-xs text-slate-500">当前分类下暂无待学任务。</div>`;
+        return;
+      }
+
+      const priorityMap = {
+        HIGH: { text: '高优先级', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' },
+        MEDIUM: { text: '中优先级', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+        LOW: { text: '低优先级', cls: 'bg-slate-800 text-slate-400 border-slate-700' }
+      };
+
+      listEl.innerHTML = filtered.map(t => {
+        const p = priorityMap[t.priority] || priorityMap.MEDIUM;
+        return `
+          <div class="glass-card px-4 py-3 rounded-xl border border-slate-800/80 flex items-center justify-between gap-3 group">
+            <div class="flex items-center gap-3 min-w-0">
+              <button onclick="toggleStudyTask('${t.id}')" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                t.done
+                  ? 'bg-emerald-500 border-emerald-500 text-white'
+                  : 'border-slate-600 hover:border-indigo-400 text-transparent'
+              }">
+                <i class="fa-solid fa-check text-[10px]"></i>
+              </button>
+              <div class="min-w-0">
+                <p class="text-xs font-medium ${t.done ? 'line-through text-slate-500' : 'text-slate-200'}">${escapeHtml(t.title)}</p>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-[10px] text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.5 rounded">${escapeHtml(t.category)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded border ${p.cls}">${p.text}</span>
+                </div>
+              </div>
+            </div>
+            <button onclick="deleteStudyTask('${t.id}')" class="text-slate-500 hover:text-rose-400 p-1.5 rounded hover:bg-slate-800 opacity-70 group-hover:opacity-100 transition" title="删除任务">
+              <i class="fa-solid fa-trash text-xs"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 导出 JSON 数据（统一包含复盘记录 + 学习笔记 + 待学清单）
     function exportData() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(trades, null, 2));
+      const payload = {
+        version: 2,
+        exportedAt: getLocalDateStr(),
+        trades,
+        studyNotes,
+        studyTasks
+      };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
       downloadAnchor.setAttribute("download", `TradeLog_Backup_${getLocalDateStr()}.json`);
@@ -1529,7 +2392,7 @@
       document.getElementById('importJsonInput').click();
     }
 
-    // 处理导入 JSON 逻辑
+    // 处理导入 JSON 逻辑（兼容旧版纯数组备份与新版复盘+学习完整备份）
     function handleImportJson(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1537,13 +2400,22 @@
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
-          const importedTrades = JSON.parse(e.target.result);
-          if (Array.isArray(importedTrades)) {
-            trades = importedTrades;
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            trades = parsed;
             saveToLocalStorage();
             applyFilters();
-            alert(`成功导入 ${importedTrades.length} 笔交易复盘记录（含图片截图）！`);
-            // 重置 file input
+            alert(`成功导入 ${parsed.length} 笔交易复盘记录（含图片截图）！`);
+            event.target.value = '';
+          } else if (parsed && typeof parsed === 'object' && Array.isArray(parsed.trades)) {
+            trades = parsed.trades;
+            if (Array.isArray(parsed.studyNotes)) studyNotes = parsed.studyNotes;
+            if (Array.isArray(parsed.studyTasks)) studyTasks = parsed.studyTasks;
+            saveToLocalStorage();
+            saveStudyData();
+            applyFilters();
+            renderStudyModule();
+            alert(`成功恢复完整备份：${trades.length} 笔交易复盘、${studyNotes.length} 篇学习笔记、${studyTasks.length} 项待学任务！`);
             event.target.value = '';
           } else {
             alert('导入失败：选择的文件不是有效的交易日志 JSON 备份格式。');
