@@ -551,9 +551,16 @@
       }
     ];
 
+    function getLocalDateStr(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     let trades = [];
     let filteredTrades = [];
-    let currentCalDate = new Date(2026, 9, 1); // 默认 2026年10月
+    let currentCalDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // 默认打开当月
     let selectedCalendarDateStr = null;
     let tempFormImages = []; // 临时保存上传图片的 Base64
     let pnlChartInstance = null;
@@ -700,7 +707,7 @@
         dayTrades.forEach(t => { dayPnl += parseFloat(t.pnl || 0); });
 
         const isSelected = selectedCalendarDateStr === dateStr;
-        const isToday = new Date().toISOString().split('T')[0] === dateStr;
+        const isToday = getLocalDateStr() === dateStr;
 
         const cell = document.createElement('div');
         cell.className = `glass-card p-2 rounded-xl border transition-all cursor-pointer flex flex-col justify-between min-h-[70px] relative group ${
@@ -755,12 +762,12 @@
       renderCalendar();
     }
 
-    let pickerCurrentYear = 2026;
+    let pickerCurrentYear = new Date().getFullYear();
 
     // 弹出年月/日期跳转 Modal (卡片网格风格)
     function openMonthPickerModal() {
       pickerCurrentYear = currentCalDate.getFullYear();
-      document.getElementById('pickerSpecificDate').value = selectedCalendarDateStr || new Date().toISOString().split('T')[0];
+      document.getElementById('pickerSpecificDate').value = selectedCalendarDateStr || getLocalDateStr();
       
       renderMonthGridCards();
 
@@ -1273,7 +1280,7 @@
       tempFormImages = [];
       renderImagePreviews();
       document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square text-blue-500"></i> 记录新的交易复盘';
-      document.getElementById('formDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('formDate').value = getLocalDateStr();
       
       const modal = document.getElementById('tradeModal');
       modal.classList.remove('hidden');
@@ -1367,7 +1374,7 @@
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(trades, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `TradeLog_Backup_${new Date().toISOString().split('T')[0]}.json`);
+      downloadAnchor.setAttribute("download", `TradeLog_Backup_${getLocalDateStr()}.json`);
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
