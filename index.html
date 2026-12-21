@@ -5,50 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>TradeLog Pro - 个人交易复盘终端</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Chart.js for Statistics -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#f0f6fe',
-              100: '#ddeafc',
-              500: '#3b82f6',
-              600: '#2563eb',
-              900: '#0f172a',
-              darker: '#090d16',
-              card: '#131b2e',
-              border: '#1e293b'
-            },
-            trade: {
-              profit: '#10b981', // 绿色/盈利
-              loss: '#ef4444',   // 红色/亏损
-              neutral: '#6b7280',
-              long: '#10b981',
-              short: '#f59e0b'
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <!-- 静态预编译样式与本地资源（零海外 CDN，秒开无卡顿） -->
+  <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/fontawesome/css/fontawesome.min.css">
+  <link rel="stylesheet" href="./assets/fontawesome/css/solid.min.css">
+  <script src="./assets/chart.umd.min.js" defer></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=PingFang+SC:wght@400;500;600;700&display=swap');
-    
     body {
-      font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
       background-color: #090d16;
       color: #e2e8f0;
     }
     .mono {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
     /* 自定义滚动条 */
     ::-webkit-scrollbar {
@@ -66,12 +35,12 @@
       background: #334155;
     }
     .glass-card {
-      background: rgba(19, 27, 46, 0.7);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: #111829;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     .glass-card:hover {
-      border-color: rgba(59, 130, 246, 0.3);
+      border-color: rgba(59, 130, 246, 0.35);
     }
   </style>
 </head>
@@ -374,7 +343,7 @@
   </main>
 
   <!-- Modal: 新增/编辑交易 Modal Form -->
-  <div id="tradeModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+  <div id="tradeModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-800 w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
       <!-- Modal Header -->
       <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
@@ -476,7 +445,7 @@
   </div>
 
   <!-- Modal: 图片放大 Lightbox -->
-  <div id="imageModal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4 z-50" onclick="closeImageModal()">
+  <div id="imageModal" class="fixed inset-0 bg-black/90 hidden items-center justify-center p-4 z-50" onclick="closeImageModal()">
     <div class="relative max-w-5xl max-h-[90vh] flex flex-col items-center">
       <img id="lightboxImage" src="" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl object-contain">
       <p class="text-xs text-slate-400 mt-2">点击任意位置关闭</p>
@@ -484,7 +453,7 @@
   </div>
 
   <!-- Modal: 快速跳转年月/日期选择弹窗 -->
-  <div id="datePickerModal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+  <div id="datePickerModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-800 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden p-6 space-y-5 my-auto max-h-[90vh] flex flex-col">
       <!-- Modal Header -->
       <div class="flex justify-between items-center border-b border-slate-800 pb-4 shrink-0">
