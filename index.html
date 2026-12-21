@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>TradeLog Pro - 个人交易复盘终端</title>
   <!-- 静态预编译样式与本地资源（零海外 CDN，带版本号防缓存） -->
-  <link rel="stylesheet" href="./assets/styles.css?v=20261222v4">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261222v5">
   <link rel="stylesheet" href="./assets/fontawesome/css/fontawesome.min.css">
   <link rel="stylesheet" href="./assets/fontawesome/css/solid.min.css">
   <script src="./assets/chart.umd.min.js" defer></script>
@@ -472,6 +472,96 @@
     body.forecast-theme ::-webkit-scrollbar-thumb:hover {
       background: #614011;
     }
+
+    /* ==================== 手机端专属排版与滚动优化（< 768px） ==================== */
+    @media (max-width: 767px) {
+      html, body {
+        height: auto !important;
+        min-height: 100dvh;
+        overflow-y: auto !important;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+      }
+      #appWorkspace {
+        height: auto !important;
+        min-height: 100dvh;
+        overflow: visible !important;
+      }
+      #appSidebar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        overflow: visible !important;
+      }
+      #appSidebar > div > .p-4 {
+        padding: 10px 14px !important;
+      }
+      #appMainArea {
+        height: auto !important;
+        overflow: visible !important;
+      }
+      #appMainScroll {
+        overflow: visible !important;
+        padding: 12px 12px 64px 12px !important;
+      }
+      #header-review, #header-forecast, #header-study {
+        padding: 10px 12px !important;
+      }
+      .mobile-header-top {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .mobile-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        width: 100%;
+      }
+      .mobile-kpi-grid > div {
+        min-width: 0 !important;
+        padding: 6px 4px !important;
+        text-align: center;
+        border-radius: 8px !important;
+      }
+      .mobile-kpi-grid > div span:first-child {
+        font-size: 9px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mobile-kpi-grid > div span:last-child {
+        font-size: 12px !important;
+      }
+      .study-cal-cell, .forecast-cal-cell {
+        height: 56px !important;
+        padding: 4px !important;
+        border-radius: 8px !important;
+      }
+      #calendarGrid {
+        min-height: auto !important;
+        gap: 4px !important;
+      }
+      #calendarGrid > div {
+        min-height: 52px !important;
+        padding: 4px !important;
+        border-radius: 8px !important;
+      }
+      #studyCalendarGrid, #forecastCalendarGrid {
+        gap: 4px !important;
+      }
+      #view-calendar > .glass-card,
+      #view-forecast-calendar > .glass-card,
+      #view-study-calendar > .glass-card {
+        padding: 12px !important;
+        border-radius: 14px !important;
+      }
+      #view-calendar .mb-4,
+      #view-forecast-calendar .mb-5,
+      #view-study-calendar .mb-5 {
+        margin-bottom: 10px !important;
+      }
+    }
   </style>
 </head>
 <body class="h-screen overflow-hidden flex flex-col">
@@ -759,53 +849,64 @@
     
     <!-- 顶部 KPI Header：复盘模式 -->
     <header id="header-review" class="bg-brand-darker/80 border-b border-slate-800/80 px-6 py-4 flex-shrink-0">
-      <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 md:gap-4">
         
-        <div class="flex items-center space-x-2">
-          <h2 id="viewTitle" class="text-xl font-bold text-slate-100">日历复盘看板</h2>
-          <span id="logCountBadge" class="bg-slate-800 text-blue-400 text-xs font-mono px-2 py-0.5 rounded-full border border-slate-700">0 笔</span>
+        <div class="mobile-header-top md:w-auto flex items-center justify-between gap-2">
+          <div class="flex items-center space-x-2">
+            <h2 id="viewTitle" class="text-lg md:text-xl font-bold text-slate-100">日历复盘看板</h2>
+            <span id="logCountBadge" class="bg-slate-800 text-blue-400 text-xs font-mono px-2 py-0.5 rounded-full border border-slate-700">0 笔</span>
+          </div>
+          <div class="flex items-center gap-1.5 md:hidden">
+            <button onclick="triggerImportJson()" class="bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs" title="导入备份">
+              <i class="fa-solid fa-upload text-blue-400"></i>
+            </button>
+            <button onclick="exportData()" class="bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs" title="导出备份">
+              <i class="fa-solid fa-download text-emerald-400"></i>
+            </button>
+            <button onclick="openTradeModal()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium">
+              <i class="fa-solid fa-plus mr-1"></i>新增
+            </button>
+          </div>
         </div>
 
         <!-- KPI Metrics Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-6">
+        <div class="mobile-kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-6">
           <div class="bg-slate-900/80 border border-slate-800 px-3 py-1.5 rounded-lg flex flex-col justify-center min-w-[100px]">
-            <span class="text-[10px] text-slate-400 uppercase tracking-wider">总盈亏 (PnL)</span>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider">总盈亏</span>
             <span id="kpiPnl" class="mono font-bold text-sm text-trade-profit">$0.00</span>
           </div>
           <div class="bg-slate-900/80 border border-slate-800 px-3 py-1.5 rounded-lg flex flex-col justify-center min-w-[100px]">
-            <span class="text-[10px] text-slate-400 uppercase tracking-wider">胜率 (Win Rate)</span>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider">胜率</span>
             <span id="kpiWinRate" class="mono font-bold text-sm text-slate-200">0%</span>
           </div>
           <div class="bg-slate-900/80 border border-slate-800 px-3 py-1.5 rounded-lg flex flex-col justify-center min-w-[100px]">
-            <span class="text-[10px] text-slate-400 uppercase tracking-wider">盈亏比 (R:R)</span>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider">盈亏比</span>
             <span id="kpiRR" class="mono font-bold text-sm text-slate-200">0.0</span>
           </div>
           <div class="bg-slate-900/80 border border-slate-800 px-3 py-1.5 rounded-lg flex flex-col justify-center min-w-[100px]">
-            <span class="text-[10px] text-slate-400 uppercase tracking-wider">纪律执行度</span>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider">纪律度</span>
             <span id="kpiDiscipline" class="mono font-bold text-sm text-blue-400">0%</span>
           </div>
-        </div>
-
-        <div class="flex items-center gap-2 md:hidden">
-          <button onclick="triggerImportJson()" class="bg-slate-800 text-slate-300 p-2 rounded-lg text-sm" title="导入备份">
-            <i class="fa-solid fa-upload text-blue-400"></i>
-          </button>
-          <button onclick="openTradeModal()" class="bg-blue-600 text-white p-2 rounded-lg text-sm">
-            <i class="fa-solid fa-plus mr-1"></i> 新增
-          </button>
         </div>
       </div>
     </header>
 
     <!-- 顶部 KPI Header：预测模式（深邃黑金琥珀主题） -->
     <header id="header-forecast" class="hidden border-b border-amber-500/20 px-6 py-4 flex-shrink-0" style="background: linear-gradient(90deg, rgba(44, 29, 8, 0.78), rgba(22, 15, 5, 0.9));">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center space-x-2.5">
-          <h2 id="forecastViewTitle" class="text-xl font-bold text-amber-50 tracking-wide">盘前预测日历</h2>
-          <span id="forecastCountBadge" class="bg-amber-500/15 text-amber-300 text-xs font-mono px-2.5 py-0.5 rounded-full border border-amber-500/35">0 篇</span>
+      <div class="flex flex-wrap items-center justify-between gap-2.5 md:gap-4">
+        <div class="mobile-header-top md:w-auto flex items-center justify-between gap-2">
+          <div class="flex items-center space-x-2">
+            <h2 id="forecastViewTitle" class="text-lg md:text-xl font-bold text-amber-50 tracking-wide">盘前预测日历</h2>
+            <span id="forecastCountBadge" class="bg-amber-500/15 text-amber-300 text-xs font-mono px-2 py-0.5 rounded-full border border-amber-500/35">0 篇</span>
+          </div>
+          <div class="flex items-center gap-1.5 md:hidden">
+            <button onclick="openForecastModal()" class="btn-amber px-3 py-1.5 rounded-lg text-xs font-semibold">
+              <i class="fa-solid fa-plus mr-1"></i>新预测
+            </button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-5">
+        <div class="mobile-kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-5">
           <div class="forecast-kpi-card px-3.5 py-2 rounded-xl flex flex-col justify-center min-w-[105px]">
             <span class="text-[10px] text-amber-300/70 uppercase tracking-wider">预测计划</span>
             <span id="kpiForecastTotal" class="mono font-bold text-sm text-amber-50 mt-0.5">0 篇</span>
@@ -815,38 +916,39 @@
             <span id="kpiForecastImages" class="mono font-bold text-sm text-amber-400 mt-0.5">0 张</span>
           </div>
           <div class="forecast-kpi-card px-3.5 py-2 rounded-xl flex flex-col justify-center min-w-[105px]">
-            <span class="text-[10px] text-amber-300/70 uppercase tracking-wider">剧本兑现率</span>
+            <span class="text-[10px] text-amber-300/70 uppercase tracking-wider">兑现率</span>
             <span id="kpiForecastHitRate" class="mono font-bold text-sm text-emerald-400 mt-0.5">0%</span>
           </div>
           <div class="forecast-kpi-card px-3.5 py-2 rounded-xl flex flex-col justify-center min-w-[105px]">
-            <span class="text-[10px] text-amber-300/70 uppercase tracking-wider">本月已计划</span>
+            <span class="text-[10px] text-amber-300/70 uppercase tracking-wider">本月计划</span>
             <span id="kpiForecastMonthDays" class="mono font-bold text-sm text-amber-300 mt-0.5">0 天</span>
           </div>
-        </div>
-
-        <div class="flex items-center gap-2 md:hidden">
-          <button onclick="openForecastModal()" class="btn-amber px-3 py-2 rounded-lg text-xs font-medium">
-            <i class="fa-solid fa-plus mr-1"></i> 新预测
-          </button>
         </div>
       </div>
     </header>
 
-    <!-- 顶部 KPI Header：学习模式（深森翡翠绿精致主题） -->
+    <!-- 顶部 KPI Header：学习模式（薄荷浅绿主题） -->
     <header id="header-study" class="hidden border-b border-emerald-500/20 px-6 py-4 flex-shrink-0" style="background: linear-gradient(90deg, rgba(6, 36, 26, 0.72), rgba(5, 22, 16, 0.85));">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center space-x-2.5">
-          <h2 id="studyViewTitle" class="text-xl font-bold text-emerald-50 tracking-wide">学习日历</h2>
-          <span id="studyCountBadge" class="bg-emerald-500/15 text-emerald-300 text-xs font-mono px-2.5 py-0.5 rounded-full border border-emerald-500/35">0 篇</span>
+      <div class="flex flex-wrap items-center justify-between gap-2.5 md:gap-4">
+        <div class="mobile-header-top md:w-auto flex items-center justify-between gap-2">
+          <div class="flex items-center space-x-2">
+            <h2 id="studyViewTitle" class="text-lg md:text-xl font-bold text-emerald-50 tracking-wide">学习日历</h2>
+            <span id="studyCountBadge" class="bg-emerald-500/15 text-emerald-300 text-xs font-mono px-2 py-0.5 rounded-full border border-emerald-500/35">0 篇</span>
+          </div>
+          <div class="flex items-center gap-1.5 md:hidden">
+            <button onclick="openNoteModal()" class="btn-emerald px-3 py-1.5 rounded-lg text-xs font-semibold">
+              <i class="fa-solid fa-plus mr-1"></i>新笔记
+            </button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-5">
+        <div class="mobile-kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-5">
           <div class="study-kpi-card px-3.5 py-2 rounded-xl flex flex-col justify-center min-w-[105px]">
             <span class="text-[10px] text-emerald-300/70 uppercase tracking-wider">知识笔记</span>
             <span id="kpiStudyTotal" class="mono font-bold text-sm text-emerald-50 mt-0.5">0 篇</span>
           </div>
           <div class="study-kpi-card px-3.5 py-2 rounded-xl flex flex-col justify-center min-w-[105px]">
-            <span class="text-[10px] text-emerald-300/70 uppercase tracking-wider">已掌握内化</span>
+            <span class="text-[10px] text-emerald-300/70 uppercase tracking-wider">已掌握</span>
             <span id="kpiStudyMastered" class="mono font-bold text-sm text-emerald-400 mt-0.5">0 篇</span>
           </div>
           <div class="study-kpi-card px-3.5 py-2 rounded-xl flex flex-col justify-center min-w-[105px]">
@@ -854,21 +956,15 @@
             <span id="kpiStudyImages" class="mono font-bold text-sm text-teal-300 mt-0.5">0 张</span>
           </div>
           <div class="study-kpi-card px-3.5 py-2 rounded-xl flex flex-col justify-center min-w-[105px]">
-            <span class="text-[10px] text-emerald-300/70 uppercase tracking-wider">待学完成率</span>
+            <span class="text-[10px] text-emerald-300/70 uppercase tracking-wider">清单完成</span>
             <span id="kpiStudyTaskRate" class="mono font-bold text-sm text-emerald-400 mt-0.5">0%</span>
           </div>
-        </div>
-
-        <div class="flex items-center gap-2 md:hidden">
-          <button onclick="openNoteModal()" class="btn-emerald px-3 py-2 rounded-lg text-xs font-medium">
-            <i class="fa-solid fa-plus mr-1"></i> 新笔记
-          </button>
         </div>
       </div>
     </header>
 
     <!-- 可滚动内容区 Dynamic View Container -->
-    <div class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+    <div id="appMainScroll" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
 
       <!-- 视图 0：日历视图 (Calendar View) -->
       <section id="view-calendar" class="space-y-4 max-w-6xl mx-auto">
@@ -1800,6 +1896,9 @@
         workspace.classList.add('flex');
       }
       switchSection(section);
+      window.scrollTo(0, 0);
+      const scrollEl = document.getElementById('appMainScroll');
+      if (scrollEl) scrollEl.scrollTop = 0;
     }
 
     // 返回首页三圆按钮页
