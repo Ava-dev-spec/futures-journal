@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>TradeLog Pro - 个人交易复盘终端</title>
   <!-- 静态预编译样式与本地资源（零海外 CDN，带版本号防缓存） -->
-  <link rel="stylesheet" href="./assets/styles.css?v=20261222v2">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261222v3">
   <link rel="stylesheet" href="./assets/fontawesome/css/fontawesome.min.css">
   <link rel="stylesheet" href="./assets/fontawesome/css/solid.min.css">
   <script src="./assets/chart.umd.min.js" defer></script>
@@ -57,17 +57,17 @@
       border-color: rgba(59, 130, 246, 0.35);
     }
 
-    /* ==================== 首页大圆形入口按钮（完美正圆，左右对称） ==================== */
+    /* ==================== 首页大圆形入口按钮（三颗完美正圆，一字排开） ==================== */
     .portal-orb {
-      width: clamp(160px, 34vw, 300px);
-      height: clamp(160px, 34vw, 300px);
+      width: clamp(118px, 24vw, 255px);
+      height: clamp(118px, 24vw, 255px);
       aspect-ratio: 1 / 1;
       border-radius: 9999px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(8px, 1.5vw, 16px);
+      gap: clamp(6px, 1.2vw, 14px);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
       cursor: pointer;
       flex-shrink: 0;
@@ -85,6 +85,15 @@
       border-color: #60a5fa;
       box-shadow: 0 26px 70px -10px rgba(59, 130, 246, 0.65), 0 0 0 6px rgba(59, 130, 246, 0.12), inset 0 1px 2px rgba(191, 219, 254, 0.4);
     }
+    .portal-orb-amber {
+      background: radial-gradient(circle at 50% 28%, rgba(245, 158, 11, 0.32), rgba(38, 25, 6, 0.96) 68%, #120c03 100%);
+      border: 2px solid rgba(245, 158, 11, 0.58);
+      box-shadow: 0 20px 55px -15px rgba(217, 119, 6, 0.45), inset 0 1px 1px rgba(253, 230, 138, 0.28);
+    }
+    .portal-orb-amber:hover {
+      border-color: #fbbf24;
+      box-shadow: 0 26px 70px -10px rgba(245, 158, 11, 0.68), 0 0 0 6px rgba(245, 158, 11, 0.14), inset 0 1px 2px rgba(254, 243, 199, 0.45);
+    }
     .portal-orb-green {
       background: radial-gradient(circle at 50% 28%, rgba(16, 185, 129, 0.32), rgba(6, 36, 28, 0.96) 68%, #04120d 100%);
       border: 2px solid rgba(16, 185, 129, 0.58);
@@ -95,20 +104,20 @@
       box-shadow: 0 26px 70px -10px rgba(16, 185, 129, 0.68), 0 0 0 6px rgba(16, 185, 129, 0.14), inset 0 1px 2px rgba(167, 243, 208, 0.45);
     }
     .portal-orb-icon {
-      width: clamp(58px, 11vw, 108px);
-      height: clamp(58px, 11vw, 108px);
+      width: clamp(46px, 8.8vw, 94px);
+      height: clamp(46px, 8.8vw, 94px);
       border-radius: 9999px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(26px, 5vw, 48px);
+      font-size: clamp(22px, 4vw, 44px);
       transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
     }
     .portal-orb:hover .portal-orb-icon {
       transform: scale(1.08);
     }
     .portal-orb-title {
-      font-size: clamp(22px, 3.4vw, 38px);
+      font-size: clamp(18px, 2.8vw, 34px);
       font-weight: 700;
       letter-spacing: 0.18em;
       padding-left: 0.18em;
@@ -216,6 +225,107 @@
     body.study-theme ::-webkit-scrollbar-thumb:hover {
       background: #16523e;
     }
+
+    /* ==================== 预测板块：深邃黑金琥珀主题 ==================== */
+    body.forecast-theme {
+      background-color: #0e0a04;
+    }
+    body.forecast-theme #appSidebar {
+      background: linear-gradient(180deg, #130d05 0%, #0b0803 100%);
+      border-right-color: rgba(245, 158, 11, 0.22);
+    }
+    body.forecast-theme #appMainArea {
+      background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(245, 158, 11, 0.13), transparent 65%), #0f0b05;
+    }
+    body.forecast-theme .glass-card {
+      background: linear-gradient(180deg, rgba(32, 23, 10, 0.92), rgba(21, 15, 7, 0.96));
+      border: 1px solid rgba(245, 158, 11, 0.24);
+      box-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.7);
+    }
+    body.forecast-theme .glass-card:hover {
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    body.forecast-theme input[type="date"],
+    body.forecast-theme input[type="text"],
+    body.forecast-theme select,
+    body.forecast-theme textarea {
+      background-color: #161006 !important;
+      border-color: rgba(245, 158, 11, 0.32) !important;
+      color: #fffbeb !important;
+    }
+    body.forecast-theme input:focus,
+    body.forecast-theme select:focus,
+    body.forecast-theme textarea:focus {
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+    body.forecast-theme .forecast-kpi-card {
+      background: linear-gradient(180deg, rgba(34, 24, 9, 0.95), rgba(20, 14, 5, 0.95));
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.15);
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+      color: #ffffff;
+      border: 1px solid rgba(253, 230, 138, 0.38);
+      box-shadow: 0 6px 20px -6px rgba(245, 158, 11, 0.55);
+      transition: all 0.18s ease;
+    }
+    .btn-amber:hover {
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+      box-shadow: 0 8px 24px -4px rgba(245, 158, 11, 0.72);
+      transform: translateY(-1px);
+    }
+    .forecast-date-box {
+      background-color: #161006;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fffbeb;
+    }
+    .forecast-date-box:focus-within {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+    .forecast-cal-cell {
+      background: rgba(24, 17, 7, 0.88);
+      border: 1px solid rgba(245, 158, 11, 0.16);
+      height: 86px;
+      overflow: hidden;
+      min-width: 0;
+      transition: all 0.16s ease;
+    }
+    .forecast-cal-cell:hover {
+      background: rgba(42, 29, 10, 0.95);
+      border-color: rgba(251, 191, 36, 0.48);
+    }
+    .forecast-cal-cell.has-forecasts {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(78, 45, 6, 0.42));
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+    .forecast-cal-cell.is-selected {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.34), rgba(92, 52, 6, 0.56));
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.55), 0 8px 20px -8px rgba(245, 158, 11, 0.55);
+    }
+    .forecast-card {
+      background: linear-gradient(180deg, rgba(32, 22, 9, 0.96), rgba(20, 14, 6, 0.98));
+      border: 1px solid rgba(245, 158, 11, 0.26);
+      border-left: 3px solid #f59e0b;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .forecast-card:hover {
+      border-color: rgba(251, 191, 36, 0.55);
+      border-left-color: #fbbf24;
+      box-shadow: 0 10px 30px -12px rgba(245, 158, 11, 0.25);
+    }
+    body.forecast-theme ::-webkit-scrollbar-track {
+      background: #0e0a04;
+    }
+    body.forecast-theme ::-webkit-scrollbar-thumb {
+      background: #422b0b;
+    }
+    body.forecast-theme ::-webkit-scrollbar-thumb:hover {
+      background: #614011;
+    }
   </style>
 </head>
 <body class="h-screen overflow-hidden flex flex-col">
@@ -223,41 +333,50 @@
   <!-- 隐藏的 JSON 导入 Input File -->
   <input type="file" id="importJsonInput" accept=".json,application/json" onchange="handleImportJson(event)" class="hidden">
 
-  <!-- ==================== 首页入口：左右两个大圆形按钮（左：复盘 / 右：学习） ==================== -->
-  <div id="landingPortal" class="fixed inset-0 z-40 bg-brand-darker flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto" style="background-image: radial-gradient(circle at 26% 50%, rgba(37, 99, 235, 0.18), transparent 44%), radial-gradient(circle at 74% 50%, rgba(16, 185, 129, 0.18), transparent 44%);">
+  <!-- ==================== 首页入口：三颗大圆形按钮（复盘 / 预测 / 学习） ==================== -->
+  <div id="landingPortal" class="fixed inset-0 z-40 bg-brand-darker flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto" style="background-image: radial-gradient(circle at 20% 50%, rgba(37, 99, 235, 0.18), transparent 40%), radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.14), transparent 40%), radial-gradient(circle at 80% 50%, rgba(16, 185, 129, 0.18), transparent 40%);">
     <!-- 顶部极简标题 -->
     <div class="text-center mb-10 sm:mb-14 space-y-2">
       <div class="inline-flex items-center space-x-3 mb-2">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 to-emerald-500 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/25">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 via-amber-500 to-emerald-500 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/25">
           <i class="fa-solid fa-chart-line"></i>
         </div>
         <h1 class="font-bold text-slate-100 tracking-wide text-2xl sm:text-3xl">TradeLog <span class="text-xs text-blue-400 bg-blue-950 px-2 py-0.5 rounded border border-blue-800/50 align-middle">PRO</span></h1>
       </div>
-      <p class="text-xs sm:text-sm text-slate-400 tracking-wider">个人期货交易复盘与学习终端</p>
+      <p class="text-xs sm:text-sm text-slate-400 tracking-wider">期货交易复盘 · 盘前预测 · 学习终端</p>
     </div>
 
-    <!-- 始终一左一右两个大圆形按钮 -->
-    <div class="flex flex-row items-center justify-center gap-6 sm:gap-12 md:gap-20 w-full max-w-4xl">
-      <!-- 左边大圆形按钮：复盘 -->
+    <!-- 始终一排三颗大圆形按钮 -->
+    <div class="flex flex-row items-center justify-center gap-4 sm:gap-8 md:gap-14 w-full max-w-5xl">
+      <!-- 左边大圆形按钮：复盘（深蓝） -->
       <button onclick="enterSection('review')" class="portal-orb portal-orb-blue group focus:outline-none">
         <div class="portal-orb-icon bg-blue-500/20 border border-blue-400/40 text-blue-400 group-hover:bg-blue-600 group-hover:text-white">
           <i class="fa-solid fa-calendar-check"></i>
         </div>
         <span class="portal-orb-title">复盘</span>
-        <span class="text-[11px] sm:text-xs text-slate-400 group-hover:text-blue-300 transition">日历 · 日志 · 绩效</span>
+        <span class="text-[10px] sm:text-xs text-slate-400 group-hover:text-blue-300 transition">日历 · 日志 · 绩效</span>
       </button>
 
-      <!-- 右边大圆形按钮：学习（绿色基调） -->
+      <!-- 中间大圆形按钮：预测（琥珀金） -->
+      <button onclick="enterSection('forecast')" class="portal-orb portal-orb-amber group focus:outline-none">
+        <div class="portal-orb-icon bg-amber-500/20 border border-amber-400/40 text-amber-400 group-hover:bg-amber-600 group-hover:text-white">
+          <i class="fa-solid fa-compass"></i>
+        </div>
+        <span class="portal-orb-title">预测</span>
+        <span class="text-[10px] sm:text-xs text-slate-400 group-hover:text-amber-300 transition">盘前计划 · 剧本 · 截图</span>
+      </button>
+
+      <!-- 右边大圆形按钮：学习（翡翠绿） -->
       <button onclick="enterSection('study')" class="portal-orb portal-orb-green group focus:outline-none">
         <div class="portal-orb-icon bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white">
           <i class="fa-solid fa-graduation-cap"></i>
         </div>
         <span class="portal-orb-title">学习</span>
-        <span class="text-[11px] sm:text-xs text-slate-400 group-hover:text-emerald-300 transition">日历 · 笔记 · 清单</span>
+        <span class="text-[10px] sm:text-xs text-slate-400 group-hover:text-emerald-300 transition">日历 · 笔记 · 清单</span>
       </button>
     </div>
 
-    <p class="mt-10 sm:mt-14 text-xs text-slate-500">左侧进入交易复盘 · 右侧进入翡翠绿学习空间</p>
+    <p class="mt-10 sm:mt-14 text-xs text-slate-500">盘前计划预测 · 盘后交易复盘 · 体系知识沉淀</p>
   </div>
 
   <!-- 主工作区容器（进入复盘或学习后显示，完整保留原页面布局） -->
@@ -403,6 +522,60 @@
           </div>
         </div>
       </div>
+      <!-- ==================== 预测部分侧边栏（黑金琥珀主题） ==================== -->
+      <div id="sidebar-forecast-group" class="hidden">
+        <nav class="p-3 space-y-1">
+          <button onclick="switchForecastView('calendar')" id="nav-forecast-calendar" class="forecast-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all text-amber-400 bg-amber-500/15 border border-amber-500/30">
+            <i class="fa-solid fa-calendar-days w-5"></i>
+            <span>预测日历</span>
+          </button>
+          <button onclick="switchForecastView('list')" id="nav-forecast-list" class="forecast-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-amber-200 hover:bg-amber-950/40 transition-all">
+            <i class="fa-solid fa-clock-rotate-left w-5"></i>
+            <span>全部预测</span>
+          </button>
+        </nav>
+
+        <!-- 预测过滤器 -->
+        <div class="px-4 py-3 border-t border-amber-900/40 mt-2">
+          <span class="text-xs font-semibold text-amber-400/80 uppercase tracking-wider block mb-3">预测筛选</span>
+          <div class="space-y-3 text-xs">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-slate-400">按日期查看</label>
+                <button type="button" onclick="clearForecastDateFilter()" class="text-[10px] text-amber-400 hover:text-amber-300">全部日期</button>
+              </div>
+              <input type="date" id="forecastFilterDate" onchange="onForecastSidebarDateChange(this.value)" class="w-full rounded-lg p-2 focus:outline-none">
+            </div>
+            <div>
+              <label class="text-slate-400 mb-1 block">关注品种</label>
+              <select id="forecastFilterSymbol" onchange="renderForecastModule()" class="w-full rounded-lg p-2 focus:outline-none">
+                <option value="ALL">全部品种</option>
+                <option value="NQ">纳斯达克 (NQ)</option>
+                <option value="ES">标普 (ES)</option>
+                <option value="XAUUSD">黄金 (XAUUSD)</option>
+                <option value="GC">黄金期货 (GC)</option>
+                <option value="BTCUSD">比特币 (BTC)</option>
+                <option value="OTHER">其他品种</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-slate-400 mb-1 block">盘前方向偏向</label>
+              <select id="forecastFilterBias" onchange="renderForecastModule()" class="w-full rounded-lg p-2 focus:outline-none">
+                <option value="ALL">全部偏向</option>
+                <option value="BULLISH">偏多看涨</option>
+                <option value="BEARISH">偏空看跌</option>
+                <option value="RANGE">区间震荡</option>
+                <option value="NEUTRAL">观望等待</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-slate-400 mb-1 block">关键词搜索</label>
+              <input type="text" id="forecastSearchInput" oninput="renderForecastModule()" placeholder="搜索点位、期权墙、剧本..." class="w-full rounded-lg p-2 focus:outline-none">
+            </div>
+          </div>
+        </div>
+      </div>
+
       </div>
     </div>
 
@@ -411,6 +584,10 @@
       <button id="btnPrimaryNewTrade" onclick="openTradeModal()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 transition shadow-lg shadow-blue-600/20 text-sm">
         <i class="fa-solid fa-plus"></i>
         <span>记录新交易</span>
+      </button>
+      <button id="btnPrimaryNewForecast" onclick="openForecastModal()" class="hidden w-full btn-amber font-semibold py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 text-sm">
+        <i class="fa-solid fa-plus"></i>
+        <span>记录今日预测</span>
       </button>
       <button id="btnPrimaryNewNote" onclick="openNoteModal()" class="hidden w-full btn-emerald font-semibold py-2.5 px-4 rounded-lg flex items-center justify-center space-x-2 text-sm">
         <i class="fa-solid fa-plus"></i>
@@ -469,6 +646,41 @@
           </button>
           <button onclick="openTradeModal()" class="bg-blue-600 text-white p-2 rounded-lg text-sm">
             <i class="fa-solid fa-plus mr-1"></i> 新增
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 顶部 KPI Header：预测模式（深邃黑金琥珀主题） -->
+    <header id="header-forecast" class="hidden border-b border-amber-500/20 px-6 py-4 flex-shrink-0" style="background: linear-gradient(90deg, rgba(44, 29, 8, 0.78), rgba(22, 15, 5, 0.9));">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center space-x-2.5">
+          <h2 id="forecastViewTitle" class="text-xl font-bold text-amber-50 tracking-wide">盘前预测日历</h2>
+          <span id="forecastCountBadge" class="bg-amber-500/15 text-amber-300 text-xs font-mono px-2.5 py-0.5 rounded-full border border-amber-500/35">0 篇</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-5">
+          <div class="forecast-kpi-card px-3.5 py-2 rounded-xl flex flex-col justify-center min-w-[105px]">
+            <span class="text-[10px] text-amber-300/70 uppercase tracking-wider">预测计划</span>
+            <span id="kpiForecastTotal" class="mono font-bold text-sm text-amber-50 mt-0.5">0 篇</span>
+          </div>
+          <div class="forecast-kpi-card px-3.5 py-2 rounded-xl flex flex-col justify-center min-w-[105px]">
+            <span class="text-[10px] text-amber-300/70 uppercase tracking-wider">计划截图</span>
+            <span id="kpiForecastImages" class="mono font-bold text-sm text-amber-400 mt-0.5">0 张</span>
+          </div>
+          <div class="forecast-kpi-card px-3.5 py-2 rounded-xl flex flex-col justify-center min-w-[105px]">
+            <span class="text-[10px] text-amber-300/70 uppercase tracking-wider">剧本兑现率</span>
+            <span id="kpiForecastHitRate" class="mono font-bold text-sm text-emerald-400 mt-0.5">0%</span>
+          </div>
+          <div class="forecast-kpi-card px-3.5 py-2 rounded-xl flex flex-col justify-center min-w-[105px]">
+            <span class="text-[10px] text-amber-300/70 uppercase tracking-wider">本月已计划</span>
+            <span id="kpiForecastMonthDays" class="mono font-bold text-sm text-amber-300 mt-0.5">0 天</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 md:hidden">
+          <button onclick="openForecastModal()" class="btn-amber px-3 py-2 rounded-lg text-xs font-medium">
+            <i class="fa-solid fa-plus mr-1"></i> 新预测
           </button>
         </div>
       </div>
@@ -659,6 +871,74 @@
         </div>
       </section>
 
+      <!-- ==================== 预测视图 0：盘前预测日历（黑金琥珀主题） ==================== -->
+      <section id="view-forecast-calendar" class="hidden space-y-5 max-w-6xl mx-auto">
+        <div class="glass-card p-5 rounded-2xl">
+          <!-- 月份切换 + 暗黑琥珀日期选择 Header -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex items-center space-x-3">
+              <span id="forecastCalendarMonthLabel" class="text-lg font-bold text-amber-50 px-3.5 py-1.5 rounded-xl border border-amber-500/35" style="background: rgba(245, 158, 11, 0.14);">2026 年 12 月</span>
+              <button onclick="jumpToCurrentForecastMonth()" class="text-xs px-3 py-1.5 rounded-lg text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition" style="background: rgba(45, 29, 7, 0.7);">回到今月</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="forecast-date-box flex items-center gap-2 rounded-xl px-3 py-1.5">
+                <i class="fa-solid fa-calendar-day text-amber-400 text-xs"></i>
+                <input type="date" id="forecastJumpDateInput" onchange="jumpToForecastDate(this.value)" class="text-xs font-mono focus:outline-none border-0" style="background: transparent !important; border: none !important; box-shadow: none !important; color: #fffbeb !important;" title="选择日期查看当天的盘前计划与截图">
+              </div>
+              <button onclick="changeForecastMonth(-1)" class="w-9 h-9 rounded-xl border border-amber-500/30 hover:border-amber-400 hover:bg-amber-500/15 flex items-center justify-center text-amber-300 transition" style="background: #161006;">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <button onclick="changeForecastMonth(1)" class="w-9 h-9 rounded-xl border border-amber-500/30 hover:border-amber-400 hover:bg-amber-500/15 flex items-center justify-center text-amber-300 transition" style="background: #161006;">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- 日历 Weekday Bar -->
+          <div class="grid grid-cols-7 gap-2 text-center text-xs font-semibold text-amber-400/75 mb-2.5">
+            <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+          </div>
+
+          <!-- 预测日历格子 Grid -->
+          <div id="forecastCalendarGrid" class="grid grid-cols-7 gap-2">
+            <!-- JS 动态渲染 -->
+          </div>
+        </div>
+
+        <!-- 选中日期的盘前预测详情容器 -->
+        <div id="forecastSelectedDateSection" class="hidden glass-card p-5 rounded-2xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-3.5">
+            <h4 class="font-bold text-amber-50 flex items-center gap-2 text-base">
+              <i class="fa-solid fa-compass text-amber-400"></i>
+              <span id="forecastSelectedDateTitle">盘前计划与预测</span>
+            </h4>
+            <button onclick="openForecastModalForDate()" class="btn-amber text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5">
+              <i class="fa-solid fa-plus text-[11px]"></i> 该日添加预测
+            </button>
+          </div>
+          <div id="forecastSelectedDateList" class="space-y-3.5">
+            <!-- 动态渲染当天盘前预测卡片 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 预测视图 1：全部预测记录列表 ==================== -->
+      <section id="view-forecast-list" class="hidden max-w-5xl mx-auto space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-amber-200/70">
+            <i class="fa-solid fa-lightbulb text-amber-400 mr-1.5"></i>按日期倒序展示全部盘前计划与截图，点击卡片上的验证状态可一键切换。
+          </div>
+          <button onclick="openForecastModal()" class="btn-amber text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i>
+            <span>新增盘前预测</span>
+          </button>
+        </div>
+
+        <div id="forecastAllList" class="space-y-4">
+          <!-- 动态渲染 -->
+        </div>
+      </section>
+
       <!-- ==================== 学习视图 0：学习日历（按日期查看学习内容，翡翠绿主题） ==================== -->
       <section id="view-study-calendar" class="hidden space-y-5 max-w-6xl mx-auto">
         <div class="glass-card p-5 rounded-2xl">
@@ -782,6 +1062,93 @@
 
     </div>
   </main>
+  </div>
+
+  <!-- Modal: 新增/编辑盘前预测 Modal Form（黑金琥珀主题） -->
+  <div id="forecastModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-amber-500/35 w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col" style="background: #140f07;">
+      <div class="px-6 py-4 border-b border-amber-500/20 flex justify-between items-center" style="background: #0d0904;">
+        <h3 id="forecastModalTitle" class="font-bold text-amber-50 flex items-center gap-2">
+          <i class="fa-solid fa-compass text-amber-400"></i> 记录盘前计划与预测
+        </h3>
+        <button onclick="closeForecastModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="forecastForm" onsubmit="saveForecast(event)" class="p-6 overflow-y-auto space-y-4 text-xs text-slate-300">
+        <input type="hidden" id="forecastId">
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block mb-1 font-medium text-amber-200/80">交易日期 *</label>
+            <input type="date" id="forecastFormDate" required class="w-full rounded-lg p-2.5 focus:outline-none">
+          </div>
+          <div>
+            <label class="block mb-1 font-medium text-amber-200/80">关注品种 *</label>
+            <input type="text" id="forecastFormSymbol" required placeholder="例如: NQ, ES, GC, XAUUSD" class="w-full rounded-lg p-2.5 focus:outline-none uppercase">
+          </div>
+          <div>
+            <label class="block mb-1 font-medium text-amber-200/80">盘前方向偏向</label>
+            <select id="forecastFormBias" class="w-full rounded-lg p-2.5 focus:outline-none">
+              <option value="BULLISH">偏多看涨 (BULLISH)</option>
+              <option value="BEARISH">偏空看跌 (BEARISH)</option>
+              <option value="RANGE">区间震荡 (RANGE)</option>
+              <option value="NEUTRAL">观望等待 (NEUTRAL)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-2">
+            <label class="block mb-1 font-medium text-amber-200/80">关键价位 / 期权墙 / 关注区间</label>
+            <input type="text" id="forecastFormLevels" placeholder="例如：Call Wall 20350 / Pivot 20220 / Put Wall 20100" class="w-full rounded-lg p-2.5 focus:outline-none">
+          </div>
+          <div>
+            <label class="block mb-1 font-medium text-amber-200/80">盘后验证结果</label>
+            <select id="forecastFormOutcome" class="w-full rounded-lg p-2.5 focus:outline-none">
+              <option value="PENDING">待开盘验证</option>
+              <option value="HIT">符合预期</option>
+              <option value="PARTIAL">部分兑现</option>
+              <option value="MISS">剧本失效</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block mb-1 font-medium text-amber-200/80">盘前交易计划与剧本推演（选填，也可只上传画线截图）</label>
+          <textarea id="forecastFormPlan" rows="4" placeholder="如果开盘先扫下方流动性并出现订单流吸收，则关注做多；若放量跌破 Put Wall 则放弃多单..." class="w-full rounded-lg p-2.5 focus:outline-none leading-relaxed"></textarea>
+        </div>
+
+        <!-- 盘前计划截图上传区 -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="font-medium text-amber-200/80">
+              <i class="fa-solid fa-image text-amber-400 mr-1"></i> 盘前画线 / 计划预测截图 (支持多张)
+            </label>
+            <div class="flex items-center gap-2">
+              <span id="forecastPasteFeedback" class="hidden text-[11px] text-emerald-400 font-medium"></span>
+              <button type="button" onclick="pasteFromClipboard('forecast')" class="px-2.5 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/35 text-[11px] font-medium transition flex items-center gap-1">
+                <i class="fa-solid fa-paste text-[10px]"></i>
+                <span>粘贴剪贴板截图</span>
+              </button>
+            </div>
+          </div>
+          <input type="file" id="forecastImagesInput" accept="image/*" multiple onchange="handleForecastImageUpload(event)" class="hidden">
+          <div id="forecastImageDropZone" onclick="document.getElementById('forecastImagesInput').click()" class="w-full border border-dashed border-amber-500/40 hover:border-amber-400 rounded-lg p-4 text-center cursor-pointer transition" style="background: rgba(13, 9, 4, 0.85);">
+            <i class="fa-solid fa-clipboard-check text-amber-400 text-lg mb-1"></i>
+            <p class="text-xs text-amber-50 font-medium">截完盘前计划图直接按 <kbd class="px-1.5 py-0.5 bg-amber-950 border border-amber-500/40 rounded text-[11px] text-amber-300 font-mono">Ctrl + V</kbd> 粘贴上传</p>
+            <p class="text-[11px] text-amber-200/50 mt-1">也可拖拽图片到此处，或点击选择本地文件（2400px 高清压缩）</p>
+          </div>
+          <div id="forecastImagePreviewContainer" class="flex flex-wrap gap-2 mt-3"></div>
+        </div>
+
+        <div class="pt-4 border-t border-amber-500/20 flex justify-end space-x-3">
+          <button type="button" onclick="closeForecastModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-lg btn-amber font-semibold">保存预测</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Modal: 新增/编辑学习笔记 Modal Form（绿色基调） -->
@@ -1156,9 +1523,28 @@
       { id: 'task-3', title: '完善连续亏损 2 笔后的强制冷却执行检查表', category: '风控与交易心理', priority: 'MEDIUM', done: true }
     ];
 
-    let activeSection = 'review'; // 'review' | 'study'
+    // ==================== 盘前预测板块数据与状态 ====================
+    const INITIAL_FORECASTS = [
+      {
+        id: 'fc-1',
+        date: getLocalDateStr(),
+        symbol: 'NQ',
+        bias: 'BULLISH',
+        levels: 'Call Wall 20350 / Gamma Flip 20220 / Put Wall 20100',
+        outcome: 'PENDING',
+        plan: '美盘开盘前处于 Positive Gamma 区间：\n1. 若开盘先回踩 Gamma Flip 20220 附近出现主动买盘吸收，寻找右侧结构突破做多。\n2. 靠近 Call Wall 20350 时警惕上方挂单压制，分批止盈不追高。',
+        images: []
+      }
+    ];
+
+    let activeSection = 'review'; // 'review' | 'forecast' | 'study'
     let activeReviewView = 'calendar';
+    let activeForecastView = 'calendar'; // 预测板块默认进入「预测日历」
     let activeStudyView = 'calendar'; // 学习板块默认进入「学习日历」
+    let forecastCalDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let selectedForecastDateStr = getLocalDateStr();
+    let forecasts = [];
+    let tempForecastImages = [];
     let studyCalDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     let selectedStudyDateStr = getLocalDateStr();
     let studyNotes = [];
@@ -1169,6 +1555,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
       renderApp();
+      renderForecastModule();
       renderStudyModule();
       setupMobileNav();
       setupClipboardAndDrop();
@@ -1188,6 +1575,18 @@
         saveToLocalStorage();
       }
       filteredTrades = [...trades];
+
+      const localForecasts = localStorage.getItem('tradelog_forecasts');
+      if (localForecasts) {
+        try {
+          forecasts = JSON.parse(localForecasts);
+        } catch (e) {
+          forecasts = INITIAL_FORECASTS;
+        }
+      } else {
+        forecasts = INITIAL_FORECASTS;
+        saveForecastData();
+      }
 
       const localNotes = localStorage.getItem('tradelog_study_notes');
       if (localNotes) {
@@ -1224,6 +1623,16 @@
       }
     }
 
+    function saveForecastData() {
+      try {
+        localStorage.setItem('tradelog_forecasts', JSON.stringify(forecasts));
+        return true;
+      } catch (e) {
+        alert('本地存储空间已满（浏览器上限约 5MB）。请先点击左侧「导出备份」保存当前数据，并清理部分旧截图后再试。');
+        return false;
+      }
+    }
+
     function saveStudyData() {
       try {
         localStorage.setItem('tradelog_study_notes', JSON.stringify(studyNotes));
@@ -1235,7 +1644,7 @@
       }
     }
 
-    // 进入指定主板块（从双圆首页进入复盘或学习）
+    // 进入指定主板块（从首页三圆进入复盘 / 预测 / 学习）
     function enterSection(section) {
       const landing = document.getElementById('landingPortal');
       const workspace = document.getElementById('appWorkspace');
@@ -1247,9 +1656,9 @@
       switchSection(section);
     }
 
-    // 返回双圆按钮首页
+    // 返回首页三圆按钮页
     function returnToLanding() {
-      document.body.classList.remove('study-theme');
+      document.body.classList.remove('study-theme', 'forecast-theme');
       const landing = document.getElementById('landingPortal');
       const workspace = document.getElementById('appWorkspace');
       if (workspace) {
@@ -1259,34 +1668,38 @@
       if (landing) landing.classList.remove('hidden');
     }
 
-    // 切换主板块：交易复盘 / 交易学习
+    // 切换主板块：交易复盘 / 盘前预测 / 交易学习
     function switchSection(section) {
       activeSection = section;
       document.body.classList.toggle('study-theme', section === 'study');
+      document.body.classList.toggle('forecast-theme', section === 'forecast');
 
       const reviewSide = document.getElementById('sidebar-review-group');
+      const forecastSide = document.getElementById('sidebar-forecast-group');
       const studySide = document.getElementById('sidebar-study-group');
       const reviewHeader = document.getElementById('header-review');
+      const forecastHeader = document.getElementById('header-forecast');
       const studyHeader = document.getElementById('header-study');
       const btnNewTrade = document.getElementById('btnPrimaryNewTrade');
+      const btnNewForecast = document.getElementById('btnPrimaryNewForecast');
       const btnNewNote = document.getElementById('btnPrimaryNewNote');
       const subtitle = document.getElementById('sidebarSubtitle');
       const logoIcon = document.getElementById('sidebarLogoIcon');
       const proBadge = document.getElementById('sidebarProBadge');
 
-      // 先隐藏全部视图
-      ['calendar', 'timeline', 'dashboard', 'rules', 'study-calendar', 'study-notes', 'study-tasks'].forEach(v => {
+      // 先隐藏全部视图与侧边栏分组
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+      [reviewSide, forecastSide, studySide, reviewHeader, forecastHeader, studyHeader, btnNewTrade, btnNewForecast, btnNewNote].forEach(el => {
         if (el) el.classList.add('hidden');
       });
 
       if (section === 'review') {
         reviewSide.classList.remove('hidden');
-        studySide.classList.add('hidden');
         reviewHeader.classList.remove('hidden');
-        studyHeader.classList.add('hidden');
         btnNewTrade.classList.remove('hidden');
-        btnNewNote.classList.add('hidden');
         if (subtitle) subtitle.innerText = '交易复盘日志';
         if (logoIcon) {
           logoIcon.className = 'w-9 h-9 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/20';
@@ -1295,12 +1708,21 @@
         if (proBadge) proBadge.className = 'text-xs text-blue-400 bg-blue-950 px-1.5 py-0.5 rounded border border-blue-800/50';
 
         switchView(activeReviewView);
+      } else if (section === 'forecast') {
+        forecastSide.classList.remove('hidden');
+        forecastHeader.classList.remove('hidden');
+        btnNewForecast.classList.remove('hidden');
+        if (subtitle) subtitle.innerText = '盘前计划预测';
+        if (logoIcon) {
+          logoIcon.className = 'w-9 h-9 rounded-lg bg-gradient-to-tr from-amber-600 to-yellow-500 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-amber-500/25';
+          logoIcon.innerHTML = '<i class="fa-solid fa-compass"></i>';
+        }
+        if (proBadge) proBadge.className = 'text-xs text-amber-300 bg-amber-950 px-1.5 py-0.5 rounded border border-amber-500/40';
+
+        switchForecastView(activeForecastView);
       } else {
-        reviewSide.classList.add('hidden');
         studySide.classList.remove('hidden');
-        reviewHeader.classList.add('hidden');
         studyHeader.classList.remove('hidden');
-        btnNewTrade.classList.add('hidden');
         btnNewNote.classList.remove('hidden');
         if (subtitle) subtitle.innerText = '翡翠绿学习空间';
         if (logoIcon) {
@@ -1315,7 +1737,7 @@
 
     function switchView(viewName) {
       activeReviewView = viewName;
-      ['calendar', 'timeline', 'dashboard', 'rules', 'study-calendar', 'study-notes', 'study-tasks'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -1349,9 +1771,35 @@
       if (viewName === 'dashboard') renderDashboardCharts();
     }
 
+    function switchForecastView(viewName) {
+      activeForecastView = viewName;
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+      ['calendar', 'list'].forEach(v => {
+        const navEl = document.getElementById(`nav-forecast-${v}`);
+        if (navEl) {
+          navEl.classList.remove('text-amber-400', 'bg-amber-500/15', 'border', 'border-amber-500/30');
+          navEl.classList.add('text-slate-400');
+        }
+      });
+
+      const targetView = document.getElementById(`view-forecast-${viewName}`);
+      const targetNav = document.getElementById(`nav-forecast-${viewName}`);
+      if (targetView) targetView.classList.remove('hidden');
+      if (targetNav) {
+        targetNav.classList.add('text-amber-400', 'bg-amber-500/15', 'border', 'border-amber-500/30');
+        targetNav.classList.remove('text-slate-400');
+      }
+
+      document.getElementById('forecastViewTitle').innerText = viewName === 'calendar' ? '盘前预测日历' : '全部预测记录';
+      renderForecastModule();
+    }
+
     function switchStudyView(viewName) {
       activeStudyView = viewName;
-      ['calendar', 'timeline', 'dashboard', 'rules', 'study-calendar', 'study-notes', 'study-tasks'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -1772,13 +2220,15 @@
       });
     }
 
-    // 图像上传、剪贴板粘贴、拖拽与自动压缩处理（同时支持复盘弹窗与学习笔记弹窗）
+    // 图像上传、剪贴板粘贴、拖拽与自动压缩处理（支持复盘 / 预测 / 学习三大弹窗）
     function setupClipboardAndDrop() {
       document.addEventListener('paste', (e) => {
         const tradeModal = document.getElementById('tradeModal');
+        const forecastModal = document.getElementById('forecastModal');
         const noteModal = document.getElementById('noteModal');
         let target = null;
         if (tradeModal && !tradeModal.classList.contains('hidden')) target = 'trade';
+        else if (forecastModal && !forecastModal.classList.contains('hidden')) target = 'forecast';
         else if (noteModal && !noteModal.classList.contains('hidden')) target = 'note';
         if (!target) return;
 
@@ -1799,8 +2249,9 @@
         }
       });
 
-      // 绑定拖拽区（复盘 & 学习）
+      // 绑定拖拽区（复盘 & 预测 & 学习）
       bindDropZone('imageDropZone', 'trade', 'border-blue-500', 'bg-blue-600/10');
+      bindDropZone('forecastImageDropZone', 'forecast', 'border-amber-400', 'bg-amber-500/10');
       bindDropZone('noteImageDropZone', 'note', 'border-emerald-500', 'bg-emerald-600/10');
     }
 
@@ -1858,12 +2309,13 @@
     }
 
     function showPasteFeedback(msg, isWarn = false, target = 'trade') {
-      const el = document.getElementById(target === 'note' ? 'notePasteFeedback' : 'pasteFeedback');
+      const idMap = { trade: 'pasteFeedback', forecast: 'forecastPasteFeedback', note: 'notePasteFeedback' };
+      const el = document.getElementById(idMap[target] || 'pasteFeedback');
       if (!el) return;
       el.innerText = msg;
       el.className = `text-[11px] font-medium ${isWarn ? 'text-amber-400' : 'text-emerald-400'}`;
       el.classList.remove('hidden');
-      const timerKey = target === 'note' ? '_notePasteFeedbackTimer' : '_pasteFeedbackTimer';
+      const timerKey = `_${target}PasteFeedbackTimer`;
       clearTimeout(window[timerKey]);
       window[timerKey] = setTimeout(() => {
         el.classList.add('hidden');
@@ -1874,6 +2326,14 @@
       const files = Array.from(e.target.files || []);
       if (files.length > 0) {
         processImageFiles(files, '已添加', 'trade');
+        e.target.value = '';
+      }
+    }
+
+    function handleForecastImageUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (files.length > 0) {
+        processImageFiles(files, '已添加', 'forecast');
         e.target.value = '';
       }
     }
@@ -1925,6 +2385,8 @@
           const dataUrl = await compressImageBlob(file);
           if (target === 'note') {
             tempNoteImages.push(dataUrl);
+          } else if (target === 'forecast') {
+            tempForecastImages.push(dataUrl);
           } else {
             tempFormImages.push(dataUrl);
           }
@@ -1936,11 +2398,31 @@
       if (addedCount > 0) {
         if (target === 'note') {
           renderNoteImagePreviews();
+        } else if (target === 'forecast') {
+          renderForecastImagePreviews();
         } else {
           renderImagePreviews();
         }
         showPasteFeedback(`${prefixText} ${addedCount} 张截图`, false, target);
       }
+    }
+
+    function renderForecastImagePreviews() {
+      const container = document.getElementById('forecastImagePreviewContainer');
+      if (!container) return;
+      container.innerHTML = tempForecastImages.map((imgSrc, index) => `
+        <div class="relative w-20 h-16 group rounded-lg overflow-hidden border border-amber-500/40">
+          <img src="${imgSrc}" onclick="openImageModal('${imgSrc}')" class="w-full h-full object-cover cursor-pointer">
+          <button type="button" onclick="removeTempForecastImage(${index})" class="absolute top-1 right-1 w-5 h-5 rounded bg-black/75 hover:bg-rose-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition" title="删除截图">
+            <i class="fa-solid fa-xmark text-[10px]"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function removeTempForecastImage(index) {
+      tempForecastImages.splice(index, 1);
+      renderForecastImagePreviews();
     }
 
     function renderNoteImagePreviews() {
@@ -2780,12 +3262,401 @@
       }).join('');
     }
 
-    // 导出 JSON 数据（统一包含复盘记录 + 学习笔记 + 待学清单）
+    // ==================== 盘前预测板块核心逻辑（黑金琥珀 + 预测日历） ====================
+    function renderForecastModule() {
+      calculateForecastKPIs();
+      renderForecastCalendar();
+      if (selectedForecastDateStr) {
+        renderForecastSelectedDate(false);
+      }
+      renderForecastAllList();
+    }
+
+    function getFilteredForecasts(ignoreDateFilter = false) {
+      const symbolFilter = document.getElementById('forecastFilterSymbol')?.value || 'ALL';
+      const biasFilter = document.getElementById('forecastFilterBias')?.value || 'ALL';
+      const keyword = (document.getElementById('forecastSearchInput')?.value || '').trim().toLowerCase();
+      const filterDate = ignoreDateFilter ? '' : (document.getElementById('forecastFilterDate')?.value || '');
+      const mainSymbols = ['NQ', 'ES', 'XAUUSD', 'GC', 'BTCUSD'];
+
+      return forecasts.filter(f => {
+        if (filterDate && f.date !== filterDate) return false;
+        if (symbolFilter !== 'ALL') {
+          if (symbolFilter === 'OTHER') {
+            if (mainSymbols.includes((f.symbol || '').toUpperCase())) return false;
+          } else if ((f.symbol || '').toUpperCase() !== symbolFilter) {
+            return false;
+          }
+        }
+        if (biasFilter !== 'ALL' && f.bias !== biasFilter) return false;
+        if (keyword) {
+          const hay = `${f.symbol || ''} ${f.levels || ''} ${f.plan || ''}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+    }
+
+    function calculateForecastKPIs() {
+      const total = forecasts.length;
+      const totalImages = forecasts.reduce((sum, f) => sum + ((f.images && f.images.length) || 0), 0);
+      const verified = forecasts.filter(f => f.outcome && f.outcome !== 'PENDING');
+      const hits = verified.filter(f => f.outcome === 'HIT' || f.outcome === 'PARTIAL').length;
+      const hitRate = verified.length > 0 ? Math.round((hits / verified.length) * 100) : 0;
+
+      const curMonthPrefix = getLocalDateStr().slice(0, 7);
+      const monthDays = new Set(forecasts.filter(f => f.date && f.date.startsWith(curMonthPrefix)).map(f => f.date)).size;
+
+      const elTotal = document.getElementById('kpiForecastTotal');
+      if (elTotal) elTotal.innerText = `${total} 篇`;
+      const elImg = document.getElementById('kpiForecastImages');
+      if (elImg) elImg.innerText = `${totalImages} 张`;
+      const elHit = document.getElementById('kpiForecastHitRate');
+      if (elHit) elHit.innerText = verified.length > 0 ? `${hitRate}%` : '--';
+      const elDays = document.getElementById('kpiForecastMonthDays');
+      if (elDays) elDays.innerText = `${monthDays} 天`;
+      const badge = document.getElementById('forecastCountBadge');
+      if (badge) badge.innerText = `${total} 篇`;
+    }
+
+    function renderForecastCalendar() {
+      const grid = document.getElementById('forecastCalendarGrid');
+      const label = document.getElementById('forecastCalendarMonthLabel');
+      if (!grid || !label) return;
+
+      const year = forecastCalDate.getFullYear();
+      const month = forecastCalDate.getMonth();
+      label.innerText = `${year} 年 ${month + 1} 月`;
+
+      const jumpInput = document.getElementById('forecastJumpDateInput');
+      if (jumpInput && selectedForecastDateStr) {
+        jumpInput.value = selectedForecastDateStr;
+      }
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const filtered = getFilteredForecasts(true);
+      const todayStr = getLocalDateStr();
+
+      const biasShortMap = {
+        BULLISH: { text: '偏多', cls: 'text-emerald-400' },
+        BEARISH: { text: '偏空', cls: 'text-rose-400' },
+        RANGE: { text: '震荡', cls: 'text-amber-300' },
+        NEUTRAL: { text: '观望', cls: 'text-slate-300' }
+      };
+
+      grid.innerHTML = '';
+      for (let i = 0; i < firstDay; i++) {
+        grid.appendChild(createEmptyDayCell());
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayItems = filtered.filter(f => f.date === dateStr);
+        const isSelected = selectedForecastDateStr === dateStr;
+        const isToday = todayStr === dateStr;
+        const hasItems = dayItems.length > 0;
+
+        const cell = document.createElement('div');
+        cell.className = `forecast-cal-cell p-2.5 rounded-xl cursor-pointer flex flex-col justify-between relative ${
+          isSelected ? 'is-selected' : hasItems ? 'has-forecasts' : ''
+        }`;
+        cell.onclick = () => selectForecastDate(dateStr, true);
+
+        let badgeHtml = '';
+        if (hasItems) {
+          const first = dayItems[0];
+          const b = biasShortMap[first.bias] || biasShortMap.NEUTRAL;
+          const imgCount = dayItems.reduce((s, item) => s + ((item.images && item.images.length) || 0), 0);
+          badgeHtml = `
+            <div class="mt-1 space-y-0.5 min-w-0">
+              <div class="flex items-center justify-between text-[11px] font-bold mono">
+                <span class="text-amber-200 truncate">${escapeHtml(first.symbol || '计划')}</span>
+                <span class="${b.cls} shrink-0 ml-1">${b.text}</span>
+              </div>
+              <div class="text-[10px] text-amber-100/65 flex items-center justify-between">
+                <span>${dayItems.length} 篇</span>
+                ${imgCount > 0 ? `<span><i class="fa-solid fa-image text-amber-400 mr-0.5 text-[9px]"></i>${imgCount}图</span>` : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        cell.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="mono font-semibold text-xs ${isToday ? 'text-amber-300 font-bold' : 'text-amber-100/80'}">${day}</span>
+            ${isToday ? '<span class="text-[9px] bg-amber-500/25 text-amber-200 border border-amber-400/40 px-1.5 rounded">今</span>' : ''}
+          </div>
+          ${badgeHtml}
+        `;
+        grid.appendChild(cell);
+      }
+    }
+
+    function changeForecastMonth(delta) {
+      forecastCalDate.setMonth(forecastCalDate.getMonth() + delta);
+      renderForecastCalendar();
+    }
+
+    function jumpToCurrentForecastMonth() {
+      const now = new Date();
+      forecastCalDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      selectForecastDate(getLocalDateStr(), false);
+    }
+
+    function jumpToForecastDate(dateVal) {
+      if (!dateVal) return;
+      const [y, m] = dateVal.split('-').map(Number);
+      forecastCalDate = new Date(y, m - 1, 1);
+      const sideDate = document.getElementById('forecastFilterDate');
+      if (sideDate) sideDate.value = dateVal;
+      selectForecastDate(dateVal, true);
+    }
+
+    function onForecastSidebarDateChange(dateVal) {
+      if (dateVal) {
+        const [y, m] = dateVal.split('-').map(Number);
+        forecastCalDate = new Date(y, m - 1, 1);
+        selectedForecastDateStr = dateVal;
+        const jumpInput = document.getElementById('forecastJumpDateInput');
+        if (jumpInput) jumpInput.value = dateVal;
+      }
+      renderForecastModule();
+      if (dateVal && activeForecastView === 'calendar') {
+        renderForecastSelectedDate(true);
+      }
+    }
+
+    function clearForecastDateFilter() {
+      const sideDate = document.getElementById('forecastFilterDate');
+      if (sideDate) sideDate.value = '';
+      renderForecastModule();
+    }
+
+    function selectForecastDate(dateStr, shouldScroll = true) {
+      selectedForecastDateStr = dateStr;
+      const jumpInput = document.getElementById('forecastJumpDateInput');
+      if (jumpInput) jumpInput.value = dateStr;
+      renderForecastCalendar();
+      renderForecastSelectedDate(shouldScroll);
+    }
+
+    function renderForecastSelectedDate(shouldScroll = false) {
+      const section = document.getElementById('forecastSelectedDateSection');
+      const listEl = document.getElementById('forecastSelectedDateList');
+      const titleEl = document.getElementById('forecastSelectedDateTitle');
+      if (!section || !listEl || !titleEl || !selectedForecastDateStr) return;
+
+      const dayItems = getFilteredForecasts(true).filter(f => f.date === selectedForecastDateStr);
+      titleEl.innerText = `${selectedForecastDateStr} 盘前计划与预测 (${dayItems.length} 篇)`;
+      section.classList.remove('hidden');
+
+      if (dayItems.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-amber-200/50 py-4 text-center">当日暂无盘前计划预测，点击右上角「该日添加预测」直接粘贴计划截图。</p>`;
+      } else {
+        listEl.innerHTML = dayItems.map(f => generateForecastCardHtml(f)).join('');
+      }
+
+      if (shouldScroll) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function renderForecastAllList() {
+      const listEl = document.getElementById('forecastAllList');
+      if (!listEl) return;
+      const items = getFilteredForecasts(false).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="glass-card p-10 rounded-xl text-center space-y-2">
+            <i class="fa-solid fa-compass text-2xl text-amber-500/60"></i>
+            <p class="text-xs text-amber-200/60">暂无符合条件的盘前预测记录，点击右上角「新增盘前预测」开始记录。</p>
+          </div>
+        `;
+        return;
+      }
+      listEl.innerHTML = items.map(f => generateForecastCardHtml(f)).join('');
+    }
+
+    function generateForecastCardHtml(f) {
+      const biasConfig = {
+        BULLISH: { text: '偏多看涨', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35', icon: 'fa-arrow-trend-up' },
+        BEARISH: { text: '偏空看跌', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/35', icon: 'fa-arrow-trend-down' },
+        RANGE: { text: '区间震荡', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35', icon: 'fa-arrows-left-right' },
+        NEUTRAL: { text: '观望等待', cls: 'bg-slate-800 text-slate-300 border-slate-700', icon: 'fa-eye' }
+      };
+      const outcomeConfig = {
+        PENDING: { text: '待验证', cls: 'bg-slate-800/90 text-slate-300 border-slate-700', icon: 'fa-hourglass-half' },
+        HIT: { text: '符合预期', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40', icon: 'fa-circle-check' },
+        PARTIAL: { text: '部分兑现', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/40', icon: 'fa-circle-half-stroke' },
+        MISS: { text: '剧本失效', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/40', icon: 'fa-circle-xmark' }
+      };
+      const b = biasConfig[f.bias] || biasConfig.NEUTRAL;
+      const o = outcomeConfig[f.outcome] || outcomeConfig.PENDING;
+
+      const imagesHtml = (f.images && f.images.length > 0) ? `
+        <div class="mt-3 pt-3 border-t border-amber-500/15">
+          <span class="text-amber-200/60 text-[11px] block mb-2"><i class="fa-solid fa-images text-amber-400 mr-1"></i>盘前计划截图 (${f.images.length}) · 点击可 8 倍滚轮缩放查看</span>
+          <div class="flex flex-wrap gap-2.5">
+            ${f.images.map(img => `
+              <img src="${img}" onclick="openImageModal('${img}')" class="w-32 h-20 object-cover rounded-lg border border-amber-500/35 hover:border-amber-300 cursor-pointer transition">
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div class="forecast-card p-5 rounded-xl group">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/15 pb-3 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="mono text-[11px] bg-amber-950/80 text-amber-200 px-2 py-0.5 rounded border border-amber-500/30">${escapeHtml(f.date || '')}</span>
+              <span class="font-bold text-amber-50 text-base">${escapeHtml(f.symbol || '')}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${b.cls}">
+                <i class="fa-solid ${b.icon} mr-1 text-[10px]"></i>${b.text}
+              </span>
+              <button onclick="cycleForecastOutcome('${f.id}')" class="text-[11px] font-medium px-2 py-0.5 rounded border ${o.cls} hover:opacity-80 transition" title="点击切换盘后验证状态">
+                <i class="fa-solid ${o.icon} mr-1 text-[10px]"></i>${o.text}
+              </button>
+            </div>
+            <div class="flex items-center space-x-1 opacity-80 group-hover:opacity-100 transition">
+              <button onclick="editForecast('${f.id}')" class="text-slate-400 hover:text-amber-300 p-1.5 rounded hover:bg-amber-950/70" title="编辑预测">
+                <i class="fa-solid fa-pen text-xs"></i>
+              </button>
+              <button onclick="deleteForecast('${f.id}')" class="text-slate-400 hover:text-rose-400 p-1.5 rounded hover:bg-amber-950/70" title="删除预测">
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          ${f.levels ? `
+            <div class="mb-3 text-xs mono text-amber-200 bg-amber-500/10 border border-amber-500/25 px-3 py-2 rounded-lg">
+              <i class="fa-solid fa-crosshairs text-amber-400 mr-1.5"></i>关键价位：${escapeHtml(f.levels)}
+            </div>
+          ` : ''}
+
+          ${f.plan ? `
+            <div class="text-xs text-amber-50/90 leading-relaxed whitespace-pre-line p-3.5 rounded-lg border border-amber-500/15" style="background: rgba(12, 8, 3, 0.78);">${escapeHtml(f.plan)}</div>
+          ` : ''}
+
+          ${imagesHtml}
+        </div>
+      `;
+    }
+
+    function openForecastModal() {
+      document.getElementById('forecastForm').reset();
+      document.getElementById('forecastId').value = '';
+      document.getElementById('forecastFormDate').value = getLocalDateStr();
+      document.getElementById('forecastFormSymbol').value = 'NQ';
+      tempForecastImages = [];
+      renderForecastImagePreviews();
+      document.getElementById('forecastModalTitle').innerHTML = '<i class="fa-solid fa-compass text-amber-400"></i> 记录盘前计划与预测';
+
+      const modal = document.getElementById('forecastModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openForecastModalForDate() {
+      openForecastModal();
+      if (selectedForecastDateStr) {
+        document.getElementById('forecastFormDate').value = selectedForecastDateStr;
+      }
+    }
+
+    function closeForecastModal() {
+      const modal = document.getElementById('forecastModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveForecast(e) {
+      e.preventDefault();
+      const id = document.getElementById('forecastId').value || 'fc-' + Date.now();
+      const planText = document.getElementById('forecastFormPlan').value.trim();
+
+      if (!planText && tempForecastImages.length === 0) {
+        alert('请至少填写一段盘前计划，或者粘贴一张计划预测截图。');
+        return;
+      }
+
+      const newItem = {
+        id,
+        date: document.getElementById('forecastFormDate').value,
+        symbol: document.getElementById('forecastFormSymbol').value.toUpperCase().trim(),
+        bias: document.getElementById('forecastFormBias').value,
+        levels: document.getElementById('forecastFormLevels').value.trim(),
+        outcome: document.getElementById('forecastFormOutcome').value,
+        plan: planText,
+        images: [...tempForecastImages]
+      };
+
+      const prev = [...forecasts];
+      const idx = forecasts.findIndex(f => f.id === id);
+      if (idx >= 0) {
+        forecasts[idx] = newItem;
+      } else {
+        forecasts.unshift(newItem);
+      }
+
+      if (!saveForecastData()) {
+        forecasts = prev;
+        return;
+      }
+      if (newItem.date) {
+        const [y, m] = newItem.date.split('-').map(Number);
+        forecastCalDate = new Date(y, m - 1, 1);
+        selectedForecastDateStr = newItem.date;
+      }
+      closeForecastModal();
+      renderForecastModule();
+    }
+
+    function editForecast(id) {
+      const f = forecasts.find(item => item.id === id);
+      if (!f) return;
+
+      document.getElementById('forecastId').value = f.id;
+      document.getElementById('forecastFormDate').value = f.date || getLocalDateStr();
+      document.getElementById('forecastFormSymbol').value = f.symbol || '';
+      document.getElementById('forecastFormBias').value = f.bias || 'NEUTRAL';
+      document.getElementById('forecastFormLevels').value = f.levels || '';
+      document.getElementById('forecastFormOutcome').value = f.outcome || 'PENDING';
+      document.getElementById('forecastFormPlan').value = f.plan || '';
+      tempForecastImages = f.images ? [...f.images] : [];
+      renderForecastImagePreviews();
+
+      document.getElementById('forecastModalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-400"></i> 编辑盘前计划预测';
+      const modal = document.getElementById('forecastModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function deleteForecast(id) {
+      if (confirm('确定要删除这条盘前预测记录吗？')) {
+        forecasts = forecasts.filter(f => f.id !== id);
+        saveForecastData();
+        renderForecastModule();
+      }
+    }
+
+    function cycleForecastOutcome(id) {
+      const order = ['PENDING', 'HIT', 'PARTIAL', 'MISS'];
+      const item = forecasts.find(f => f.id === id);
+      if (!item) return;
+      const nextIdx = (order.indexOf(item.outcome) + 1) % order.length;
+      item.outcome = order[nextIdx];
+      saveForecastData();
+      renderForecastModule();
+    }
+
+    // 导出 JSON 数据（统一包含复盘记录 + 盘前预测 + 学习笔记 + 待学清单）
     function exportData() {
       const payload = {
-        version: 2,
+        version: 3,
         exportedAt: getLocalDateStr(),
         trades,
+        forecasts,
         studyNotes,
         studyTasks
       };
@@ -2803,7 +3674,7 @@
       document.getElementById('importJsonInput').click();
     }
 
-    // 处理导入 JSON 逻辑（兼容旧版纯数组备份与新版复盘+学习完整备份）
+    // 处理导入 JSON 逻辑（兼容旧版纯数组备份与新版复盘+预测+学习完整备份）
     function handleImportJson(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2820,13 +3691,16 @@
             event.target.value = '';
           } else if (parsed && typeof parsed === 'object' && Array.isArray(parsed.trades)) {
             trades = parsed.trades;
+            if (Array.isArray(parsed.forecasts)) forecasts = parsed.forecasts;
             if (Array.isArray(parsed.studyNotes)) studyNotes = parsed.studyNotes;
             if (Array.isArray(parsed.studyTasks)) studyTasks = parsed.studyTasks;
             saveToLocalStorage();
+            saveForecastData();
             saveStudyData();
             applyFilters();
+            renderForecastModule();
             renderStudyModule();
-            alert(`成功恢复完整备份：${trades.length} 笔交易复盘、${studyNotes.length} 篇学习笔记、${studyTasks.length} 项待学任务！`);
+            alert(`成功恢复完整备份：${trades.length} 笔交易复盘、${forecasts.length} 篇盘前预测、${studyNotes.length} 篇学习笔记、${studyTasks.length} 项待学任务！`);
             event.target.value = '';
           } else {
             alert('导入失败：选择的文件不是有效的交易日志 JSON 备份格式。');
