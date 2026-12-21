@@ -738,6 +738,7 @@
               <label class="text-slate-400 mb-1 block">知识分类</label>
               <select id="studyFilterCategory" onchange="renderStudyModule()" class="w-full bg-slate-900 border border-emerald-900/50 text-slate-200 rounded-lg p-2 focus:outline-none focus:border-emerald-500">
                 <option value="ALL">全部分类</option>
+                <option value="论文研读">论文研读</option>
                 <option value="订单流与盘口">订单流与盘口</option>
                 <option value="期权墙与GEX">期权墙与 GEX</option>
                 <option value="市场结构与Setup">市场结构与 Setup</option>
@@ -1423,6 +1424,7 @@
           <div>
             <label class="block mb-1 font-medium text-slate-400">知识分类 *</label>
             <select id="noteFormCategory" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+              <option value="论文研读">论文研读</option>
               <option value="订单流与盘口">订单流与盘口</option>
               <option value="期权墙与GEX">期权墙与 GEX</option>
               <option value="市场结构与Setup">市场结构与 Setup</option>
@@ -1799,10 +1801,53 @@
       renderApp();
       renderForecastModule();
       renderStudyModule();
+      loadRemoteDailyPapers();
       setupMobileNav();
       setupClipboardAndDrop();
       setupLightboxInteractions();
     });
+
+    // 自动拉取仓库内 data/daily-papers.json（由 Gemini 自动化任务每日推送，电脑与手机同步可见）
+    async function loadRemoteDailyPapers() {
+      try {
+        const res = await fetch(`./data/daily-papers.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const remoteList = await res.json();
+        if (!Array.isArray(remoteList) || remoteList.length === 0) return;
+
+        let changed = false;
+        const existingById = new Map(studyNotes.map(n => [n.id, n]));
+
+        // 按顺序合并新论文（保留用户在本地已改过的掌握状态或编辑内容）
+        remoteList.forEach(item => {
+          if (!item || !item.title) return;
+          const id = item.id || `paper-${item.date || getLocalDateStr()}-${item.title.slice(0, 16)}`;
+          if (!existingById.has(id)) {
+            studyNotes.unshift({
+              id,
+              date: item.date || getLocalDateStr(),
+              title: item.title,
+              category: item.category || '论文研读',
+              status: item.status || 'LEARNING',
+              tags: Array.isArray(item.tags) ? item.tags : ['期货论文', 'AI研读'],
+              source: item.source || '',
+              content: item.content || '',
+              images: Array.isArray(item.images) ? item.images : [],
+              autoSynced: true
+            });
+            changed = true;
+          }
+        });
+
+        if (changed) {
+          studyNotes.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          saveStudyData();
+          renderStudyModule();
+        }
+      } catch (e) {
+        // 离线或无数据时静默忽略
+      }
+    }
 
     function loadData() {
       const localData = localStorage.getItem('tradelog_trades');
@@ -3227,6 +3272,12 @@
         </div>
       ` : '';
 
+      const sourceHtml = n.source
+        ? (/^https?:\/\//i.test(n.source.trim())
+            ? `<a href="${escapeHtml(n.source.trim())}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 hover:underline"><i class="fa-solid fa-link text-emerald-400 mr-1"></i>查看原文链接</a>`
+            : `<span><i class="fa-solid fa-link text-emerald-400 mr-1"></i>${escapeHtml(n.source)}</span>`)
+        : '';
+
       return `
         <div class="study-note-card p-5 rounded-xl group">
           <div class="flex flex-wrap items-start justify-between gap-2 border-b border-emerald-500/20 pb-3 mb-3">
@@ -3234,6 +3285,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="study-pill-chip mono text-[11px] px-2 py-0.5 rounded border">${escapeHtml(n.date || '')}</span>
                 <span class="study-pill-chip text-[11px] font-semibold px-2 py-0.5 rounded border">${escapeHtml(n.category || '其他')}</span>
+                ${n.autoSynced ? '<span class="study-pill-chip text-[10px] font-medium px-2 py-0.5 rounded border"><i class="fa-solid fa-robot mr-1 text-[9px]"></i>AI每日论文</span>' : ''}
                 <button onclick="cycleNoteStatus('${n.id}')" class="text-[11px] font-medium px-2 py-0.5 rounded border ${st.cls} hover:opacity-80 transition" title="点击切换掌握状态">
                   <i class="fa-solid ${st.icon} mr-1 text-[10px]"></i>${st.text}
                 </button>
@@ -3257,7 +3309,7 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-2 text-[11px] text-slate-500">
             <div class="flex flex-wrap items-center gap-1.5">${tagsHtml}</div>
-            ${n.source ? `<span><i class="fa-solid fa-link text-emerald-400 mr-1"></i>${escapeHtml(n.source)}</span>` : ''}
+            ${sourceHtml}
           </div>
         </div>
       `;
@@ -3269,7 +3321,7 @@
       // 渲染分类快捷计数 Pills
       const pillsEl = document.getElementById('studyCategoryPills');
       if (pillsEl) {
-        const categories = ['ALL', '订单流与盘口', '期权墙与GEX', '市场结构与Setup', '风控与交易心理', '书籍与课程总结', '其他'];
+        const categories = ['ALL', '论文研读', '订单流与盘口', '期权墙与GEX', '市场结构与Setup', '风控与交易心理', '书籍与课程总结', '其他'];
         pillsEl.innerHTML = categories.map(cat => {
           const count = cat === 'ALL' ? studyNotes.length : studyNotes.filter(n => n.category === cat).length;
           if (cat !== 'ALL' && count === 0) return '';
