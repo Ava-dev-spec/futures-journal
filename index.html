@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>TradeLog Pro - 个人交易复盘终端</title>
   <!-- 静态预编译样式与本地资源（零海外 CDN，带版本号防缓存） -->
-  <link rel="stylesheet" href="./assets/styles.css?v=20261222v3">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261222v4">
   <link rel="stylesheet" href="./assets/fontawesome/css/fontawesome.min.css">
   <link rel="stylesheet" href="./assets/fontawesome/css/solid.min.css">
   <script src="./assets/chart.umd.min.js" defer></script>
@@ -125,105 +125,251 @@
       line-height: 1.1;
     }
 
-    /* ==================== 学习板块：深森翡翠绿精致主题 ==================== */
+    /* ==================== 学习板块：淡雅护眼薄荷浅绿主题 ==================== */
     body.study-theme {
-      background-color: #04100c;
+      color-scheme: light;
+      background-color: #eaf6ef;
+      color: #164837;
     }
     body.study-theme #appSidebar {
-      background: linear-gradient(180deg, #05140f 0%, #030d0a 100%);
-      border-right-color: rgba(16, 185, 129, 0.2);
+      background: linear-gradient(180deg, #e0f2e7 0%, #d5ece0 100%);
+      border-right: 1px solid #bcdbc9;
+    }
+    body.study-theme #appSidebar h1,
+    body.study-theme #appMainArea h2,
+    body.study-theme #appMainArea h3,
+    body.study-theme #appMainArea h4 {
+      color: #114433 !important;
+    }
+    body.study-theme #appSidebar .border-slate-800\/60,
+    body.study-theme #appSidebar .border-emerald-900\/40 {
+      border-color: #c2e0ce !important;
+    }
+    body.study-theme #appSidebar button.bg-slate-800 {
+      background-color: #f3fbf6 !important;
+      border-color: #b7dac6 !important;
+      color: #1d5440 !important;
+    }
+    body.study-theme #appSidebar button.bg-slate-800:hover {
+      background-color: #e2f5ea !important;
+    }
+    body.study-theme #appSidebar .text-slate-400,
+    body.study-theme #appSidebar .text-slate-500,
+    body.study-theme #appMainArea .text-slate-400,
+    body.study-theme #appMainArea .text-slate-500 {
+      color: #4c7a69 !important;
+    }
+    body.study-theme #appSidebar .text-emerald-400,
+    body.study-theme #appMainArea .text-emerald-400,
+    body.study-theme #appMainArea .text-emerald-300,
+    body.study-theme #appMainArea .text-teal-300 {
+      color: #047857 !important;
+    }
+    body.study-theme .study-nav-btn {
+      color: #2f604f !important;
+    }
+    body.study-theme .study-nav-btn:hover {
+      background-color: rgba(16, 185, 129, 0.12) !important;
+      color: #065f46 !important;
+    }
+    body.study-theme .study-nav-btn.bg-emerald-600\/15 {
+      background-color: #c7ecda !important;
+      border-color: #6fd3a7 !important;
+      color: #065f46 !important;
+      font-weight: 600;
     }
     body.study-theme #appMainArea {
-      background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(16, 185, 129, 0.13), transparent 65%), #05130e;
+      background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(167, 243, 208, 0.42), transparent 65%), #eef8f2;
+    }
+    body.study-theme #header-study {
+      background: linear-gradient(90deg, #e3f4ea, #ecf8f1) !important;
+      border-bottom: 1px solid #c1e0ce !important;
+    }
+    body.study-theme #studyCountBadge {
+      background-color: #d1f0e0 !important;
+      border-color: #82d7b0 !important;
+      color: #065f46 !important;
     }
     body.study-theme .glass-card {
-      background: linear-gradient(180deg, rgba(10, 32, 25, 0.92), rgba(7, 23, 18, 0.96));
-      border: 1px solid rgba(16, 185, 129, 0.22);
-      box-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(180deg, #ffffff 0%, #f6fcf9 100%);
+      border: 1px solid #c8e5d5;
+      box-shadow: 0 8px 24px -14px rgba(14, 116, 70, 0.18);
     }
     body.study-theme .glass-card:hover {
-      border-color: rgba(52, 211, 153, 0.45);
+      border-color: #7cd4ae;
     }
     body.study-theme input[type="date"],
     body.study-theme input[type="text"],
     body.study-theme select,
     body.study-theme textarea {
-      background-color: #061812 !important;
-      border-color: rgba(16, 185, 129, 0.30) !important;
-      color: #ecfdf5 !important;
+      color-scheme: light;
+      background-color: #f6fcf9 !important;
+      border: 1px solid #addac1 !important;
+      color: #124534 !important;
+    }
+    body.study-theme input::placeholder,
+    body.study-theme textarea::placeholder {
+      color: #7ca395 !important;
     }
     body.study-theme input:focus,
     body.study-theme select:focus,
     body.study-theme textarea:focus {
-      border-color: #34d399 !important;
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
     }
     body.study-theme .study-kpi-card {
-      background: linear-gradient(180deg, rgba(9, 31, 24, 0.95), rgba(5, 20, 15, 0.95));
-      border: 1px solid rgba(16, 185, 129, 0.26);
-      box-shadow: inset 0 1px 0 rgba(110, 231, 183, 0.14);
+      background: #ffffff;
+      border: 1px solid #c4e3d2;
+      box-shadow: 0 4px 14px -8px rgba(16, 120, 75, 0.16);
+    }
+    body.study-theme .study-kpi-card span:first-child {
+      color: #4f7e6d !important;
+    }
+    body.study-theme .study-kpi-card span:last-child {
+      color: #065f46 !important;
     }
     .btn-emerald {
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      color: #ffffff;
-      border: 1px solid rgba(110, 231, 183, 0.35);
-      box-shadow: 0 6px 20px -6px rgba(16, 185, 129, 0.55);
+      background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+      color: #ffffff !important;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      box-shadow: 0 6px 18px -6px rgba(16, 185, 129, 0.45);
       transition: all 0.18s ease;
     }
     .btn-emerald:hover {
-      background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
-      box-shadow: 0 8px 24px -4px rgba(16, 185, 129, 0.7);
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      box-shadow: 0 8px 22px -4px rgba(16, 185, 129, 0.6);
       transform: translateY(-1px);
     }
     .study-date-box {
-      background-color: #061812;
-      border: 1px solid rgba(16, 185, 129, 0.42);
-      color: #ecfdf5;
+      background-color: #f4fbf7;
+      border: 1px solid #a2d6ba;
+      color: #124534;
     }
     .study-date-box:focus-within {
-      border-color: #34d399;
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+    }
+    body.study-theme #studyCalendarMonthLabel {
+      background: #d8f3e5 !important;
+      border-color: #8adab4 !important;
+      color: #065f46 !important;
+    }
+    body.study-theme .study-cal-nav-btn {
+      background: #f3fbf6 !important;
+      border-color: #b4dcc7 !important;
+      color: #065f46 !important;
+    }
+    body.study-theme .study-cal-nav-btn:hover {
+      background: #daf3e5 !important;
+      border-color: #34d399 !important;
+    }
+    body.study-theme #studyCalendarGrid .pointer-events-none {
+      background: rgba(212, 238, 223, 0.45) !important;
+      opacity: 0.65;
     }
     .study-cal-cell {
-      background: rgba(7, 25, 19, 0.85);
-      border: 1px solid rgba(16, 185, 129, 0.14);
+      background: #f7fcf9;
+      border: 1px solid #d2eadc;
       height: 84px;
       overflow: hidden;
       min-width: 0;
       transition: all 0.16s ease;
     }
     .study-cal-cell:hover {
-      background: rgba(12, 42, 32, 0.95);
-      border-color: rgba(52, 211, 153, 0.45);
+      background: #e7f7ee;
+      border-color: #5ec99a;
     }
     .study-cal-cell.has-notes {
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.22), rgba(6, 60, 44, 0.42));
-      border-color: rgba(52, 211, 153, 0.48);
+      background: linear-gradient(145deg, #dcf6e8, #c9eedb);
+      border-color: #58c696;
     }
     .study-cal-cell.is-selected {
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.32), rgba(6, 78, 59, 0.55));
-      border-color: #34d399;
-      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.55), 0 8px 20px -8px rgba(16, 185, 129, 0.5);
+      background: linear-gradient(145deg, #c6f0da, #b1e7cb);
+      border-color: #059669;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+    body.study-theme .study-cal-day-num {
+      color: #1a4d3a !important;
+    }
+    body.study-theme .study-cal-preview {
+      color: #295e4a !important;
+    }
+    body.study-theme .study-today-pill {
+      background: #10b981 !important;
+      color: #ffffff !important;
+      border: none !important;
     }
     .study-note-card {
-      background: linear-gradient(180deg, rgba(10, 32, 25, 0.96), rgba(6, 22, 17, 0.98));
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      border-left: 3px solid #10b981;
+      background: #ffffff;
+      border: 1px solid #c7e5d4;
+      border-left: 4px solid #34d399;
+      box-shadow: 0 4px 16px -10px rgba(14, 116, 70, 0.14);
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .study-note-card:hover {
-      border-color: rgba(52, 211, 153, 0.55);
-      border-left-color: #34d399;
-      box-shadow: 0 10px 30px -12px rgba(16, 185, 129, 0.25);
+      border-color: #74d3a8;
+      border-left-color: #10b981;
+      box-shadow: 0 10px 26px -12px rgba(16, 185, 129, 0.22);
+    }
+    body.study-theme .study-note-body {
+      background: #f3faf6 !important;
+      border-color: #d3ebdd !important;
+      color: #1a4737 !important;
+    }
+    body.study-theme .study-pill-chip {
+      background: #e2f5ea !important;
+      border-color: #a4dbc0 !important;
+      color: #065f46 !important;
+    }
+    body.study-theme #view-study-notes button.bg-slate-900,
+    body.study-theme #view-study-tasks button.bg-slate-900 {
+      background: #f3fbf6 !important;
+      border-color: #bedfce !important;
+      color: #2e604f !important;
+    }
+    body.study-theme #view-study-tasks .bg-slate-900 {
+      background: #d9efe2 !important;
+      border-color: #b7dcc8 !important;
+    }
+    body.study-theme #view-study-tasks .text-slate-200 {
+      color: #144836 !important;
+    }
+    body.study-theme #noteModal > div {
+      background: #ffffff !important;
+      border-color: #a9d9bf !important;
+    }
+    body.study-theme #noteModal .bg-slate-950 {
+      background: #e6f6ed !important;
+      border-color: #c2e2d0 !important;
+    }
+    body.study-theme #noteModal h3,
+    body.study-theme #noteModal label {
+      color: #134836 !important;
+    }
+    body.study-theme #noteModal #noteImageDropZone {
+      background: #f2faf5 !important;
+      border-color: #8bd4b1 !important;
+    }
+    body.study-theme #noteModal #noteImageDropZone p {
+      color: #215744 !important;
+    }
+    body.study-theme #noteModal kbd {
+      background: #d7f2e3 !important;
+      border-color: #82d3ac !important;
+      color: #065f46 !important;
+    }
+    body.study-theme #noteModal button.bg-slate-800 {
+      background: #e6f4ec !important;
+      color: #1f5642 !important;
     }
     body.study-theme ::-webkit-scrollbar-track {
-      background: #04100c;
+      background: #e7f4ec;
     }
     body.study-theme ::-webkit-scrollbar-thumb {
-      background: #0f3629;
+      background: #a9d8be;
     }
     body.study-theme ::-webkit-scrollbar-thumb:hover {
-      background: #16523e;
+      background: #7bc49e;
     }
 
     /* ==================== 预测板块：深邃黑金琥珀主题 ==================== */
@@ -945,18 +1091,18 @@
           <!-- 月份切换 + 暗黑翡翠日期选择 Header -->
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div class="flex items-center space-x-3">
-              <span id="studyCalendarMonthLabel" class="text-lg font-bold text-emerald-50 px-3.5 py-1.5 rounded-xl border border-emerald-500/35" style="background: rgba(16, 185, 129, 0.14);">2026 年 12 月</span>
-              <button onclick="jumpToCurrentStudyMonth()" class="text-xs px-3 py-1.5 rounded-lg text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 transition" style="background: rgba(6, 40, 30, 0.7);">回到今月</button>
+              <span id="studyCalendarMonthLabel" class="text-lg font-bold px-3.5 py-1.5 rounded-xl border">2026 年 12 月</span>
+              <button onclick="jumpToCurrentStudyMonth()" class="study-cal-nav-btn text-xs px-3 py-1.5 rounded-lg border transition">回到今月</button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="study-date-box flex items-center gap-2 rounded-xl px-3 py-1.5">
                 <i class="fa-solid fa-calendar-day text-emerald-400 text-xs"></i>
-                <input type="date" id="studyJumpDateInput" onchange="jumpToStudyDate(this.value)" class="text-xs font-mono focus:outline-none border-0" style="background: transparent !important; border: none !important; box-shadow: none !important; color: #ecfdf5 !important;" title="直接选择日期查看当天学了什么">
+                <input type="date" id="studyJumpDateInput" onchange="jumpToStudyDate(this.value)" class="text-xs font-mono focus:outline-none border-0" style="background: transparent !important; border: none !important; box-shadow: none !important;" title="直接选择日期查看当天学了什么">
               </div>
-              <button onclick="changeStudyMonth(-1)" class="w-9 h-9 rounded-xl border border-emerald-500/30 hover:border-emerald-400 hover:bg-emerald-500/15 flex items-center justify-center text-emerald-300 transition" style="background: #061812;">
+              <button onclick="changeStudyMonth(-1)" class="study-cal-nav-btn w-9 h-9 rounded-xl border flex items-center justify-center transition">
                 <i class="fa-solid fa-chevron-left text-xs"></i>
               </button>
-              <button onclick="changeStudyMonth(1)" class="w-9 h-9 rounded-xl border border-emerald-500/30 hover:border-emerald-400 hover:bg-emerald-500/15 flex items-center justify-center text-emerald-300 transition" style="background: #061812;">
+              <button onclick="changeStudyMonth(1)" class="study-cal-nav-btn w-9 h-9 rounded-xl border flex items-center justify-center transition">
                 <i class="fa-solid fa-chevron-right text-xs"></i>
               </button>
             </div>
@@ -1724,12 +1870,12 @@
         studySide.classList.remove('hidden');
         studyHeader.classList.remove('hidden');
         btnNewNote.classList.remove('hidden');
-        if (subtitle) subtitle.innerText = '翡翠绿学习空间';
+        if (subtitle) subtitle.innerText = '薄荷浅绿学习空间';
         if (logoIcon) {
-          logoIcon.className = 'w-9 h-9 rounded-lg bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-emerald-500/25';
+          logoIcon.className = 'w-9 h-9 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-emerald-500/25';
           logoIcon.innerHTML = '<i class="fa-solid fa-graduation-cap"></i>';
         }
-        if (proBadge) proBadge.className = 'text-xs text-emerald-300 bg-emerald-950 px-1.5 py-0.5 rounded border border-emerald-500/40';
+        if (proBadge) proBadge.className = 'text-xs text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300';
 
         switchStudyView(activeStudyView);
       }
@@ -2861,18 +3007,18 @@
           const previewTitle = dayNotes[0].title || dayNotes[0].category || '';
           badgeHtml = `
             <div class="mt-1 space-y-0.5 min-w-0">
-              <span class="mono font-bold text-[11px] block text-emerald-300">
+              <span class="mono font-bold text-[11px] block text-emerald-400">
                 <i class="fa-solid fa-book-open text-[9px] mr-1"></i>${dayNotes.length} 篇知识
               </span>
-              <span class="text-[10px] text-emerald-100/70 block overflow-hidden whitespace-nowrap text-ellipsis" title="${escapeHtml(previewTitle)}">${escapeHtml(previewTitle)}</span>
+              <span class="study-cal-preview text-[10px] block overflow-hidden whitespace-nowrap text-ellipsis" title="${escapeHtml(previewTitle)}">${escapeHtml(previewTitle)}</span>
             </div>
           `;
         }
 
         cell.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="mono font-semibold text-xs ${isToday ? 'text-emerald-300 font-bold' : 'text-emerald-100/80'}">${day}</span>
-            ${isToday ? '<span class="text-[9px] bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 px-1.5 rounded">今</span>' : ''}
+            <span class="study-cal-day-num mono font-semibold text-xs ${isToday ? 'font-bold' : ''}">${day}</span>
+            ${isToday ? '<span class="study-today-pill text-[9px] px-1.5 rounded">今</span>' : ''}
           </div>
           ${badgeHtml}
         `;
@@ -2963,20 +3109,20 @@
 
     function generateStudyNoteCardHtml(n) {
       const statusConfig = {
-        LEARNING: { text: '学习中', cls: 'bg-teal-500/10 text-teal-300 border-teal-500/30', icon: 'fa-spinner' },
-        MASTERED: { text: '已掌握', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40', icon: 'fa-circle-check' },
-        STARRED: { text: '重点收藏', cls: 'bg-amber-500/10 text-amber-400 border-amber-500/30', icon: 'fa-star' }
+        LEARNING: { text: '学习中', cls: 'bg-teal-50 text-teal-700 border-teal-300', icon: 'fa-spinner' },
+        MASTERED: { text: '已掌握', cls: 'bg-emerald-100 text-emerald-800 border-emerald-300', icon: 'fa-circle-check' },
+        STARRED: { text: '重点收藏', cls: 'bg-amber-50 text-amber-700 border-amber-300', icon: 'fa-star' }
       };
       const st = statusConfig[n.status] || statusConfig.LEARNING;
       const tagsHtml = (n.tags && n.tags.length > 0)
-        ? n.tags.map(tag => `<span class="text-[10px] bg-emerald-950/60 text-emerald-300/90 border border-emerald-800/50 px-2 py-0.5 rounded">#${escapeHtml(tag)}</span>`).join('')
+        ? n.tags.map(tag => `<span class="study-pill-chip text-[10px] border px-2 py-0.5 rounded">#${escapeHtml(tag)}</span>`).join('')
         : '';
       const imagesHtml = (n.images && n.images.length > 0) ? `
-        <div class="mt-3 pt-3 border-t border-slate-800/60">
+        <div class="mt-3 pt-3 border-t border-emerald-500/20">
           <span class="text-slate-500 text-[11px] block mb-2"><i class="fa-solid fa-images text-emerald-400 mr-1"></i>案例截图 (${n.images.length}) · 点击可滚轮放大查看</span>
           <div class="flex flex-wrap gap-2">
             ${n.images.map(img => `
-              <img src="${img}" onclick="openImageModal('${img}')" class="w-24 h-16 object-cover rounded-lg border border-slate-700 hover:border-emerald-400 cursor-pointer transition">
+              <img src="${img}" onclick="openImageModal('${img}')" class="w-24 h-16 object-cover rounded-lg border border-emerald-500/40 hover:border-emerald-400 cursor-pointer transition">
             `).join('')}
           </div>
         </div>
@@ -2984,33 +3130,33 @@
 
       return `
         <div class="study-note-card p-5 rounded-xl group">
-          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-emerald-500/15 pb-3 mb-3">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-emerald-500/20 pb-3 mb-3">
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="mono text-[11px] bg-emerald-950/80 text-emerald-200 px-2 py-0.5 rounded border border-emerald-500/30">${escapeHtml(n.date || '')}</span>
-                <span class="text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 px-2 py-0.5 rounded">${escapeHtml(n.category || '其他')}</span>
+                <span class="study-pill-chip mono text-[11px] px-2 py-0.5 rounded border">${escapeHtml(n.date || '')}</span>
+                <span class="study-pill-chip text-[11px] font-semibold px-2 py-0.5 rounded border">${escapeHtml(n.category || '其他')}</span>
                 <button onclick="cycleNoteStatus('${n.id}')" class="text-[11px] font-medium px-2 py-0.5 rounded border ${st.cls} hover:opacity-80 transition" title="点击切换掌握状态">
                   <i class="fa-solid ${st.icon} mr-1 text-[10px]"></i>${st.text}
                 </button>
               </div>
-              <h4 class="font-bold text-emerald-50 text-base leading-snug">${escapeHtml(n.title)}</h4>
+              <h4 class="font-bold text-base leading-snug">${escapeHtml(n.title)}</h4>
             </div>
 
             <div class="flex items-center space-x-1 opacity-80 group-hover:opacity-100 transition">
-              <button onclick="editStudyNote('${n.id}')" class="text-slate-400 hover:text-emerald-300 p-1.5 rounded hover:bg-emerald-950/80" title="编辑笔记">
+              <button onclick="editStudyNote('${n.id}')" class="text-slate-400 hover:text-emerald-400 p-1.5 rounded hover:bg-emerald-500/15" title="编辑笔记">
                 <i class="fa-solid fa-pen text-xs"></i>
               </button>
-              <button onclick="deleteStudyNote('${n.id}')" class="text-slate-400 hover:text-rose-400 p-1.5 rounded hover:bg-emerald-950/80" title="删除笔记">
+              <button onclick="deleteStudyNote('${n.id}')" class="text-slate-400 hover:text-rose-400 p-1.5 rounded hover:bg-rose-500/10" title="删除笔记">
                 <i class="fa-solid fa-trash text-xs"></i>
               </button>
             </div>
           </div>
 
-          <div class="text-xs text-emerald-50/90 leading-relaxed whitespace-pre-line p-3.5 rounded-lg border border-emerald-500/15" style="background: rgba(3, 14, 10, 0.78);">${escapeHtml(n.content)}</div>
+          <div class="study-note-body text-xs leading-relaxed whitespace-pre-line p-3.5 rounded-lg border">${escapeHtml(n.content)}</div>
 
           ${imagesHtml}
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-2 text-[11px] text-emerald-200/60">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-2 text-[11px] text-slate-500">
             <div class="flex flex-wrap items-center gap-1.5">${tagsHtml}</div>
             ${n.source ? `<span><i class="fa-solid fa-link text-emerald-400 mr-1"></i>${escapeHtml(n.source)}</span>` : ''}
           </div>
