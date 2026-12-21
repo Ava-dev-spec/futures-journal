@@ -1827,10 +1827,14 @@
               id,
               date: item.date || getLocalDateStr(),
               title: item.title,
+              originalTitle: item.originalTitle || '',
               category: item.category || '论文研读',
               status: item.status || 'LEARNING',
               tags: Array.isArray(item.tags) ? item.tags : ['期货论文', 'AI研读'],
               source: item.source || '',
+              practicalImpact: item.practicalImpact || '',
+              summary: item.summary || '',
+              actionItems: item.actionItems || '',
               content: item.content || '',
               images: Array.isArray(item.images) ? item.images : [],
               autoSynced: true
@@ -3076,7 +3080,7 @@
         if (status !== 'ALL' && n.status !== status) return false;
         if (filterDate && n.date !== filterDate) return false;
         if (keyword) {
-          const haystack = `${n.title || ''} ${n.content || ''} ${(n.tags || []).join(' ')} ${n.source || ''}`.toLowerCase();
+          const haystack = `${n.title || ''} ${n.originalTitle || ''} ${n.practicalImpact || ''} ${n.summary || ''} ${n.actionItems || ''} ${n.content || ''} ${(n.tags || []).join(' ')} ${n.source || ''}`.toLowerCase();
           if (!haystack.includes(keyword)) return false;
         }
         return true;
@@ -3274,9 +3278,39 @@
 
       const sourceHtml = n.source
         ? (/^https?:\/\//i.test(n.source.trim())
-            ? `<a href="${escapeHtml(n.source.trim())}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 hover:underline"><i class="fa-solid fa-link text-emerald-400 mr-1"></i>查看原文链接</a>`
+            ? `<a href="${escapeHtml(n.source.trim())}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 hover:underline font-medium"><i class="fa-solid fa-arrow-up-right-from-square text-emerald-500 mr-1 text-[10px]"></i>查看英文原文</a>`
             : `<span><i class="fa-solid fa-link text-emerald-400 mr-1"></i>${escapeHtml(n.source)}</span>`)
         : '';
+
+      const hasStructuredPaper = Boolean(n.practicalImpact || n.summary || n.actionItems);
+      const bodyHtml = hasStructuredPaper ? `
+        <div class="space-y-3">
+          ${n.practicalImpact ? `
+            <div class="p-3.5 rounded-xl border" style="background: #dcf6e8; border-color: #82d7b0;">
+              <div class="text-[11px] font-bold mb-1.5 flex items-center gap-1.5" style="color: #065f46;">
+                <i class="fa-solid fa-bolt"></i> 对我的手工交易有什么用（大白话）
+              </div>
+              <div class="text-xs leading-relaxed whitespace-pre-line" style="color: #134836;">${escapeHtml(n.practicalImpact)}</div>
+            </div>
+          ` : ''}
+          ${n.summary ? `
+            <div class="study-note-body text-xs leading-relaxed whitespace-pre-line p-3.5 rounded-xl border">
+              <div class="text-[11px] font-bold mb-1.5 flex items-center gap-1.5" style="color: #047857;">
+                <i class="fa-solid fa-file-lines"></i> 论文主要内容与核心结论
+              </div>
+              <div>${escapeHtml(n.summary)}</div>
+            </div>
+          ` : ''}
+          ${n.actionItems ? `
+            <div class="p-3.5 rounded-xl border" style="background: #f4fbf7; border-color: #bde2cd;">
+              <div class="text-[11px] font-bold mb-1.5 flex items-center gap-1.5" style="color: #047857;">
+                <i class="fa-solid fa-crosshairs"></i> 盘中可直接观察 / 落地要点
+              </div>
+              <div class="text-xs leading-relaxed whitespace-pre-line" style="color: #1a4737;">${escapeHtml(n.actionItems)}</div>
+            </div>
+          ` : ''}
+        </div>
+      ` : `<div class="study-note-body text-xs leading-relaxed whitespace-pre-line p-3.5 rounded-lg border">${escapeHtml(n.content)}</div>`;
 
       return `
         <div class="study-note-card p-5 rounded-xl group">
@@ -3291,6 +3325,7 @@
                 </button>
               </div>
               <h4 class="font-bold text-base leading-snug">${escapeHtml(n.title)}</h4>
+              ${n.originalTitle ? `<p class="text-[11px] text-slate-500 mono leading-snug">${escapeHtml(n.originalTitle)}</p>` : ''}
             </div>
 
             <div class="flex items-center space-x-1 opacity-80 group-hover:opacity-100 transition">
@@ -3303,7 +3338,7 @@
             </div>
           </div>
 
-          <div class="study-note-body text-xs leading-relaxed whitespace-pre-line p-3.5 rounded-lg border">${escapeHtml(n.content)}</div>
+          ${bodyHtml}
 
           ${imagesHtml}
 
@@ -3425,7 +3460,12 @@
       document.getElementById('noteFormStatus').value = n.status || 'LEARNING';
       document.getElementById('noteFormTags').value = (n.tags || []).join(', ');
       document.getElementById('noteFormSource').value = n.source || '';
-      document.getElementById('noteFormContent').value = n.content || '';
+      const fallbackContent = [
+        n.practicalImpact ? `【对我的手工交易有什么用】\n${n.practicalImpact}` : '',
+        n.summary ? `【论文主要内容与核心结论】\n${n.summary}` : '',
+        n.actionItems ? `【盘中可落地要点】\n${n.actionItems}` : ''
+      ].filter(Boolean).join('\n\n');
+      document.getElementById('noteFormContent').value = n.content || fallbackContent;
       tempNoteImages = n.images ? [...n.images] : [];
       renderNoteImagePreviews();
 
