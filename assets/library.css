@@ -1,0 +1,68 @@
+.file-library{border-radius:17px;background:#ffffffeb;border:1px solid #bedfce;padding:24px}
+.file-library.lib-drag{outline:3px dashed #10a676;outline-offset:-8px;background:#e6fbef}
+.lib-toolbar,.lib-toolbar>div,.lib-crumb,.lib-tools,.lib-files article,.lib-dialog header,.lib-dialog footer{display:flex;align-items:center;gap:9px}
+.lib-toolbar,.lib-dialog header,.lib-files article{justify-content:space-between}
+.lib-toolbar,.lib-toolbar>div,.lib-crumb{flex-wrap:wrap}
+.lib-toolbar input,.lib-dialog :is(input,select,textarea){border:1px solid #b7d9ca;border-radius:8px;padding:9px 11px;background:white;color:#214a39;font-size:14px;max-width:100%;color-scheme:light}
+.lib-toolbar input{width:290px;font-size:13px}
+.lib-crumb{margin:20px 0 5px;border-bottom:1px solid #d8ece2;padding-bottom:13px;gap:6px}
+.file-library .lib-crumb button{white-space:normal;text-align:left;background:none;border:0;font-weight:600;padding:5px;overflow-wrap:anywhere}
+.lib-crumb button:last-child{font-size:16px;color:#164637}
+.lib-crumb i{font-size:11px;color:#6b867b}
+.lib-status:not(:empty){color:#865003;padding:10px 0;font-size:13px}
+.lib-list h4{font-weight:650;font-size:14px;margin:20px 0 10px}
+.lib-list h4 span{font-weight:500;font-size:12px;color:#659080}
+.lib-list p,.lib-list small{font-size:12px;color:#527467;display:block}
+.lib-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,254px),1fr));gap:12px}
+.lib-folders article{border-radius:13px;background:linear-gradient(125deg,#f8fdfb,#ecf8f2);border:1px solid #c9e6d7;position:relative}
+.lib-folders .lib-folder,.lib-files .lib-file{border:0;background:transparent;text-align:left;white-space:normal;overflow-wrap:anywhere;width:100%;padding:17px;min-width:0}
+.lib-folder>i{font-size:29px;color:#25a57a;margin:2px 0 9px}
+.lib-list strong{display:block;font-size:15px;color:#164834;font-weight:650;margin-bottom:4px}
+.lib-folders article:hover,.lib-files article:hover{background:#e5f6ed}
+.lib-tools{gap:1px}
+.lib-folders .lib-tools{position:absolute;right:8px;top:8px}
+.file-library .lib-tools button{width:32px;height:34px;padding:0;border:none;background:transparent;color:#528270;font-size:12px}
+.file-library .lib-tools button:hover{background:#d2efde;color:#07553c}
+.file-library .lib-tools [data-action=remove]:hover{color:#a63524;background:#fce0d8}
+.lib-files{border:1px solid #d7eae0;border-radius:12px;overflow:hidden}
+.lib-files article{padding:2px 9px;gap:4px}
+.lib-files article+article{border-top:1px solid #d7eae0}
+.lib-files .lib-file{padding:10px 7px;display:flex;align-items:center;gap:13px}
+.lib-file i{font-size:19px;color:#148260}
+.lib-empty{border:1px dashed #bddbcf;background:#f6fcfa;border-radius:12px;display:flex;align-items:center;flex-direction:column;gap:7px;text-align:center;padding:34px 12px}
+.lib-empty>i{color:#378468;font-size:28px;margin-bottom:5px}
+.lib-empty button{margin-top:7px}
+.lib-dialog{padding:0;color:#173c31;background:white;border-radius:15px;margin:auto;width:min(780px,94vw);max-height:90dvh;border:1px solid #c7e5d9;line-height:1.65;font-size:14px}
+.lib-dialog[open]{display:flex;flex-direction:column}
+.lib-dialog::backdrop{background:#0c251e8a}
+.lib-dialog header,.lib-dialog footer{padding:16px 21px}
+.lib-dialog header{border-bottom:1px solid #d9ebe4}
+.lib-dialog h3{font-weight:650;font-size:16px;overflow-wrap:anywhere}
+.lib-dialog form{padding:15px 21px;overflow:auto}
+.lib-dialog footer{justify-content:flex-end}
+.lib-dialog form footer{padding:14px 0 2px}
+.lib-dialog form label{display:block;margin-bottom:12px;font-weight:600}
+.lib-dialog :is(input,textarea,select){display:block;width:100%;margin-top:5px;font-weight:400}
+.lib-dialog [role=alert]{color:#a24220}
+.lib-preview{padding:15px 20px;white-space:normal;overflow:auto;overscroll-behavior:contain}
+.lib-preview input{position:sticky;top:0;margin-bottom:13px}
+.lib-preview img{margin:auto;max-width:100%}
+.lib-preview pre,.lib-turn{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.lib-turn{border-radius:12px;background:#f4f8f6;padding:14px 16px;line-height:1.8;margin-bottom:14px}
+.lib-turn b{display:block;color:#09634a;font-size:13px;margin-bottom:5px}
+.lib-human{background:#e0f5ea;margin-left:6%}
+@media(max-width:700px){
+ .file-library{padding:14px}
+ .lib-toolbar input,.lib-dialog :is(input,textarea,select){width:100%;font-size:16px}
+ .lib-toolbar>div{gap:5px}
+ .lib-toolbar button{padding:8px;font-size:12px}
+ .lib-files article{flex-wrap:wrap;gap:0}
+ .lib-files .lib-tools{margin-left:auto}
+ .lib-preview{padding:10px}
+ .lib-turn{padding:10px}
+}
+@media(max-width:440px){
+ .long-study-title #studyViewTitle{white-space:normal;font-size:15px}
+ .long-study-title .mobile-header-top>div{gap:4px}
+ .long-study-title .mobile-header-top button{padding:7px;white-space:nowrap}
+}

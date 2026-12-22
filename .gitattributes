@@ -1,0 +1,6 @@
+# Keep compressed maps, fonts and WebAssembly byte-identical on checkout.
+assets/pdfjs/**/*.bcmap binary
+assets/pdfjs/**/*.pfb binary
+assets/pdfjs/**/*.ttf binary
+assets/pdfjs/**/*.wasm binary
+assets/books/*.pdf binary

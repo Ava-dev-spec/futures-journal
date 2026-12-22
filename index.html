@@ -672,7 +672,11 @@
   </style>
   <link rel="stylesheet" href="./assets/study.css?v=20261222-1">
   <link rel="stylesheet" href="./assets/playbook.css?v=20261222-2">
-  <script src="./assets/study.js?v=20261222-2" defer></script>
+  <link rel="stylesheet" href="./assets/bookshelf.css?v=20261222-3">
+  <link rel="stylesheet" href="./assets/library.css?v=20261222-3">
+  <script src="./assets/study.js?v=20261222-3" defer></script>
+  <script src="./assets/bookshelf.js?v=20261222-3" defer></script>
+  <script src="./assets/library.js?v=20261222-3" defer></script>
   <script src="./assets/playbook.js?v=20261222-2" defer></script>
   <script src="./assets/factors.js?v=20261222-2" defer></script>
 </head>
@@ -848,6 +852,18 @@
           <button onclick="switchStudyView('factors')" id="nav-study-factors" class="study-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-200 hover:bg-emerald-950/40 transition-all">
             <i class="fa-solid fa-layer-group w-5"></i>
             <span>主流量化因子大全</span>
+          </button>
+          <button onclick="switchStudyView('bookshelf')" id="nav-study-bookshelf" class="study-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-200 hover:bg-emerald-950/40 transition-all">
+            <i class="fa-solid fa-book-bookmark w-5"></i>
+            <span>书架</span>
+          </button>
+          <button onclick="switchStudyView('backtests')" id="nav-study-backtests" class="study-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-200 hover:bg-emerald-950/40 transition-all">
+            <i class="fa-solid fa-folder-open w-5"></i>
+            <span>量化回测</span>
+          </button>
+          <button onclick="switchStudyView('thoughts')" id="nav-study-thoughts" class="study-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-200 hover:bg-emerald-950/40 transition-all">
+            <i class="fa-solid fa-comments w-5"></i>
+            <span>自己的一些思绪碎碎念</span>
           </button>
         </nav>
 
@@ -1512,6 +1528,9 @@
       <section id="view-study-quiz" class="hidden space-y-5 max-w-4xl mx-auto"></section>
       <section id="view-study-arsenal" class="hidden space-y-5 max-w-6xl mx-auto"></section>
       <section id="view-study-factors" class="hidden space-y-5 max-w-6xl mx-auto"></section>
+      <section id="view-study-bookshelf" class="hidden bk-library max-w-6xl mx-auto"></section>
+      <section id="view-study-backtests" class="hidden file-library max-w-6xl mx-auto"></section>
+      <section id="view-study-thoughts" class="hidden file-library max-w-6xl mx-auto"></section>
     </div>
   </main>
   </div>
@@ -2182,6 +2201,10 @@
       }
       if (typeof Playbook === 'undefined') document.getElementById('nav-study-arsenal').hidden = true;
       if (typeof Factors === 'undefined') document.getElementById('nav-study-factors').hidden = true;
+      if (typeof Bookshelf !== 'undefined') Bookshelf.init();
+      else document.getElementById('nav-study-bookshelf').hidden = true;
+      if (typeof FileLibrary !== 'undefined') FileLibrary.init();
+      else for (const id of ['nav-study-backtests','nav-study-thoughts']) document.getElementById(id).hidden = true;
       loadData();
       renderApp();
       renderForecastModule();
@@ -2425,7 +2448,7 @@
 
     // 返回首页三圆按钮页
     function returnToLanding() {
-      if (['#math','#quiz','#arsenal','#factors','#champions','#papers'].includes(location.hash)) {
+      if (['#math','#quiz','#arsenal','#factors','#bookshelf','#backtests','#thoughts','#champions','#papers'].includes(location.hash)) {
         history.replaceState(null, '', location.pathname + location.search);
       }
       document.body.classList.remove('study-theme', 'forecast-theme');
@@ -2459,7 +2482,7 @@
       const proBadge = document.getElementById('sidebarProBadge');
 
       // 先隐藏全部视图与侧边栏分组
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-arsenal', 'study-factors'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -2508,7 +2531,7 @@
 
     function switchView(viewName) {
       activeReviewView = viewName;
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-arsenal', 'study-factors'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -2544,7 +2567,7 @@
 
     function switchForecastView(viewName) {
       activeForecastView = viewName;
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-arsenal', 'study-factors'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -2570,23 +2593,23 @@
 
     function switchStudyView(viewName) {
       activeStudyView = viewName;
-      document.getElementById('studySidebarFilters').hidden = ['math','quiz','champions','arsenal','factors'].includes(viewName);
+      document.getElementById('studySidebarFilters').hidden = ['math','quiz','champions','arsenal','factors','bookshelf','backtests','thoughts'].includes(viewName);
       document.getElementById('appMainScroll').scrollTop = 0;
       if (window.innerWidth < 768) {
         document.getElementById('sidebarNav').classList.add('hidden');
         window.scrollTo(0,0);
       }
-      const link = { math:'#math', quiz:'#quiz', arsenal:'#arsenal', factors:'#factors', champions:'#champions', calendar:'#papers' }[viewName] || '';
-      const hasStudyHash = ['#math','#quiz','#arsenal','#factors','#champions','#papers'].includes(location.hash);
-      const enteringLibrary = !location.hash && ['arsenal','factors'].includes(viewName);
+      const link = { math:'#math', quiz:'#quiz', arsenal:'#arsenal', factors:'#factors', bookshelf:'#bookshelf', backtests:'#backtests', thoughts:'#thoughts', champions:'#champions', calendar:'#papers' }[viewName] || '';
+      const hasStudyHash = ['#math','#quiz','#arsenal','#factors','#bookshelf','#backtests','#thoughts','#champions','#papers'].includes(location.hash);
+      const enteringLibrary = !location.hash && ['arsenal','factors','bookshelf','backtests','thoughts'].includes(viewName);
       if ((hasStudyHash || enteringLibrary) && location.hash !== link) {
         history.replaceState(null, '', location.pathname + location.search + link);
       }
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-arsenal', 'study-factors'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
-      ['calendar', 'notes', 'tasks', 'champions', 'math', 'quiz', 'arsenal', 'factors'].forEach(v => {
+      ['calendar', 'notes', 'tasks', 'champions', 'math', 'quiz', 'arsenal', 'factors', 'bookshelf', 'backtests', 'thoughts'].forEach(v => {
         const navEl = document.getElementById(`nav-study-${v}`);
         if (navEl) {
           navEl.classList.remove('text-emerald-400', 'bg-emerald-600/15', 'border', 'border-emerald-500/30');
@@ -2607,9 +2630,12 @@
         notes: '全部学习笔记',
         tasks: '待学清单',
         champions: '实盘冠军分享', math: '交易数学知识', quiz: '交易脑筋急转弯',
-        arsenal: '策略武器库', factors: '主流量化因子大全'
+        arsenal: '策略武器库', factors: '主流量化因子大全',
+        bookshelf: '书架', backtests: '量化回测', thoughts: '自己的一些思绪碎碎念'
       };
       document.getElementById('studyViewTitle').innerText = studyTitles[viewName] || '学习日历';
+      document.getElementById('header-study').classList.toggle('long-study-title',viewName === 'thoughts');
+      if (typeof FileLibrary !== 'undefined' && ['backtests','thoughts'].includes(viewName)) FileLibrary.refresh(viewName);
       renderStudyModule();
     }
 
@@ -3603,6 +3629,8 @@
         else if (activeStudyView === 'quiz') badge.innerText = StudyLab.questionCount + ' 题';
         else if (activeStudyView === 'arsenal') badge.innerText = Playbook.count + ' 套';
         else if (activeStudyView === 'factors') badge.innerText = Factors.count + ' 个';
+        else if (activeStudyView === 'bookshelf') badge.innerText = Bookshelf.count + ' 本';
+        else if (activeStudyView === 'backtests' || activeStudyView === 'thoughts') badge.innerText = FileLibrary.count(activeStudyView) + ' 份';
         else if (activeStudyView === 'tasks') badge.innerText = `${doneTasks}/${totalTasks} 项`;
         else if (activeStudyView === 'champions') badge.innerText = `${remoteChampions.length + customChampions.length} 份档案`;
         else badge.innerText = `${totalNotes} 篇`;
