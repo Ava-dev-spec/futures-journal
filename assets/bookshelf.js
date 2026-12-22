@@ -70,6 +70,18 @@ const books=[
     }
     if(!pdfWorker||pdfWorker.destroyed)pdfWorker=new lib.PDFWorker();
   }
+  // On slow connections a multi-megabyte PDF can occupy the entire pipe.
+  // Give the visible page, its neighbour and any immediate jumps a head start.
+  async function waitForReadingPage(book){
+    const end=performance.now()+8000;
+    while(active?.book.id===book.id&&performance.now()<end){
+      const r=active;
+      const image=r.nodes[r.pos.page-1]?.querySelector('.bk-quick-page');
+      const next=r.nodes[r.pos.page]?.querySelector('.bk-quick-page');
+      if(image?.complete&&(!next||next.complete)&&performance.now()-r.lastMove>1250)return;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+  }
   async function cachedPDF(book){
     const url=resource(book);
     let cache,response;
@@ -78,6 +90,7 @@ const books=[
       response=await cache.match(url);
     }catch{}
     if(!response){
+      await waitForReadingPage(book);
       response=await fetch(url,{cache:'force-cache',priority:'low'});
       if(!response.ok)throw new Error('书籍下载失败');
     }
@@ -128,13 +141,19 @@ const books=[
   function warm(){
     if(!canWarm()||document.hidden)return;
     const last=books.filter(b=>b.url).sort((a,b)=>(read(b.id).lastOpened||0)-(read(a.id).lastOpened||0))[0];
-    const page=read(last.id).page;
-    if(page>1){
-      const next=new Image();
-      next.fetchPriority='high';
-      next.src=pageSource(last,page);
-    }
-    prepare(last).catch(()=>{});
+    prefetchPage(last);
+    if(window.caches)caches.open(cacheName).then(cache=>cache.match(resource(last))).then(hit=>{
+      if(hit)prepare(last).catch(()=>{});
+    }).catch(()=>{});
+  }
+  const warmedPages=new Map();
+  function prefetchPage(book){
+    const page=Math.max(2,read(book.id).page);
+    if(warmedPages.get(book.id)?.page===page)return;
+    const image=new Image();
+    image.fetchPriority='high';
+    image.src=pageSource(book,page);
+    warmedPages.set(book.id,{page,image});
   }
 // The published editions have lightweight page renders and a link map.
   // They can be read, bookmarked and navigated before PDF.js is available.
@@ -234,7 +253,7 @@ const books=[
     $('bkGrid').innerHTML=books.map(b=>{
       const d=read(b.id),page=limit(d.page,1,b.pages);
       return `<article class="bk-tile" data-book="${esc(b.id)}">
-        <button class="bk-cover" data-open aria-label="打开${esc(b.title)}"><span><img src="${esc(b.cover)}" alt="${esc(b.title)}封面"></span></button>
+        <button class="bk-cover" data-open aria-label="打开${esc(b.title)}"><span><img fetchpriority="high" src="${esc(b.cover)}" alt="${esc(b.title)}封面"></span></button>
         <div class="bk-desc"><h3>${esc(b.title)}</h3><p>${esc(b.label)}</p>
           <div class="bk-progress"><span>${d.started?`读到第 ${page} 页`:'尚未阅读'}</span>
           <span>${d.marks.length?icon('bookmark')+' '+d.marks.length+'　':''}共 ${b.pages} 页</span></div>
@@ -341,6 +360,7 @@ function controls(r){
   }
   function jump(r,page,offset=0,left=0){
     if(r!==active||!r.ready)return;
+    r.lastMove=performance.now();
     const n=limit(Math.round(Number(page)||r.pos.page),1,r.doc.numPages);
     const node=r.nodes[n-1],zone=$('bkViewport');
     zone.scrollTop=node.offsetTop-12+limit(offset,0,1)*node.offsetHeight;
@@ -359,7 +379,7 @@ function controls(r){
     }
     const node=r.nodes[lo],old=r.pos.page;
     r.pos={page:lo+1,offset:limit((y-node.offsetTop)/node.offsetHeight,0,1),left:zone.scrollLeft/zone.scrollWidth};
-    if(old!==lo+1)controls(r);
+    if(old!==lo+1){r.lastMove=performance.now();controls(r)}
     saveSoon(r);
   }
   function dispose(r,node){
@@ -639,7 +659,7 @@ function init(){
       const b=books.find(item=>item.id===card?.dataset.book);
       if(!b?.url||!canWarm()||active)return;
       clearTimeout(hover);
-      hover=setTimeout(()=>{if(!active)prepare(b).catch(()=>{})},e.type==='pointerover'?145:0);
+      hover=setTimeout(()=>{if(!active)prefetchPage(b)},e.type==='pointerover'?145:0);
     };
     $('bkGrid').addEventListener('pointerover',onIntent);
     $('bkGrid').addEventListener('pointerdown',onIntent);
