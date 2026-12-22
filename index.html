@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>TradeLog Pro - 个人交易复盘终端</title>
   <!-- 静态预编译样式与本地资源（零海外 CDN，带版本号防缓存） -->
-  <link rel="stylesheet" href="./assets/styles.css?v=20261222v7">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261222v8">
   <link rel="stylesheet" href="./assets/fontawesome/css/fontawesome.min.css">
   <link rel="stylesheet" href="./assets/fontawesome/css/solid.min.css">
   <script src="./assets/chart.umd.min.js" defer></script>
@@ -335,24 +335,118 @@
       color: #144836 !important;
     }
     body.study-theme #noteModal > div,
-    body.study-theme #championModal > div {
+    body.study-theme #championModal > div,
+    body.study-theme #cloudSyncModal > div {
       background: #ffffff !important;
       border-color: #a9d9bf !important;
     }
     body.study-theme #noteModal .bg-slate-950,
-    body.study-theme #championModal .bg-slate-950 {
+    body.study-theme #championModal .bg-slate-950,
+    body.study-theme #cloudSyncModal .bg-slate-950 {
       background: #e6f6ed !important;
       border-color: #c2e2d0 !important;
     }
     body.study-theme #noteModal h3,
     body.study-theme #noteModal label,
     body.study-theme #championModal h3,
-    body.study-theme #championModal label {
+    body.study-theme #championModal label,
+    body.study-theme #cloudSyncModal h3,
+    body.study-theme #cloudSyncModal label {
       color: #134836 !important;
     }
-    body.study-theme #championModal button.bg-slate-800 {
+    body.study-theme #championModal button.bg-slate-800,
+    body.study-theme #cloudSyncModal button.bg-slate-800 {
       background: #e6f4ec !important;
       color: #1f5642 !important;
+    }
+    body.study-theme #cloudSyncModal p,
+    body.study-theme #cloudSyncModal li {
+      color: #215744 !important;
+    }
+    body.study-theme #cloudSyncModal input[type="password"] {
+      color-scheme: light;
+      background-color: #f6fcf9 !important;
+      border: 1px solid #addac1 !important;
+      color: #124534 !important;
+    }
+    /* 右下角悬浮一键回到顶部按钮（随当前板块主题自动变色） */
+    #backToTopBtn {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      z-index: 40;
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px) scale(0.92);
+      transition: opacity 0.22s ease, transform 0.22s ease, box-shadow 0.2s ease;
+    }
+    #backToTopBtn.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    #backToTopBtn:hover {
+      transform: translateY(-2px) scale(1.05);
+    }
+    body.study-theme #backToTopBtn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-color: rgba(167, 243, 208, 0.65);
+      box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.55);
+    }
+    body.forecast-theme #backToTopBtn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border-color: rgba(253, 230, 138, 0.55);
+      box-shadow: 0 10px 24px -6px rgba(245, 158, 11, 0.55);
+    }
+    @media (max-width: 767px) {
+      #backToTopBtn {
+        right: 16px;
+        bottom: 20px;
+        width: 44px;
+        height: 44px;
+      }
+    }
+    /* 分页栏按钮美化 */
+    .champ-page-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #bedfce;
+      background: #f5fcf8;
+      color: #1f5642;
+      transition: all 0.15s ease;
+    }
+    .champ-page-btn:hover:not(:disabled) {
+      background: #dcf6e8;
+      border-color: #34d399;
+      color: #065f46;
+    }
+    .champ-page-btn.is-active {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-color: #059669;
+      color: #ffffff !important;
+      font-weight: 700;
+      box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.55);
+    }
+    .champ-page-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
     }
     body.study-theme #view-study-champions button.bg-slate-900 {
       background: #f3fbf6 !important;
@@ -848,6 +942,15 @@
         <span>记录学习笔记</span>
       </button>
       
+      <!-- 多设备云同步状态入口 -->
+      <button id="btnCloudSyncDesktop" onclick="openCloudSyncModal()" class="w-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs py-2 px-3 rounded-lg flex items-center justify-between transition border border-slate-700 hover:border-blue-500/50" title="配置 GitHub 私有云端自动同步（电脑与手机实时互通）">
+        <span class="flex items-center space-x-1.5 min-w-0">
+          <i id="cloudSyncDesktopIcon" class="fa-solid fa-cloud text-slate-400"></i>
+          <span id="cloudSyncDesktopLabel" class="truncate">多设备云同步（未开启）</span>
+        </span>
+        <i class="fa-solid fa-gear text-[10px] opacity-60 shrink-0"></i>
+      </button>
+
       <!-- 导入与导出按钮组 -->
       <div class="grid grid-cols-2 gap-2">
         <button onclick="triggerImportJson()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2 px-2 rounded-lg flex items-center justify-center space-x-1 transition border border-slate-700 hover:border-slate-600" title="从 JSON 文件恢复全部数据">
@@ -875,6 +978,9 @@
             <span id="logCountBadge" class="bg-slate-800 text-blue-400 text-xs font-mono px-2 py-0.5 rounded-full border border-slate-700">0 笔</span>
           </div>
           <div class="flex items-center gap-1.5 md:hidden">
+            <button onclick="openCloudSyncModal()" class="cloud-mobile-btn bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs" title="多设备云同步">
+              <i class="fa-solid fa-cloud cloud-mobile-icon text-slate-400"></i>
+            </button>
             <button onclick="triggerImportJson()" class="bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs" title="导入备份">
               <i class="fa-solid fa-upload text-blue-400"></i>
             </button>
@@ -918,6 +1024,9 @@
             <span id="forecastCountBadge" class="bg-amber-500/15 text-amber-300 text-xs font-mono px-2 py-0.5 rounded-full border border-amber-500/35">0 篇</span>
           </div>
           <div class="flex items-center gap-1.5 md:hidden">
+            <button onclick="openCloudSyncModal()" class="cloud-mobile-btn bg-amber-950/70 border border-amber-500/30 text-amber-200 px-2.5 py-1.5 rounded-lg text-xs" title="多设备云同步">
+              <i class="fa-solid fa-cloud cloud-mobile-icon text-amber-300"></i>
+            </button>
             <button onclick="openForecastModal()" class="btn-amber px-3 py-1.5 rounded-lg text-xs font-semibold">
               <i class="fa-solid fa-plus mr-1"></i>新预测
             </button>
@@ -954,6 +1063,9 @@
             <span id="studyCountBadge" class="bg-emerald-500/15 text-emerald-300 text-xs font-mono px-2 py-0.5 rounded-full border border-emerald-500/35">0 篇</span>
           </div>
           <div class="flex items-center gap-1.5 md:hidden">
+            <button onclick="openCloudSyncModal()" class="cloud-mobile-btn px-2.5 py-1.5 rounded-lg text-xs border" style="background: #f2fbf6; border-color: #a9d9bf; color: #065f46;" title="多设备云同步">
+              <i class="fa-solid fa-cloud cloud-mobile-icon text-emerald-600"></i>
+            </button>
             <button onclick="openNoteModal()" class="btn-emerald px-3 py-1.5 rounded-lg text-xs font-semibold">
               <i class="fa-solid fa-plus mr-1"></i>新笔记
             </button>
@@ -1358,9 +1470,15 @@
           </div>
         </div>
 
+        <!-- 顶部分页导航条（每页 10 篇，可直接选页码） -->
+        <div id="championPaginationTop" class="hidden"></div>
+
         <div id="championQuotesList" class="space-y-4">
           <!-- 动态渲染实盘高手名言卡片 / 终章十条执行铁律 -->
         </div>
+
+        <!-- 底部分页导航条（每页 10 篇，支持上一页/页码/下拉选页/下一页） -->
+        <div id="championPaginationBottom" class="hidden"></div>
       </section>
 
     </div>
@@ -1821,6 +1939,73 @@
     </div>
   </div>
 
+  <!-- Modal: GitHub 私有云端自动同步（电脑 ↔ 手机实时互通） -->
+  <div id="cloudSyncModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
+        <h3 class="font-bold text-slate-100 flex items-center gap-2">
+          <i class="fa-solid fa-cloud text-blue-400"></i> 电脑 ↔ 手机 自动云端同步
+        </h3>
+        <button onclick="closeCloudSyncModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveAndConnectCloudSync(event)" class="p-6 overflow-y-auto space-y-4 text-xs text-slate-300">
+        <div id="cloudSyncModalStatusBox" class="p-3 rounded-lg border border-slate-700 bg-slate-950/70 text-slate-300 leading-relaxed">
+          <i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i>
+          当前未开启云端同步：数据仅保存在本机浏览器本地。开启后，你在电脑或手机上新增/修改任何复盘、预测、学习笔记，都会<strong>自动同步到你自己的 GitHub 私密云端</strong>，两端实时一致。
+        </div>
+
+        <div class="space-y-1.5 leading-relaxed text-[11px] text-slate-400">
+          <p class="font-semibold text-slate-200">一次性配置（约 30 秒，完全免费且仅你可见）：</p>
+          <ol class="list-decimal pl-4 space-y-1">
+            <li>点击打开 <a href="https://github.com/settings/tokens/new?scopes=gist&description=TradeLog-Pro-Cloud-Sync" target="_blank" rel="noopener" class="text-blue-400 underline font-medium">GitHub Token 创建页（已自动勾选 gist 权限）</a>，拉到最下面点绿色 <strong>Generate token</strong>，复制生成的 <code class="mono">ghp_...</code> 密钥。</li>
+            <li>把同一个密钥分别粘贴到电脑和手机的下方输入框里，点「保存并自动同步」即可（密钥仅保存在你本机，绝不公开）。</li>
+          </ol>
+        </div>
+
+        <div>
+          <label class="block mb-1 font-medium text-slate-400">GitHub 同步密钥 (Token，仅需 gist 权限) *</label>
+          <div class="flex gap-2">
+            <input type="password" id="cloudTokenInput" required placeholder="粘贴 ghp_... 开头的 GitHub Token" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-blue-500">
+            <button type="button" onclick="toggleCloudTokenVisibility()" class="px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700" title="显示/隐藏密钥">
+              <i id="cloudTokenEyeIcon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="cloudGistIdRow" class="hidden">
+          <label class="block mb-1 font-medium text-slate-400">私密云端存档 ID（自动识别，无需手动填写）</label>
+          <input type="text" id="cloudGistIdDisplay" readonly class="w-full bg-slate-950/60 border border-slate-800 rounded-lg p-2 text-slate-400 mono text-[11px]">
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnCloudPullNow" onclick="manualCloudPull()" class="hidden px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition text-[11px]" title="用云端最新记录覆盖当前设备">
+              <i class="fa-solid fa-cloud-arrow-down text-blue-400 mr-1"></i>拉取云端
+            </button>
+            <button type="button" id="btnCloudPushNow" onclick="manualCloudPush()" class="hidden px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition text-[11px]" title="把当前设备记录立刻上传到云端">
+              <i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i>上传本机
+            </button>
+            <button type="button" id="btnCloudDisconnect" onclick="disconnectCloudSync()" class="hidden px-3 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 transition text-[11px]">
+              断开同步
+            </button>
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeCloudSyncModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">关闭</button>
+            <button type="submit" id="btnCloudSaveSubmit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition">保存并自动同步</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 悬浮一键回到顶部按钮（位于右下角，滚动后自动浮现） -->
+  <button id="backToTopBtn" type="button" onclick="scrollToPageTop()" title="一键回到顶部" aria-label="一键回到顶部">
+    <i class="fa-solid fa-arrow-up text-base"></i>
+  </button>
+
   <!-- JavaScript 核心逻辑代码 -->
   <script>
     // 默认示例交易数据 (精简版，防止手机端解析超长 Base64 数据导致卡顿)
@@ -1945,8 +2130,13 @@
     let championsLoaded = false;
     let championCategoryFilter = 'ALL';
     let championStarOnly = false;
+    let championPage = 1;
+    const CHAMPION_PAGE_SIZE = 10;
+    let lastChampionFilterKey = '';
     let studyTaskFilter = 'ALL';
     let tempNoteImages = [];
+    let cloudSyncTimer = null;
+    let cloudSyncBusy = false;
 
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
@@ -1958,6 +2148,8 @@
       setupMobileNav();
       setupClipboardAndDrop();
       setupLightboxInteractions();
+      setupBackToTopButton();
+      initCloudSync();
     });
 
     // 加载英语世界实盘验证期货交易员全谱（静态 JSON，不占用浏览器 localStorage 额度）
@@ -2027,7 +2219,7 @@
 
         if (changed) {
           studyNotes.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-          saveStudyData();
+          saveStudyData(true);
           renderStudyModule();
         }
       } catch (e) {
@@ -2045,7 +2237,7 @@
         }
       } else {
         trades = INITIAL_TRADES;
-        saveToLocalStorage();
+        saveToLocalStorage(true);
       }
       filteredTrades = [...trades];
 
@@ -2058,7 +2250,7 @@
         }
       } else {
         forecasts = INITIAL_FORECASTS;
-        saveForecastData();
+        saveForecastData(true);
       }
 
       const localNotes = localStorage.getItem('tradelog_study_notes');
@@ -2070,7 +2262,7 @@
         }
       } else {
         studyNotes = INITIAL_STUDY_NOTES;
-        saveStudyData();
+        saveStudyData(true);
       }
 
       const localTasks = localStorage.getItem('tradelog_study_tasks');
@@ -2082,7 +2274,7 @@
         }
       } else {
         studyTasks = INITIAL_STUDY_TASKS;
-        saveStudyData();
+        saveStudyData(true);
       }
 
       const localCustomChamps = localStorage.getItem('tradelog_custom_champions');
@@ -2108,10 +2300,16 @@
       }
     }
 
-    function saveChampionData() {
+    function markLocalDataModified() {
+      localStorage.setItem('tradelog_local_updated_at', String(Date.now()));
+      scheduleCloudPush();
+    }
+
+    function saveChampionData(skipCloud = false) {
       try {
         localStorage.setItem('tradelog_custom_champions', JSON.stringify(customChampions));
         localStorage.setItem('tradelog_champion_stars', JSON.stringify(Array.from(championStarIds)));
+        if (!skipCloud) markLocalDataModified();
         return true;
       } catch (e) {
         alert('本地存储空间已满，请先导出备份。');
@@ -2119,9 +2317,10 @@
       }
     }
 
-    function saveToLocalStorage() {
+    function saveToLocalStorage(skipCloud = false) {
       try {
         localStorage.setItem('tradelog_trades', JSON.stringify(trades));
+        if (!skipCloud) markLocalDataModified();
         return true;
       } catch (e) {
         alert('本地存储空间已满（浏览器上限约 5MB）。请先点击左侧「导出备份」保存当前数据，并删除部分旧记录的截图后再试。');
@@ -2129,9 +2328,10 @@
       }
     }
 
-    function saveForecastData() {
+    function saveForecastData(skipCloud = false) {
       try {
         localStorage.setItem('tradelog_forecasts', JSON.stringify(forecasts));
+        if (!skipCloud) markLocalDataModified();
         return true;
       } catch (e) {
         alert('本地存储空间已满（浏览器上限约 5MB）。请先点击左侧「导出备份」保存当前数据，并清理部分旧截图后再试。');
@@ -2139,10 +2339,11 @@
       }
     }
 
-    function saveStudyData() {
+    function saveStudyData(skipCloud = false) {
       try {
         localStorage.setItem('tradelog_study_notes', JSON.stringify(studyNotes));
         localStorage.setItem('tradelog_study_tasks', JSON.stringify(studyTasks));
+        if (!skipCloud) markLocalDataModified();
         return true;
       } catch (e) {
         alert('本地存储空间已满（浏览器上限约 5MB）。请先点击左侧「导出备份」保存当前数据，并清理部分旧截图后再试。');
@@ -2163,6 +2364,7 @@
       window.scrollTo(0, 0);
       const scrollEl = document.getElementById('appMainScroll');
       if (scrollEl) scrollEl.scrollTop = 0;
+      updateBackToTopVisibility();
     }
 
     // 返回首页三圆按钮页
@@ -2175,6 +2377,7 @@
         workspace.classList.remove('flex');
       }
       if (landing) landing.classList.remove('hidden');
+      updateBackToTopVisibility();
     }
 
     // 切换主板块：交易复盘 / 盘前预测 / 交易学习
@@ -4220,11 +4423,63 @@
 
     function selectChampionCategory(cat) {
       championCategoryFilter = cat;
+      championPage = 1;
       renderChampionQuotes();
+    }
+
+    function goToChampionPage(page) {
+      championPage = Math.max(1, parseInt(page, 10) || 1);
+      renderChampionQuotes();
+      scrollToPageTop();
+    }
+
+    function buildChampionPaginationHtml(currentPage, totalPages, startIdx, endIdx, totalItems, compact = false) {
+      if (totalPages <= 1) return '';
+      const pageNumbers = [];
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+          pageNumbers.push(p);
+        } else if (pageNumbers[pageNumbers.length - 1] !== '...') {
+          pageNumbers.push('...');
+        }
+      }
+      const optionsHtml = Array.from({ length: totalPages }, (_, i) => i + 1)
+        .map(p => `<option value="${p}" ${p === currentPage ? 'selected' : ''}>第 ${p} 页</option>`)
+        .join('');
+
+      return `
+        <div class="glass-card px-3.5 py-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2.5">
+          <div class="text-[11px] font-medium" style="color: #2f604f;">
+            第 <span class="mono font-bold" style="color: #065f46;">${currentPage}</span> / <span class="mono">${totalPages}</span> 页
+            <span class="mx-1 opacity-50">·</span>
+            显示第 <span class="mono font-semibold">${startIdx + 1}–${endIdx}</span> 位（共 ${totalItems} 位，每页 ${CHAMPION_PAGE_SIZE} 篇）
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="goToChampionPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''} class="champ-page-btn" title="上一页">
+              <i class="fa-solid fa-chevron-left text-[10px] mr-1"></i>上一页
+            </button>
+
+            ${!compact ? pageNumbers.map(item => item === '...'
+              ? `<span class="px-1 text-xs text-slate-400 select-none">...</span>`
+              : `<button type="button" onclick="goToChampionPage(${item})" class="champ-page-btn mono ${item === currentPage ? 'is-active' : ''}">${item}</button>`
+            ).join('') : ''}
+
+            <select onchange="goToChampionPage(this.value)" class="rounded-lg px-2 py-1 text-xs mono font-medium focus:outline-none" style="height: 32px; min-width: 82px;" title="快速选择页码">
+              ${optionsHtml}
+            </select>
+
+            <button type="button" onclick="goToChampionPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''} class="champ-page-btn" title="下一页">
+              下一页<i class="fa-solid fa-chevron-right text-[10px] ml-1"></i>
+            </button>
+          </div>
+        </div>
+      `;
     }
 
     function toggleChampionStarFilter() {
       championStarOnly = !championStarOnly;
+      championPage = 1;
       const btn = document.getElementById('btnChampionStarFilter');
       if (btn) {
         if (championStarOnly) {
@@ -4244,7 +4499,14 @@
       const pillsEl = document.getElementById('championCategoryPills');
       const listEl = document.getElementById('championQuotesList');
       const hintEl = document.getElementById('championResultHint');
+      const pagTopEl = document.getElementById('championPaginationTop');
+      const pagBottomEl = document.getElementById('championPaginationBottom');
       if (!pillsEl || !listEl) return;
+
+      const hidePagination = () => {
+        if (pagTopEl) { pagTopEl.innerHTML = ''; pagTopEl.classList.add('hidden'); }
+        if (pagBottomEl) { pagBottomEl.innerHTML = ''; pagBottomEl.classList.add('hidden'); }
+      };
 
       const allTraders = getAllChampions();
       const headingEl = document.getElementById('championArchiveHeading');
@@ -4313,13 +4575,19 @@
       const q1 = (document.getElementById('championQuickSearch')?.value || '').trim().toLowerCase();
       const q2 = (document.getElementById('studySearchInput')?.value || '').trim().toLowerCase();
       const keyword = q1 || q2;
+      const filterKey = `${championCategoryFilter}|${championStarOnly ? 1 : 0}|${keyword}`;
+      if (filterKey !== lastChampionFilterKey) {
+        championPage = 1;
+        lastChampionFilterKey = filterKey;
+      }
 
       if (!championsLoaded && remoteChampions.length === 0) {
-        if (hintEl) hintEl.innerText = '正在加载 133 位英文世界实盘验证交易员...';
+        hidePagination();
+        if (hintEl) hintEl.innerText = '正在加载 170 位英文世界实盘验证交易员...';
         listEl.innerHTML = `
           <div class="glass-card p-10 rounded-xl text-center space-y-2">
             <i class="fa-solid fa-spinner fa-spin text-2xl text-emerald-600"></i>
-            <p class="text-xs text-slate-500">正在加载英语世界 133 位实盘验证期货交易员全谱...</p>
+            <p class="text-xs text-slate-500">正在加载英语世界实盘验证期货交易员全谱...</p>
           </div>
         `;
         return;
@@ -4327,6 +4595,7 @@
 
       // 终章 · 十条执行铁律 专属视图
       if (championCategoryFilter === 'LAWS') {
+        hidePagination();
         const filteredLaws = championLaws.filter(law => {
           if (!keyword) return true;
           return `${law.num} ${law.title} ${law.detail}`.toLowerCase().includes(keyword);
@@ -4368,11 +4637,9 @@
         return true;
       });
 
-      if (hintEl) {
-        hintEl.innerText = `当前显示 ${filtered.length} / ${allTraders.length} 位实盘验证高手`;
-      }
-
       if (filtered.length === 0) {
+        hidePagination();
+        if (hintEl) hintEl.innerText = `当前匹配 0 / ${allTraders.length} 位实盘验证高手`;
         listEl.innerHTML = `
           <div class="glass-card p-10 rounded-xl text-center space-y-2">
             <i class="fa-solid fa-trophy text-2xl text-emerald-600"></i>
@@ -4382,7 +4649,30 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(q => {
+      const totalPages = Math.max(1, Math.ceil(filtered.length / CHAMPION_PAGE_SIZE));
+      if (championPage > totalPages) championPage = totalPages;
+      const startIdx = (championPage - 1) * CHAMPION_PAGE_SIZE;
+      const endIdx = Math.min(startIdx + CHAMPION_PAGE_SIZE, filtered.length);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
+      if (hintEl) {
+        hintEl.innerText = `共 ${filtered.length} 位 · 第 ${championPage}/${totalPages} 页`;
+      }
+
+      if (totalPages > 1) {
+        if (pagTopEl) {
+          pagTopEl.innerHTML = buildChampionPaginationHtml(championPage, totalPages, startIdx, endIdx, filtered.length, true);
+          pagTopEl.classList.remove('hidden');
+        }
+        if (pagBottomEl) {
+          pagBottomEl.innerHTML = buildChampionPaginationHtml(championPage, totalPages, startIdx, endIdx, filtered.length, false);
+          pagBottomEl.classList.remove('hidden');
+        }
+      } else {
+        hidePagination();
+      }
+
+      listEl.innerHTML = pageItems.map(q => {
         const cs = catStyleMap[q.category] || catStyleMap['自收录英文高手'];
         return `
           <div class="study-note-card p-4 sm:p-5 rounded-xl group">
@@ -4590,6 +4880,377 @@
       btn.addEventListener('click', () => {
         nav.classList.toggle('hidden');
       });
+    }
+
+    // ==================== 悬浮一键回到顶部逻辑 ====================
+    function scrollToPageTop() {
+      const scrollEl = document.getElementById('appMainScroll');
+      if (scrollEl) {
+        scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateBackToTopVisibility() {
+      const btn = document.getElementById('backToTopBtn');
+      const landing = document.getElementById('landingPortal');
+      const scrollEl = document.getElementById('appMainScroll');
+      if (!btn) return;
+      const inLanding = landing && !landing.classList.contains('hidden');
+      const scrollTop = Math.max(scrollEl ? scrollEl.scrollTop : 0, window.scrollY || document.documentElement.scrollTop || 0);
+      if (!inLanding && scrollTop > 180) {
+        btn.classList.add('is-visible');
+      } else {
+        btn.classList.remove('is-visible');
+      }
+    }
+
+    function setupBackToTopButton() {
+      const scrollEl = document.getElementById('appMainScroll');
+      if (scrollEl) {
+        scrollEl.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+      }
+      window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+      updateBackToTopVisibility();
+    }
+
+    // ==================== GitHub 私有云端自动同步（电脑 ↔ 手机实时互通） ====================
+    const CLOUD_GIST_FILENAME = 'tradelog-cloud-sync.json';
+    const CLOUD_GIST_DESC = 'TradeLog Pro Cloud Sync (Private)';
+
+    function getCloudConfig() {
+      try {
+        return JSON.parse(localStorage.getItem('tradelog_cloud_config') || 'null') || { token: '', gistId: '', lastSyncAt: '' };
+      } catch (e) {
+        return { token: '', gistId: '', lastSyncAt: '' };
+      }
+    }
+
+    function saveCloudConfig(cfg) {
+      localStorage.setItem('tradelog_cloud_config', JSON.stringify(cfg));
+    }
+
+    function formatSyncClock(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return '';
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function updateCloudSyncUI(state, text) {
+      const desktopLabel = document.getElementById('cloudSyncDesktopLabel');
+      const desktopIcon = document.getElementById('cloudSyncDesktopIcon');
+      const mobileIcons = document.querySelectorAll('.cloud-mobile-icon');
+      const statusBox = document.getElementById('cloudSyncModalStatusBox');
+
+      if (desktopLabel) desktopLabel.innerText = text;
+      const colorMap = {
+        off: 'text-slate-400',
+        syncing: 'text-amber-400',
+        ok: 'text-emerald-400',
+        error: 'text-rose-400'
+      };
+      const cls = colorMap[state] || colorMap.off;
+      if (desktopIcon) {
+        desktopIcon.className = `fa-solid ${state === 'syncing' ? 'fa-rotate fa-spin' : state === 'error' ? 'fa-triangle-exclamation' : 'fa-cloud'} ${cls}`;
+      }
+      mobileIcons.forEach(icon => {
+        icon.className = `fa-solid ${state === 'syncing' ? 'fa-rotate fa-spin' : state === 'error' ? 'fa-triangle-exclamation' : 'fa-cloud'} cloud-mobile-icon ${cls}`;
+      });
+      if (statusBox && state !== 'off') {
+        statusBox.innerHTML = `<i class="fa-solid ${state === 'ok' ? 'fa-circle-check text-emerald-400' : state === 'syncing' ? 'fa-rotate fa-spin text-amber-400' : 'fa-triangle-exclamation text-rose-400'} mr-1.5"></i>${escapeHtml(text)}`;
+      }
+    }
+
+    function initCloudSync() {
+      const cfg = getCloudConfig();
+      if (cfg.token) {
+        updateCloudSyncUI('syncing', '正在连接云端同步...');
+        syncCloudAuto();
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && getCloudConfig().token) {
+            syncCloudAuto();
+          }
+        });
+      } else {
+        updateCloudSyncUI('off', '多设备云同步（未开启）');
+      }
+    }
+
+    function openCloudSyncModal() {
+      const cfg = getCloudConfig();
+      document.getElementById('cloudTokenInput').value = cfg.token || '';
+      const gistRow = document.getElementById('cloudGistIdRow');
+      const gistDisplay = document.getElementById('cloudGistIdDisplay');
+      const btnPull = document.getElementById('btnCloudPullNow');
+      const btnPush = document.getElementById('btnCloudPushNow');
+      const btnDisc = document.getElementById('btnCloudDisconnect');
+      const statusBox = document.getElementById('cloudSyncModalStatusBox');
+
+      if (cfg.token) {
+        if (cfg.gistId && gistRow && gistDisplay) {
+          gistRow.classList.remove('hidden');
+          gistDisplay.value = cfg.gistId;
+        }
+        [btnPull, btnPush, btnDisc].forEach(b => b && b.classList.remove('hidden'));
+        if (statusBox) {
+          const clock = formatSyncClock(cfg.lastSyncAt);
+          statusBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>已开启自动云端同步${clock ? `（最近同步 ${clock}）` : ''}。你在电脑或手机修改复盘/预测/笔记后会自动同步，打开网页也会自动拉取最新记录。`;
+        }
+      } else {
+        if (gistRow) gistRow.classList.add('hidden');
+        [btnPull, btnPush, btnDisc].forEach(b => b && b.classList.add('hidden'));
+        if (statusBox) {
+          statusBox.innerHTML = `<i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i>当前未开启云端同步：数据仅保存在本机浏览器本地。开启后，你在电脑或手机上新增/修改任何复盘、预测、学习笔记，都会自动同步到你自己的 GitHub 私密云端，两端实时一致。`;
+        }
+      }
+
+      const modal = document.getElementById('cloudSyncModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCloudSyncModal() {
+      const modal = document.getElementById('cloudSyncModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleCloudTokenVisibility() {
+      const input = document.getElementById('cloudTokenInput');
+      const icon = document.getElementById('cloudTokenEyeIcon');
+      if (!input) return;
+      const isPwd = input.type === 'password';
+      input.type = isPwd ? 'text' : 'password';
+      if (icon) icon.className = isPwd ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+    }
+
+    function buildCloudPayload() {
+      const updatedAt = parseInt(localStorage.getItem('tradelog_local_updated_at') || '0', 10) || Date.now();
+      return {
+        version: 5,
+        updatedAt,
+        trades,
+        forecasts,
+        studyNotes,
+        studyTasks,
+        customChampions,
+        championStars: Array.from(championStarIds)
+      };
+    }
+
+    function applyCloudPayload(payload) {
+      if (!payload || typeof payload !== 'object') return false;
+      if (Array.isArray(payload.trades)) trades = payload.trades;
+      if (Array.isArray(payload.forecasts)) forecasts = payload.forecasts;
+      if (Array.isArray(payload.studyNotes)) studyNotes = payload.studyNotes;
+      if (Array.isArray(payload.studyTasks)) studyTasks = payload.studyTasks;
+      if (Array.isArray(payload.customChampions)) customChampions = payload.customChampions;
+      if (Array.isArray(payload.championStars)) championStarIds = new Set(payload.championStars);
+
+      saveToLocalStorage(true);
+      saveForecastData(true);
+      saveStudyData(true);
+      saveChampionData(true);
+      if (payload.updatedAt) {
+        localStorage.setItem('tradelog_local_updated_at', String(payload.updatedAt));
+      }
+      applyFilters();
+      renderForecastModule();
+      renderStudyModule();
+      loadRemoteDailyPapers();
+      return true;
+    }
+
+    async function findExistingCloudGist(token, preferredGistId) {
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json'
+      };
+      if (preferredGistId) {
+        const res = await fetch(`https://api.github.com/gists/${preferredGistId}`, { headers, cache: 'no-store' });
+        if (res.ok) return await res.json();
+      }
+      const listRes = await fetch('https://api.github.com/gists?per_page=100', { headers, cache: 'no-store' });
+      if (!listRes.ok) {
+        const errText = listRes.status === 401 ? 'Token 无效或未勾选 gist 权限' : `GitHub 返回 ${listRes.status}`;
+        throw new Error(errText);
+      }
+      const list = await listRes.json();
+      const found = Array.isArray(list) ? list.find(g => g && g.files && g.files[CLOUD_GIST_FILENAME]) : null;
+      if (!found) return null;
+      const detailRes = await fetch(`https://api.github.com/gists/${found.id}`, { headers, cache: 'no-store' });
+      if (!detailRes.ok) throw new Error(`读取云端存档失败 (${detailRes.status})`);
+      return await detailRes.json();
+    }
+
+    async function extractGistPayload(gist) {
+      if (!gist || !gist.files || !gist.files[CLOUD_GIST_FILENAME]) return null;
+      const fileObj = gist.files[CLOUD_GIST_FILENAME];
+      let rawText = fileObj.content || '';
+      if (fileObj.truncated && fileObj.raw_url) {
+        const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+        if (rawRes.ok) rawText = await rawRes.text();
+      }
+      return JSON.parse(rawText);
+    }
+
+    async function writeCloudGist(token, gistId, payload) {
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      const body = JSON.stringify({
+        description: CLOUD_GIST_DESC,
+        public: false,
+        files: {
+          [CLOUD_GIST_FILENAME]: {
+            content: JSON.stringify(payload)
+          }
+        }
+      });
+      const url = gistId ? `https://api.github.com/gists/${gistId}` : 'https://api.github.com/gists';
+      const method = gistId ? 'PATCH' : 'POST';
+      const res = await fetch(url, { method, headers, body });
+      if (!res.ok) {
+        const msg = res.status === 401 ? 'Token 无效或缺少 gist 权限' : `上传失败 (${res.status})`;
+        throw new Error(msg);
+      }
+      return await res.json();
+    }
+
+    async function syncCloudAuto() {
+      const cfg = getCloudConfig();
+      if (!cfg.token || cloudSyncBusy) return;
+      cloudSyncBusy = true;
+      updateCloudSyncUI('syncing', '云端同步中...');
+      try {
+        const gist = await findExistingCloudGist(cfg.token, cfg.gistId);
+        const localUpdatedAt = parseInt(localStorage.getItem('tradelog_local_updated_at') || '0', 10);
+
+        if (!gist) {
+          const payload = buildCloudPayload();
+          const created = await writeCloudGist(cfg.token, '', payload);
+          const now = Date.now();
+          saveCloudConfig({ token: cfg.token, gistId: created.id, lastSyncAt: now });
+          localStorage.setItem('tradelog_local_updated_at', String(payload.updatedAt));
+          updateCloudSyncUI('ok', `已自动同步 ${formatSyncClock(now)}`);
+          return;
+        }
+
+        const cloudPayload = await extractGistPayload(gist);
+        const cloudUpdatedAt = (cloudPayload && cloudPayload.updatedAt) ? Number(cloudPayload.updatedAt) : 0;
+
+        if (cloudPayload && cloudUpdatedAt > localUpdatedAt) {
+          applyCloudPayload(cloudPayload);
+          const now = Date.now();
+          saveCloudConfig({ token: cfg.token, gistId: gist.id, lastSyncAt: now });
+          updateCloudSyncUI('ok', `已拉取最新 ${formatSyncClock(now)}`);
+        } else if (localUpdatedAt > cloudUpdatedAt) {
+          const payload = buildCloudPayload();
+          await writeCloudGist(cfg.token, gist.id, payload);
+          const now = Date.now();
+          saveCloudConfig({ token: cfg.token, gistId: gist.id, lastSyncAt: now });
+          updateCloudSyncUI('ok', `已自动同步 ${formatSyncClock(now)}`);
+        } else {
+          const now = Date.now();
+          saveCloudConfig({ token: cfg.token, gistId: gist.id, lastSyncAt: now });
+          updateCloudSyncUI('ok', `云端已同步 ${formatSyncClock(now)}`);
+        }
+      } catch (err) {
+        updateCloudSyncUI('error', `同步异常：${err.message || '网络错误'}`);
+      } finally {
+        cloudSyncBusy = false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      const cfg = getCloudConfig();
+      if (!cfg.token) return;
+      if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+      updateCloudSyncUI('syncing', '待上传至云端...');
+      cloudSyncTimer = setTimeout(() => {
+        manualCloudPush(true);
+      }, 1200);
+    }
+
+    async function manualCloudPush(silent = false) {
+      const cfg = getCloudConfig();
+      if (!cfg.token) return;
+      if (cloudSyncBusy) return;
+      cloudSyncBusy = true;
+      updateCloudSyncUI('syncing', '正在上传到云端...');
+      try {
+        let gistId = cfg.gistId;
+        if (!gistId) {
+          const existing = await findExistingCloudGist(cfg.token, '');
+          if (existing) gistId = existing.id;
+        }
+        const now = Date.now();
+        localStorage.setItem('tradelog_local_updated_at', String(now));
+        const payload = buildCloudPayload();
+        payload.updatedAt = now;
+        const saved = await writeCloudGist(cfg.token, gistId, payload);
+        saveCloudConfig({ token: cfg.token, gistId: saved.id, lastSyncAt: now });
+        updateCloudSyncUI('ok', `已自动同步 ${formatSyncClock(now)}`);
+        if (!silent) alert('已将本机全部最新记录（复盘、预测、学习笔记、收藏）上传到私有云端！');
+      } catch (err) {
+        updateCloudSyncUI('error', `上传失败：${err.message || '网络错误'}`);
+        if (!silent) alert(`上传失败：${err.message}`);
+      } finally {
+        cloudSyncBusy = false;
+      }
+    }
+
+    async function manualCloudPull() {
+      const cfg = getCloudConfig();
+      if (!cfg.token || cloudSyncBusy) return;
+      cloudSyncBusy = true;
+      updateCloudSyncUI('syncing', '正在从云端拉取...');
+      try {
+        const gist = await findExistingCloudGist(cfg.token, cfg.gistId);
+        if (!gist) {
+          updateCloudSyncUI('error', '云端暂无存档，请先在有数据的设备上上传');
+          alert('你的 GitHub 账号下还没有云端存档，请先在已修改记录的电脑上点击「上传本机」。');
+          return;
+        }
+        const payload = await extractGistPayload(gist);
+        if (!payload) throw new Error('云端存档内容为空');
+        applyCloudPayload(payload);
+        const now = Date.now();
+        saveCloudConfig({ token: cfg.token, gistId: gist.id, lastSyncAt: now });
+        updateCloudSyncUI('ok', `已拉取最新 ${formatSyncClock(now)}`);
+        alert(`拉取成功！已同步 ${trades.length} 笔复盘、${forecasts.length} 篇预测、${studyNotes.length} 篇学习笔记。`);
+      } catch (err) {
+        updateCloudSyncUI('error', `拉取失败：${err.message || '网络错误'}`);
+        alert(`拉取失败：${err.message}`);
+      } finally {
+        cloudSyncBusy = false;
+      }
+    }
+
+    async function saveAndConnectCloudSync(e) {
+      e.preventDefault();
+      const token = (document.getElementById('cloudTokenInput').value || '').trim();
+      if (!token) return;
+      const oldCfg = getCloudConfig();
+      saveCloudConfig({ token, gistId: oldCfg.token === token ? (oldCfg.gistId || '') : '', lastSyncAt: '' });
+      const btn = document.getElementById('btnCloudSaveSubmit');
+      if (btn) { btn.disabled = true; btn.innerText = '正在连接并同步...'; }
+      try {
+        await syncCloudAuto();
+        openCloudSyncModal();
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = '保存并自动同步'; }
+      }
+    }
+
+    function disconnectCloudSync() {
+      if (!confirm('确定要在本机断开云端同步吗？（本机和云端已保存的数据都不会被删除）')) return;
+      localStorage.removeItem('tradelog_cloud_config');
+      updateCloudSyncUI('off', '多设备云同步（未开启）');
+      closeCloudSyncModal();
     }
 
     // 转义 HTML 字符防 XSS
