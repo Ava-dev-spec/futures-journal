@@ -670,11 +670,11 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/study.css?v=20261222-1">
+  <link rel="stylesheet" href="./assets/study.css?v=20261223-1">
   <link rel="stylesheet" href="./assets/playbook.css?v=20261222-2">
   <link rel="stylesheet" href="./assets/bookshelf.css?v=20261222-5">
   <link rel="stylesheet" href="./assets/library.css?v=20261222-4">
-  <script src="./assets/study.js?v=20261222-3" defer></script>
+  <script src="./assets/study.js?v=20261223-1" defer></script>
   <script src="./assets/bookshelf.js?v=20261222-6" defer></script>
   <script src="./assets/library-sync.js?v=20261222-4" defer></script>
   <script src="./assets/library.js?v=20261222-4" defer></script>
@@ -887,13 +887,6 @@
               <label class="text-slate-400 mb-1 block">知识分类</label>
               <select id="studyFilterCategory" onchange="renderStudyModule()" class="w-full bg-slate-900 border border-emerald-900/50 text-slate-200 rounded-lg p-2 focus:outline-none focus:border-emerald-500">
                 <option value="ALL">全部分类</option>
-                <option value="论文研读">论文研读</option>
-                <option value="订单流与盘口">订单流与盘口</option>
-                <option value="期权墙与GEX">期权墙与 GEX</option>
-                <option value="市场结构与Setup">市场结构与 Setup</option>
-                <option value="风控与交易心理">风控与交易心理</option>
-                <option value="书籍与课程总结">书籍与课程总结</option>
-                <option value="其他">其他</option>
               </select>
             </div>
             <div>
@@ -1408,8 +1401,8 @@
 
       <!-- ==================== 学习视图 1：全部笔记库（绿色基调） ==================== -->
       <section id="view-study-notes" class="hidden max-w-5xl mx-auto space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2" id="studyCategoryPills">
+        <div class="note-toolbar">
+          <div class="flex flex-wrap items-center gap-2" id="studyCategoryPills" role="group" aria-label="按主题筛选笔记">
             <!-- 动态渲染分类统计快捷标签 -->
           </div>
           <button onclick="openNoteModal()" class="btn-emerald text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5">
@@ -1418,9 +1411,11 @@
           </button>
         </div>
 
+        <nav id="notesPageTop" class="note-pagination glass-card" aria-label="笔记列表上方分页" hidden></nav>
         <div id="studyNotesList" class="space-y-4">
           <!-- 动态渲染学习笔记卡片 -->
         </div>
+        <nav id="notesPageBottom" class="note-pagination glass-card" aria-label="笔记列表下方分页" hidden></nav>
       </section>
 
       <!-- ==================== 学习视图 2：待学清单（绿色基调） ==================== -->
@@ -1728,13 +1723,6 @@
           <div>
             <label class="block mb-1 font-medium text-slate-400">知识分类 *</label>
             <select id="noteFormCategory" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
-              <option value="论文研读">论文研读</option>
-              <option value="订单流与盘口">订单流与盘口</option>
-              <option value="期权墙与GEX">期权墙与 GEX</option>
-              <option value="市场结构与Setup">市场结构与 Setup</option>
-              <option value="风控与交易心理">风控与交易心理</option>
-              <option value="书籍与课程总结">书籍与课程总结</option>
-              <option value="其他">其他</option>
             </select>
           </div>
           <div>
@@ -2204,6 +2192,10 @@
     let cloudSyncBusy = false;
 
     window.addEventListener('DOMContentLoaded', () => {
+      for (const { value, label = value } of NOTE_CATEGORIES) {
+        document.getElementById('studyFilterCategory').add(new Option(label, value));
+        document.getElementById('noteFormCategory').add(new Option(label, value));
+      }
       if (typeof StudyLab !== 'undefined') {
         StudyLab.init();
         if (typeof Playbook !== 'undefined') Playbook.init();
@@ -2460,7 +2452,7 @@
 
     // 返回首页三圆按钮页
     function returnToLanding() {
-      if (['#math','#quiz','#arsenal','#factors','#bookshelf','#backtests','#thoughts','#champions','#papers'].includes(location.hash)) {
+      if (['#math','#quiz','#arsenal','#factors','#bookshelf','#backtests','#thoughts','#champions','#papers','#notes'].includes(location.hash)) {
         history.replaceState(null, '', location.pathname + location.search);
       }
       document.body.classList.remove('study-theme', 'forecast-theme');
@@ -2612,9 +2604,9 @@
         document.getElementById('sidebarNav').classList.add('hidden');
         window.scrollTo(0,0);
       }
-      const link = { math:'#math', quiz:'#quiz', arsenal:'#arsenal', factors:'#factors', bookshelf:'#bookshelf', backtests:'#backtests', thoughts:'#thoughts', champions:'#champions', calendar:'#papers' }[viewName] || '';
-      const hasStudyHash = ['#math','#quiz','#arsenal','#factors','#bookshelf','#backtests','#thoughts','#champions','#papers'].includes(location.hash);
-      const enteringLibrary = !location.hash && ['arsenal','factors','bookshelf','backtests','thoughts'].includes(viewName);
+      const link = { math:'#math', quiz:'#quiz', arsenal:'#arsenal', factors:'#factors', bookshelf:'#bookshelf', backtests:'#backtests', thoughts:'#thoughts', champions:'#champions', calendar:'#papers', notes:'#notes' }[viewName] || '';
+      const hasStudyHash = ['#math','#quiz','#arsenal','#factors','#bookshelf','#backtests','#thoughts','#champions','#papers','#notes'].includes(location.hash);
+      const enteringLibrary = !location.hash && ['arsenal','factors','bookshelf','backtests','thoughts','notes'].includes(viewName);
       if ((hasStudyHash || enteringLibrary) && location.hash !== link) {
         history.replaceState(null, '', location.pathname + location.search + link);
       }
@@ -3601,14 +3593,49 @@
       renderChampionQuotes();
     }
 
-    function getFilteredStudyNotes(ignoreDateFilter = false) {
+    // 保留旧分类的存储值，侧栏、表单、卡片和快捷筛选共用一份主题表。
+    const NOTE_CATEGORIES = [
+      { value: '期权墙与GEX', label: '期权与 GEX', match: /期权|0DTE|GEX|Gamma|隐含波动率|跨式|\boptions?\b/i },
+      { value: '订单流与盘口', match: /订单流|盘口|订单簿|限价单|挂单|扫单|逐笔成交|价格冲击|滑点|成交量分布|\b(order flow|order book|limit order|slippage|VWAP|DOM)\b/i },
+      { value: '宏观与美联储', match: /宏观|美联储|央行|非农|通胀|议息|货币政策|就业数据|\b(FOMC|CPI|PCE|Fed|monetary policy)\b/i },
+      { value: '黄金与大宗商品', match: /黄金|原油|油价|商品|农产品|铜|谷物|跨期|期限结构|\b(GC|CL|gold|crude oil|commodit(y|ies))\b/i },
+      { value: '回测与机器学习', match: /回测|机器学习|深度学习|数据质量|过拟合|神经网络|样本外|模型|\b(AI|ML|backtest\w*|machine learning)\b/i },
+      { value: '交易心理与行为', match: /交易心理|散户|行为金融|交易纪律|过度自信|情绪|\b(behavioral|sentiment|psychology)\b/i },
+      { value: '风控与资产定价', match: /风控|风险|仓位|保证金|资产定价|回撤|对冲|止损|盈亏比|组合|波动率|信用|\b(risk|hedging|volatility)\b/i },
+      { value: '市场结构与Setup', label: '市场结构与形态', match: /股指|市场结构|微观结构|趋势|开盘|缺口|突破|隔夜|均值回归|时段|指数调仓|市场宽度|跨市场|纳指|标普|\b(ES|NQ|MNQ|MES|SPX|VIX|momentum|intraday)\b/i },
+      { value: '风控与交易心理' },
+      { value: '书籍与课程总结' },
+      { value: '论文研读' },
+      { value: '其他' }
+    ];
+
+    function noteCategory(note) {
+      // 在读取时推断，旧缓存、云端恢复和每日新增的论文都适用，不改写原笔记。
+      const category = note.category || '其他';
+      if (category !== '论文研读' || note.manualCategory) return category;
+      const tags = note.tags || [];
+      if (!note.autoSynced && !note.collection && !note.originalTitle && !/^paper-/.test(note.id) && !tags.includes('期货论文')) return category;
+      const moduleTag = tags.find(t => /^模块/.test(t));
+      for (const text of [moduleTag, tags.join(' '), note.title, note.originalTitle]) {
+        if (!text) continue;
+        const topic = NOTE_CATEGORIES.find(c => c.match?.test(text));
+        if (topic) return topic.value;
+      }
+      return category;
+    }
+
+    function noteCategoryLabel(value) {
+      return NOTE_CATEGORIES.find(c => c.value === value)?.label || value;
+    }
+
+    function getFilteredStudyNotes(ignoreDateFilter = false, ignoreCategory = false) {
       const keyword = (document.getElementById('studySearchInput')?.value || '').trim().toLowerCase();
       const category = document.getElementById('studyFilterCategory')?.value || 'ALL';
       const status = document.getElementById('studyFilterStatus')?.value || 'ALL';
       const filterDate = ignoreDateFilter ? '' : (document.getElementById('studyFilterDate')?.value || '');
 
       return studyNotes.filter(n => {
-        if (category !== 'ALL' && n.category !== category) return false;
+        if (!ignoreCategory && category !== 'ALL' && noteCategory(n) !== category) return false;
         if (status !== 'ALL' && n.status !== status) return false;
         if (filterDate && n.date !== filterDate) return false;
         if (keyword) {
@@ -3858,7 +3885,7 @@
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="study-pill-chip mono text-[11px] px-2 py-0.5 rounded border">${escapeHtml(n.date || '')}</span>
-                <span class="study-pill-chip text-[11px] font-semibold px-2 py-0.5 rounded border">${escapeHtml(n.category || '其他')}</span>
+                <span class="study-pill-chip text-[11px] font-semibold px-2 py-0.5 rounded border">${escapeHtml(noteCategoryLabel(noteCategory(n)))}</span>
                 ${n.autoSynced ? `<span class="study-pill-chip text-[10px] font-medium px-2 py-0.5 rounded border">${escapeHtml(n.evidence || 'AI 每日论文')}</span>` : ''}
                 <button onclick="cycleNoteStatus('${n.id}')" class="text-[11px] font-medium px-2 py-0.5 rounded border ${st.cls} hover:opacity-80 transition" title="点击切换掌握状态">
                   <i class="fa-solid ${st.icon} mr-1 text-[10px]"></i>${st.text}
@@ -3892,66 +3919,102 @@
       `;
     }
 
-    let notesVisible = 10;
+    const NOTES_PAGE_SIZE = 10;
+    let notesPage = 1;
     let lastNoteFilter = '';
+
+    function goToNotesPage(page) {
+      notesPage = Number(page);
+      renderStudyNotes();
+      document.getElementById('notesPageTop').querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
+      scrollToPageTop();
+    }
+
+    function renderNotesPagination(total, start, end, pages) {
+      let html = '';
+      if (pages > 1) {
+        const buttons = getPageNumbers(notesPage, pages).map(p => p === '...'
+          ? '<span aria-hidden="true">…</span>'
+          : `<button type="button" class="champ-page-btn mono" onclick="goToNotesPage(${p})"
+              aria-label="第 ${p} 页" ${p === notesPage ? 'aria-current="page"' : ''}>${p}</button>`
+        ).join('');
+        const options = Array.from({ length: pages }, (_, i) =>
+          `<option value="${i + 1}" ${i + 1 === notesPage ? 'selected' : ''}>第 ${i + 1} 页</option>`
+        ).join('');
+        html = `
+          <span class="note-range"><b>${start + 1}–${end}</b> / ${total} 篇</span>
+          <div class="note-pages">
+            <button type="button" class="champ-page-btn" onclick="goToNotesPage(${notesPage - 1})"
+              aria-label="上一页" ${notesPage === 1 ? 'disabled' : ''}>
+              <i class="fa-solid fa-chevron-left"></i><span>上一页</span>
+            </button>
+            ${buttons}
+            <button type="button" class="champ-page-btn" onclick="goToNotesPage(${notesPage + 1})"
+              aria-label="下一页" ${notesPage === pages ? 'disabled' : ''}>
+              <span>下一页</span><i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+          <div class="note-jump">
+            <select aria-label="跳转到指定页" onchange="goToNotesPage(this.value)">${options}</select>
+            <span>共 ${pages} 页</span>
+          </div>`;
+      }
+      for (const id of ['notesPageTop', 'notesPageBottom']) {
+        const nav = document.getElementById(id);
+        nav.innerHTML = html;
+        nav.hidden = !html;
+      }
+    }
+
     function renderStudyNotes() {
       if (activeStudyView !== 'notes') return;
-      const category = document.getElementById('studyFilterCategory')?.value || 'ALL';
-
-      // 渲染分类快捷计数 Pills
-      const pillsEl = document.getElementById('studyCategoryPills');
-      if (pillsEl) {
-        const categories = ['ALL', '论文研读', '订单流与盘口', '期权墙与GEX', '市场结构与Setup', '风控与交易心理', '书籍与课程总结', '其他'];
-        pillsEl.innerHTML = categories.map(cat => {
-          const count = cat === 'ALL' ? studyNotes.length : studyNotes.filter(n => n.category === cat).length;
-          if (cat !== 'ALL' && count === 0) return '';
-          const isActive = category === cat;
-          const label = cat === 'ALL' ? '全部' : cat;
-          return `
-            <button onclick="selectStudyCategoryPill('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition border ${
-              isActive
-                ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
-                : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-emerald-200'
-            }">
-              ${label} <span class="mono opacity-70 ml-1">${count}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      const filtered = getFilteredStudyNotes(false);
-      const listEl = document.getElementById('studyNotesList');
-      if (!listEl) return;
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="glass-card p-10 rounded-xl border border-emerald-900/40 text-center space-y-2">
-            <i class="fa-solid fa-book-open text-2xl text-emerald-700"></i>
-            <p class="text-xs text-slate-500">暂无符合条件的学习笔记，点击右上角「新增学习笔记」开始沉淀交易体系。</p>
-          </div>
-        `;
-        return;
-      }
-
+      const category = document.getElementById('studyFilterCategory').value;
       const filter = ['studySearchInput','studyFilterDate','studyFilterCategory','studyFilterStatus']
-        .map(id=>document.getElementById(id)?.value).join('|');
-      if (filter !== lastNoteFilter) notesVisible = 10;
-      lastNoteFilter = filter;
-      listEl.innerHTML = filtered.slice(0, notesVisible).map(generateStudyNoteCardHtml).join('');
-      if (notesVisible < filtered.length) {
-        const more = document.createElement('button');
-        more.dataset.more='1';
-        more.className='btn-emerald rounded-lg px-3 py-2 text-sm';
-        more.textContent = `继续阅读（还剩 ${filtered.length-notesVisible} 篇）`;
-        more.onclick = () => { notesVisible += 10; renderStudyNotes(); };
-        listEl.append(more);
+        .map(id => document.getElementById(id).value).join('|');
+      if (filter !== lastNoteFilter) {
+        notesPage = 1;
+        document.getElementById('appMainScroll').scrollTop = 0;
+        if (window.innerWidth < 768) window.scrollTo(0, 0);
+        lastNoteFilter = filter;
       }
+
+      // 数量随关键词、日期和掌握状态变化，切换主题时保留其他可选主题。
+      const matches = getFilteredStudyNotes(false, true);
+      const counts = new Map([['ALL', matches.length]]);
+      const filtered = matches.filter(note => {
+        const topic = noteCategory(note);
+        counts.set(topic, (counts.get(topic) || 0) + 1);
+        return category === 'ALL' || category === topic;
+      });
+      const topics = [{ value: 'ALL', label: '全部' }, ...NOTE_CATEGORIES];
+      document.getElementById('studyCategoryPills').innerHTML = topics.map(({ value, label = value }) => {
+        const count = counts.get(value) || 0;
+        if (!count && value !== 'ALL' && value !== category) return '';
+        return `<button type="button" onclick="selectStudyCategoryPill('${value}')" aria-pressed="${value === category}"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium transition border">
+          ${label} <span class="mono ml-1">${count}</span>
+        </button>`;
+      }).join('');
+
+      const pages = Math.ceil(filtered.length / NOTES_PAGE_SIZE);
+      notesPage = Math.max(1, Math.min(notesPage, pages));
+      const start = (notesPage - 1) * NOTES_PAGE_SIZE;
+      const end = Math.min(start + NOTES_PAGE_SIZE, filtered.length);
+      renderNotesPagination(filtered.length, start, end, pages);
+      document.getElementById('studyNotesList').innerHTML = filtered.length
+        ? filtered.slice(start, end).map(generateStudyNoteCardHtml).join('')
+        : `<div class="glass-card p-10 rounded-xl text-center space-y-2">
+            <i class="fa-solid fa-book-open text-2xl text-emerald-700"></i>
+            <p class="text-xs text-slate-500">没有符合条件的笔记，试试其他分类或调整筛选条件。</p>
+          </div>`;
     }
 
     function openNoteModal() {
       document.getElementById('noteForm').reset();
       document.getElementById('noteId').value = '';
       document.getElementById('noteFormDate').value = getLocalDateStr();
+      const category = document.getElementById('studyFilterCategory').value;
+      document.getElementById('noteFormCategory').value = category === 'ALL' ? '其他' : category;
       tempNoteImages = [];
       renderNoteImagePreviews();
       document.getElementById('noteModalTitle').innerHTML = '<i class="fa-solid fa-graduation-cap text-emerald-400"></i> 记录学习笔记';
@@ -3985,11 +4048,21 @@
         images: [...tempNoteImages]
       };
 
+      if (newNote.category === '论文研读') newNote.manualCategory = true;
       const prevNotes = [...studyNotes];
       const idx = studyNotes.findIndex(n => n.id === id);
       if (idx >= 0) {
-        if (studyNotes[idx].collection) newNote.collection = studyNotes[idx].collection;
-        studyNotes[idx] = newNote;
+        const original = studyNotes[idx];
+        if (original.collection) newNote.collection = original.collection;
+        // 只改分类或状态时保留论文的分段、原文信息和自动同步标记。
+        if (newNote.content === noteEditorText(original).trim() &&
+            newNote.title === original.title && newNote.source === (original.source || '') &&
+            JSON.stringify(tags) === JSON.stringify(original.tags || [])) {
+          newNote.content = original.content || '';
+          studyNotes[idx] = { ...original, ...newNote };
+        } else {
+          studyNotes[idx] = newNote;
+        }
       } else {
         studyNotes.unshift(newNote);
       }
@@ -4004,7 +4077,23 @@
         selectedStudyDateStr = newNote.date;
       }
       closeNoteModal();
+      if (idx < 0 && activeStudyView === 'notes') {
+        notesPage = 1;
+        scrollToPageTop();
+      }
       renderStudyModule();
+    }
+
+    function noteEditorText(n) {
+      const fallbackContent = [
+        n.practicalImpact ? `【对我的手工交易有什么用】\n${n.practicalImpact}` : '',
+        n.summary ? `【论文主要内容与核心结论】\n${n.summary}` : '',
+        n.originalTitle || '',
+        [n.venue, n.dateBasis, n.evidence].filter(Boolean).join(' · '),
+        n.limitations ? `【适用边界】\n${n.limitations}` : '',
+        n.actionItems ? `【复盘练习】\n${n.actionItems}` : ''
+      ].filter(Boolean).join('\n\n');
+      return n.content || fallbackContent;
     }
 
     function editStudyNote(id) {
@@ -4014,19 +4103,11 @@
       document.getElementById('noteId').value = n.id;
       document.getElementById('noteFormDate').value = n.date || getLocalDateStr();
       document.getElementById('noteFormTitle').value = n.title || '';
-      document.getElementById('noteFormCategory').value = n.category || '其他';
+      document.getElementById('noteFormCategory').value = noteCategory(n);
       document.getElementById('noteFormStatus').value = n.status || 'LEARNING';
       document.getElementById('noteFormTags').value = (n.tags || []).join(', ');
       document.getElementById('noteFormSource').value = n.source || '';
-      const fallbackContent = [
-        n.practicalImpact ? `【对我的手工交易有什么用】\n${n.practicalImpact}` : '',
-        n.summary ? `【论文主要内容与核心结论】\n${n.summary}` : '',
-        n.originalTitle || '',
-        [n.venue, n.dateBasis, n.evidence].filter(Boolean).join(' · '),
-        n.limitations ? `【适用边界】\n${n.limitations}` : '',
-        n.actionItems ? `【复盘练习】\n${n.actionItems}` : ''
-      ].filter(Boolean).join('\n\n');
-      document.getElementById('noteFormContent').value = n.content || fallbackContent;
+      document.getElementById('noteFormContent').value = noteEditorText(n);
       tempNoteImages = n.images ? [...n.images] : [];
       renderNoteImagePreviews();
 
@@ -4572,16 +4653,22 @@
       scrollToPageTop();
     }
 
-    function buildChampionPaginationHtml(currentPage, totalPages, startIdx, endIdx, totalItems, compact = false) {
-      if (totalPages <= 1) return '';
+    function getPageNumbers(currentPage, totalPages) {
       const pageNumbers = [];
       for (let p = 1; p <= totalPages; p++) {
-        if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+        if (totalPages <= 7 || p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1 ||
+            (currentPage <= 4 && p <= 5) || (currentPage >= totalPages - 3 && p >= totalPages - 4)) {
           pageNumbers.push(p);
         } else if (pageNumbers[pageNumbers.length - 1] !== '...') {
           pageNumbers.push('...');
         }
       }
+      return pageNumbers;
+    }
+
+    function buildChampionPaginationHtml(currentPage, totalPages, startIdx, endIdx, totalItems, compact = false) {
+      if (totalPages <= 1) return '';
+      const pageNumbers = getPageNumbers(currentPage, totalPages);
       const optionsHtml = Array.from({ length: totalPages }, (_, i) => i + 1)
         .map(p => `<option value="${p}" ${p === currentPage ? 'selected' : ''}>第 ${p} 页</option>`)
         .join('');

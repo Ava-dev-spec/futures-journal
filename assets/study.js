@@ -204,7 +204,7 @@ const StudyLab = (() => {
   }
   function route(){
     const hash=location.hash.slice(1);
-    if(!['quiz','math','champions','papers','arsenal','factors','bookshelf','backtests','thoughts'].includes(hash))return;
+    if(!['quiz','math','champions','papers','notes','arsenal','factors','bookshelf','backtests','thoughts'].includes(hash))return;
     if(hash==='arsenal' && typeof Playbook==='undefined')return;
     if(hash==='factors' && typeof Factors==='undefined')return;
     if(hash==='bookshelf' && typeof Bookshelf==='undefined')return;
