@@ -1,0 +1,138 @@
+/* Manual strategy and factor library */
+:is(#view-study-arsenal,#view-study-factors) {color:#173f33;font-size:14px;line-height:1.78;overflow-wrap:anywhere}
+.arm-tools,#armCard,#armList,.factor-box,.factor-guide {border-radius:16px;padding:20px}
+.arm-bar,.arm-filters,.arm-title,.arm-legend,.arm-source {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.arm-bar,.arm-legend {justify-content:space-between}
+.arm-bar b,.arm-title h3 {font-size:17px;color:#124633;font-weight:700}
+.arm-bar b span,.arm-title small {font-size:13px;color:#087252;font-weight:600}
+.arm-tools .lab-tabs {margin:14px 0 6px}
+.arm-tools p,.arm-figure p,.arm-source,.arm-cost p,.arm-message,.factor-guide p {font-size:12px;color:#496756;margin-top:8px}
+.arm-tools a,.arm-source a,.arm-source button,.factor-box a {color:#00694b;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.arm-filters input,.arm-filters button,.arm-filters select,#armPick,.arm-title button,#armCard>button,.arm-fields input,.arm-fields select,.arm-practice button,.factor-box button,.factor-guide button {background:#f7fdf9;color:#16593f;border:1px solid #b8dcca;padding:7px 12px;font-size:13px;line-height:1.6;border-radius:9px;min-width:0}
+.arm-filters input {width:214px;max-width:100%}
+.arm-filters i,.arm-title i {font-size:11px;color:#b77810}
+.arm-filters [aria-pressed=true],#armStar[aria-pressed=true] {background:#ffefc7;border-color:#dbb76d;color:#794707}
+.arm-layout {display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start;gap:16px}
+#armSide {min-width:0;position:sticky;top:8px}
+#armList {padding:8px;max-height:calc(100dvh - 130px);overflow:auto}
+#armList button {width:100%;text-align:left;padding:10px;display:flex;align-items:baseline;gap:9px;line-height:1.55;font-size:13px;font-weight:600;border:1px solid transparent;border-radius:10px}
+#armList button[aria-pressed=true] {background:#dcf6e9;border-color:#8bd4b0;color:#055c43}
+#armList button:hover,.arm-filters button:hover,.arm-title button:hover,.factor-box button:hover {background:#e7f9ef}
+#armList small,#armList em {font-style:normal;font-size:11px;color:#4b7564;font-weight:500}
+#armList em {display:block;margin-top:3px;letter-spacing:.4px}
+#armPick {display:none}
+#armCard {min-width:0;padding:22px;scroll-margin-top:16px}
+#armSide[hidden]+#armCard {grid-column:1/-1}
+.arm-title {justify-content:space-between;align-items:flex-start}
+.arm-title h3 {font-size:21px;margin:3px 0 0;line-height:1.45}
+.arm-edge,.arm-practice,.arm-cost {border-radius:12px;padding:12px 15px;margin:14px 0;background:#e2f7ec;color:#164a36}
+.arm-edge b,.arm-practice b,.arm-row b {color:#096348}
+.arm-figure {border:1px solid #d5e9df;background:#fcfffd;border-radius:12px;padding:12px;margin-bottom:10px}
+.arm-figure svg {width:100%;height:auto;max-height:204px;display:block;margin:4px auto 8px}
+.arm-legend {font-size:12px;gap:5px}
+.arm-legend span {color:#885913}
+.arm-numbers,.arm-fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:#496756}
+.arm-numbers>div {background:#f1f6f3;padding:6px 2px;border-radius:8px}
+.arm-numbers b {display:block;color:#214f3c;font-size:16px;font-variant-numeric:tabular-nums}
+.arm-numbers>div:nth-child(2) {background:#fff0eb}
+.arm-numbers>div:nth-child(2) b {color:#9b402d}
+.arm-numbers>div:last-child {background:#def6ea}
+.arm-numbers>div:last-child b {color:#006447}
+#armResult .arm-numbers>div:first-child {background:#fff0eb}
+#armResult .arm-numbers>div:first-child b {color:#9b402d}
+#armResult .arm-numbers>div:nth-child(2) {background:#e0f7eb}
+#armResult .arm-numbers>div:nth-child(2) b {color:#006447}
+.arm-row {display:grid;grid-template-columns:75px minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid #e1eee7}
+.arm-fail b {color:#9a4725}
+.arm-cost {border:1px solid #bcdccb;background:#f7fcf9}
+.arm-cost summary,.factor-guide summary {cursor:pointer;font-weight:650}
+.arm-fields {align-items:end;text-align:left;margin:10px 0;gap:10px}
+.arm-fields :is(input,select) {width:100%;font-size:15px;display:block;color-scheme:light;margin-top:4px;padding:7px}
+#armResult p {font-size:13px;margin:8px 0}
+.arm-practice p {margin:5px 0 10px}
+.arm-practice button {background:#086649;color:white;border-color:#086649}
+.arm-source {gap:6px 12px}
+.arm-source button,.arm-source a {font-size:13px}
+:is(#view-study-arsenal,#view-study-factors) :is(button,summary):focus-visible {outline:2px solid #127654;outline-offset:2px}
+@media(max-width:1070px){
+  .arm-layout {grid-template-columns:minmax(0,1fr);gap:10px}
+  #armSide {position:static}
+  #armPick {display:block;width:100%;padding:12px;font-size:15px;font-weight:600}
+  #armList {display:none}
+}
+@media(max-width:700px){
+  .arm-tools,#armCard,.factor-box,.factor-guide {padding:14px}
+  .arm-filters {display:grid;grid-template-columns:1fr 1fr;width:100%;gap:7px}
+  .arm-filters input {width:100%;grid-column:1/-1;font-size:16px}
+  .arm-tools .lab-tabs {gap:6px}
+  .arm-tools .lab-tabs button {font-size:12px;padding:5px 10px}
+  .arm-title h3 {font-size:18px}
+  .arm-title>div {flex:1;min-width:0}
+  .arm-title button {padding:5px 8px}
+  .arm-edge,.arm-cost,.arm-practice {padding:11px}
+  .arm-row {display:block}
+  .arm-row b {display:block;margin-bottom:3px}
+  .arm-numbers b {font-size:14px}
+  .arm-figure {padding:9px}
+  .arm-numbers,.arm-figure p {font-size:11px}
+  .arm-fields {gap:6px}
+  .arm-fields label {font-size:12px}
+  #armCard,.factor-box {scroll-margin-top:72px}
+}
+
+/* Factor reference */
+.fac-intro {margin-top:8px;font-size:13px}
+.fac-intro summary {cursor:pointer;color:#076747;font-weight:600}
+.fac-list {border-radius:16px;overflow:hidden}
+.fac-head {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:13px 20px;font-size:12px;color:#466656;background:#f1faf5}
+.factor-box {position:relative;border-top:1px solid #d9eae0;border-radius:0;padding:0}
+.factor-box .fac-star {position:absolute;top:18px;left:8px;padding:9px;background:transparent;color:#a3beb0;border:none;font-size:15px;line-height:20px}
+.factor-box .fac-star[aria-pressed=true] {color:#bb7608}
+.factor-box details>summary {display:grid;cursor:pointer;align-items:center;grid-template-columns:minmax(180px,1fr) 2fr minmax(142px,.8fr) 14px;gap:14px;padding:14px 19px 14px 54px;min-height:78px;list-style:none}
+.factor-box summary::-webkit-details-marker {display:none}
+.factor-box summary:hover,.factor-box details[open] summary {background:#eefbf4}
+.factor-box summary i {color:#538270;font-size:12px}
+.factor-box details[open] summary i {transform:rotate(180deg)}
+.fac-name strong {display:block;font-size:16px;line-height:1.5;color:#114b39}
+.fac-list small {display:block;font-size:12px;line-height:1.45;color:#517162;margin-top:3px}
+.fac-thesis {font-size:13px;line-height:1.65;color:#264f40}
+.fac-when {text-align:right}
+.fac-when b {color:#136344;background:#daf4e6;border-radius:6px;padding:3px 7px;font-size:11px;white-space:nowrap}
+.fac-when b.caution {color:#8c500f;background:#fff0d7}
+.fac-body {padding:6px 48px 20px 54px}
+.fac-math {background:#f2f8f5;border-radius:10px;color:#164931;padding:11px 14px;margin:9px 0 4px}
+.fac-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fac-actions button:first-child {background:#076649;color:white;border-color:#076649}
+.fac-actions button:first-child:hover,.arm-practice button:hover {background:#124832}
+@media(max-width:1100px){
+ .factor-box details>summary {grid-template-columns:1fr auto 14px;gap:6px 13px}
+ .fac-thesis {grid-column:1/-1;grid-row:2}
+ .fac-body {padding:6px 24px 20px 54px}
+}
+@media(max-width:700px){
+ .fac-body {padding:4px 15px 18px}
+ .factor-box details>summary {padding:13px;gap:5px 8px;grid-template-columns:minmax(0,1fr) 15px}
+ .fac-name {padding-left:32px}
+ .fac-name strong {font-size:15px}
+ .fac-list small {font-size:11px}
+ .fac-when {display:flex;flex-wrap:wrap;gap:7px;align-items:center;grid-row:2;grid-column:1/-1;text-align:left}
+ .fac-when b {padding:1px 6px}
+ .fac-when small {margin-top:0}
+ .fac-thesis {grid-row:3}
+ .factor-box .fac-star {top:9px;left:2px}
+ .fac-head {padding:12px 14px;font-size:11px}
+ .factor-box .fac-actions button {font-size:12px;padding:6px 10px}
+}
+@media(max-width:410px){
+ #studyViewTitle {font-size:16px}
+ #studyCountBadge {white-space:nowrap}
+}
+
+@media(max-width:359px){
+  #header-study .mobile-header-top, #header-study .mobile-header-top>div {gap:4px}
+  #studyViewTitle {font-size:14px;white-space:nowrap}
+  #studyCountBadge {font-size:11px;padding:2px 5px}
+  #header-study .mobile-header-top button {padding:7px;white-space:nowrap}
+  .arm-fields label {font-size:11px}
+}
+#sidebarNav .study-nav-btn[hidden] {display:none}

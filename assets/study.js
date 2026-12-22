@@ -204,10 +204,12 @@ const StudyLab = (() => {
   }
   function route(){
     const hash=location.hash.slice(1);
-    if(!['quiz','math','champions','papers'].includes(hash))return;
+    if(!['quiz','math','champions','papers','arsenal','factors'].includes(hash))return;
+    if(hash==='arsenal' && typeof Playbook==='undefined')return;
+    if(hash==='factors' && typeof Factors==='undefined')return;
     activeStudyView=hash==='papers'?'calendar':hash;
     enterSection('study');
     if(hash==='papers')el('paperDirectory').open=true;
   }
-  return {init,renderDirectory,route,openPaper,lessonCount:lessons.length,questionCount:questions.length};
+  return {init,renderDirectory,route,openPaper,contract:symbol=>contracts[symbol],lessonCount:lessons.length,questionCount:questions.length};
 })();
