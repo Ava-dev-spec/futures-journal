@@ -1,0 +1,82 @@
+/* Study views */
+body.study-theme .lab-box, body.study-theme .study-note-card {color:#163f33;overflow-wrap:anywhere}
+.lab-box {padding:clamp(16px,3vw,26px);border-radius:16px;font-size:14px;line-height:1.8}
+.lab-head,.lab-tabs,#paperDirectory summary,.record-links {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lab-head,#paperDirectory summary {justify-content:space-between}
+.lab-box h3,.lab-box h4 {font-weight:700;font-size:17px;color:#103c2d;line-height:1.6}
+.lab-box p {margin:8px 0;color:#386151}
+.lab-box a,.record-links a,.record-links button {color:#006748;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.lab-tabs {margin:15px 0}
+.lab-tabs button,.lab-head button,.lab-question button,.lab-box select,.lab-box input {border:1px solid #badfce;border-radius:9px;padding:7px 13px;background:#f6fcf8;color:#205743;font-size:13px;line-height:1.6}
+.lab-box button:enabled:hover,.lab-box summary:hover {color:#006448;background:#e5f8ee}
+.lab-tabs button[aria-pressed=true],.lab-head [data-step="1"]:enabled {background:#076649;color:white;border-color:#076649}
+.lab-box button:disabled {cursor:default}
+.lab-head button:disabled{opacity:0.5}
+.lab-box button:focus-visible,.lab-box summary:focus-visible,.quiz-grid [aria-current=true] {outline:2px solid #0b956c;outline-offset:2px}
+.calc-body,#mathInputs {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#mathInputs label {min-width:0;font-size:13px;color:#30634e}
+#mathInputs label:has(select) {grid-column:1/-1}
+#mathInputs input,#mathInputs select {width:100%;margin-top:4px;font-size:16px;display:block}
+#mathAnswer,.lab-formula {background:#e1f7eb;border-radius:12px;padding:16px;color:#07543b}
+#mathAnswer {display:flex;flex-direction:column;justify-content:center;font-size:13px}
+#mathAnswer strong {font-size:27px;font-variant-numeric:tabular-nums}
+#mathAnswer b,.lab-formula {font-size:15px}
+.lab-lesson {border-top:1px solid #d4e9de;padding:4px 0}
+.lab-lesson summary {padding:11px 2px;cursor:pointer;font-weight:600}
+.lab-lesson summary span {display:inline-block;min-width:155px;color:#04765b;font-size:13px}
+.lab-box progress {width:100%;height:7px;display:block;margin:16px 0;accent-color:#047857}
+.lab-question {margin:18px 0}
+.lab-question small {color:#047857;font-size:13px;font-weight:600}
+.lab-question h4 {font-size:19px;margin:10px 0 18px}
+.lab-question button {display:block;width:100%;margin:9px 0;padding:13px 16px;text-align:left;font-size:15px}
+.lab-box .right {background:#d7f7e6;border-color:#3ea07f;color:#065f46}
+.lab-box .wrong {background:#fff4ed;border-color:#eb9675;color:#993e15}
+.quiz-grid button {min-width:48px}
+#paperDirectory {padding:12px 18px;font-size:13px}
+#paperDirectory summary {cursor:pointer;font-weight:600;font-size:14px}
+#paperDirectory summary:after {content:'展开目录 ＋';font-size:12px;color:#03654c}
+#paperDirectory[open] summary:after {content:'收起目录 −'}
+#paperStats {margin-right:auto;color:#047857}
+#paperLinks {max-height:335px;overflow:auto}
+#paperLinks button {display:flex;gap:12px;align-items:baseline;width:100%;padding:9px 3px;text-align:left;border-top:1px solid #e0efe8}
+#paperLinks time {font-variant-numeric:tabular-nums;font-size:12px;color:#39725c;white-space:nowrap}
+.study-note-card {scroll-margin-top:12px}
+.study-note-card .paper-body,.study-note-card .paper-body .text-xs,.study-note-card .paper-body.text-xs {font-size:14px;line-height:1.85}
+.paper-body .study-note-body {white-space:normal}
+.paper-meta {color:#416957;font-size:12px;line-height:1.6}
+.paper-limit {padding:10px 14px;border-radius:10px;background:#fff8e9;color:#774614;font-size:13px}
+.record-links {margin:10px 0;font-size:13px;gap:12px}
+.record-links button {text-align:left}
+.record-box {background:#effbf5;padding:12px 14px;border-radius:10px;line-height:1.85;font-size:14px}
+.record-box p + p {margin-top:8px}
+.record-box b {color:#046247}
+.archive-old summary {cursor:pointer;color:#546550;font-size:12px;margin-bottom:10px}
+#championCategoryPills button[aria-pressed=true] {background:#076649!important;color:white!important}
+@media(max-width:700px) {
+  .calc-body {grid-template-columns:1fr}
+  .lab-lesson summary span {display:block}
+  .lab-tabs button,.lab-head button {padding:7px 9px}
+  #studyCalendarGrid .study-cal-preview,#studyCalendarGrid .day-caption {display:none}
+  #studyCalendarGrid .study-today-pill {padding:0 2px}
+  #studyCalendarGrid .study-cal-cell{height:54px!important}
+  #studyCalendarGrid .study-cal-cell .mono {white-space:nowrap}
+  #studyCalendarGrid .study-cal-cell i {margin-right:2px}
+  #view-study-calendar > .glass-card {padding:12px}
+  #paperDirectory summary {font-size:12px}
+  #paperLinks button {gap:7px}
+  .study-note-card {padding:14px!important}
+  .lab-head h3 {font-size:16px}
+}
+body.study-theme #appMainArea #championCategoryPills button[aria-pressed=true],
+body.study-theme #appMainArea #championCategoryPills button[aria-pressed=true] span {color:white!important}
+body.study-theme #appSidebar .study-nav-btn {transition-property:background-color,color;border-color:transparent}
+body.study-theme .lab-box input,body.study-theme .lab-box select {color-scheme:light}
+body.study-theme .lab-box progress {color-scheme:light}
+@media(max-width:767px) {
+  #appSidebar #sidebarNav {max-height:calc(85dvh - 62px);overflow-y:auto}
+  .study-note-card,#view-study-quiz,#studySelectedDateSection {scroll-margin-top:72px}
+}
+@media(max-width:520px) {
+  #mathTabs {display:grid;grid-template-columns:repeat(2,1fr)}
+  #view-study-quiz .lab-head {font-size:13px}
+}

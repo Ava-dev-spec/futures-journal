@@ -670,6 +670,8 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="./assets/study.css?v=20261222-1">
+  <script src="./assets/study.js?v=20261222-1" defer></script>
 </head>
 <body class="h-screen overflow-hidden flex flex-col">
 
@@ -828,10 +830,18 @@
             <i class="fa-solid fa-trophy w-5"></i>
             <span>实盘冠军分享</span>
           </button>
+          <button onclick="switchStudyView('math')" id="nav-study-math" class="study-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-200 hover:bg-emerald-950/40 transition-all">
+            <i class="fa-solid fa-calculator w-5"></i>
+            <span>交易数学知识</span>
+          </button>
+          <button onclick="switchStudyView('quiz')" id="nav-study-quiz" class="study-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-200 hover:bg-emerald-950/40 transition-all">
+            <i class="fa-solid fa-lightbulb w-5"></i>
+            <span>交易脑筋急转弯</span>
+          </button>
         </nav>
 
         <!-- 学习过滤器 -->
-        <div class="px-4 py-3 border-t border-emerald-900/40 mt-2">
+        <div id="studySidebarFilters" class="px-4 py-3 border-t border-emerald-900/40 mt-2">
           <span class="text-xs font-semibold text-emerald-500/80 uppercase tracking-wider block mb-3">学习筛选</span>
           <div class="space-y-3 text-xs">
             <div>
@@ -1313,6 +1323,12 @@
 
       <!-- ==================== 学习视图 0：学习日历（按日期查看学习内容，翡翠绿主题） ==================== -->
       <section id="view-study-calendar" class="hidden space-y-5 max-w-6xl mx-auto">
+        <details class="glass-card lab-box" id="paperDirectory" hidden>
+          <summary><span><i class="fa-solid fa-book-open mr-1"></i> 年度论文研读</span><span id="paperStats"></span></summary>
+          <p>2025-12-23 至 2026-12-22 的英文研究选读。以首次提交、出版或上线日为主，缺少具体日期时用 DOI 登记日。原有笔记保留收录日。关联研究另有标记。论文结论与本站设计的复盘练习分开列出，练习未经实盘验证。</p>
+          <div class="lab-tabs"><select id="paperMonth" aria-label="论文月份"></select><select id="paperTopic" aria-label="论文主题"></select></div>
+          <div id="paperLinks"></div>
+        </details>
         <div class="glass-card p-5 rounded-2xl">
           <!-- 月份切换 + 暗黑翡翠日期选择 Header -->
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -1440,9 +1456,9 @@
             <div>
               <h3 class="text-sm sm:text-base font-bold flex items-center gap-2" style="color: #065f46;">
                 <i class="fa-solid fa-trophy text-amber-500"></i>
-                <span id="championArchiveHeading">英语世界 170 位实盘验证期货与衍生品交易员全谱</span>
+                <span id="championArchiveHeading">实盘冠军与交易员档案</span>
               </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">收录 7 大实战流派（场内/自营盘口、电子盘订单流、锦标赛冠军、审计对冲基金、稳健长青 CTA、海龟原班）与终章 10 条执行铁律</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">仅标注主办方已公布的完赛名次。比赛成绩不能证明具体交易方法或长期收益。点开「访谈与方法」看出处和复盘练习。</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="toggleChampionStarFilter()" id="btnChampionStarFilter" class="px-3 py-1.5 rounded-lg text-xs font-medium border bg-slate-900 text-slate-400 border-slate-800 transition flex items-center gap-1.5">
@@ -1461,7 +1477,7 @@
               <i class="fa-solid fa-magnifying-glass text-emerald-600/70 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
               <input type="text" id="championQuickSearch" oninput="renderChampionQuotes()" placeholder="快速搜索：交易员中英文名、编号(#001)、订单流、DOM、Gamma、海龟、NQ、国债..." class="w-full rounded-lg pl-8 pr-3 py-2 text-xs focus:outline-none">
             </div>
-            <span id="championResultHint" class="text-[11px] font-medium shrink-0 px-2" style="color: #2f604f;">正在加载 170 位实盘验证交易员...</span>
+            <span id="championResultHint" class="text-[11px] font-medium shrink-0 px-2" style="color: #2f604f;">正在加载交易员档案...</span>
           </div>
 
           <!-- 7 大流派 + 终章十条铁律 筛选 Pills -->
@@ -1481,6 +1497,8 @@
         <div id="championPaginationBottom" class="hidden"></div>
       </section>
 
+      <section id="view-study-math" class="hidden space-y-5 max-w-5xl mx-auto"></section>
+      <section id="view-study-quiz" class="hidden space-y-5 max-w-4xl mx-auto"></section>
     </div>
   </main>
   </div>
@@ -2142,6 +2160,11 @@
     let cloudSyncBusy = false;
 
     window.addEventListener('DOMContentLoaded', () => {
+      if (typeof StudyLab !== 'undefined') {
+        StudyLab.init();
+      } else {
+        for (const id of ['nav-study-math','nav-study-quiz']) document.getElementById(id).hidden = true;
+      }
       loadData();
       renderApp();
       renderForecastModule();
@@ -2153,13 +2176,17 @@
       setupLightboxInteractions();
       setupBackToTopButton();
       initCloudSync();
+      if (typeof StudyLab !== 'undefined') {
+        StudyLab.route();
+        window.addEventListener('hashchange', StudyLab.route);
+      }
     });
 
     // 加载英语世界实盘验证期货交易员全谱（静态 JSON，不占用浏览器 localStorage 额度）
     async function loadRemoteChampions() {
       try {
-        const res = await fetch('./data/champions-133.json?v=20261222v2');
-        if (!res.ok) return;
+        const res = await fetch('./data/champions-133.json?v=20261222v3');
+        if (!res.ok) throw new Error('交易员档案加载失败');
         const payload = await res.json();
         if (payload && Array.isArray(payload.traders)) {
           remoteChampions = payload.traders;
@@ -2191,12 +2218,17 @@
           if (!item || !item.title) return;
           const id = item.id || `paper-${item.date || getLocalDateStr()}-${item.title.slice(0, 16)}`;
           const existing = existingById.get(id);
+          const paperMeta = {};
+          for (const f of ['limitations','venue','publication','dateBasis','evidence','collection']) {
+            if (item[f]) paperMeta[f] = item[f];
+          }
           if (!existing) {
             studyNotes.unshift({
               id,
               date: item.date || getLocalDateStr(),
               title: item.title,
               originalTitle: item.originalTitle || '',
+              ...paperMeta,
               category: item.category || '论文研读',
               status: item.status || 'LEARNING',
               tags: Array.isArray(item.tags) ? item.tags : ['期货论文', 'AI研读'],
@@ -2210,7 +2242,11 @@
             });
             changed = true;
           } else if (existing.autoSynced) {
-            const fields = ['title', 'originalTitle', 'source', 'practicalImpact', 'summary', 'actionItems'];
+            if (Array.isArray(item.tags) && JSON.stringify(existing.tags) !== JSON.stringify(item.tags)) {
+              existing.tags = item.tags;
+              changed = true;
+            }
+            const fields = ['title', 'originalTitle', 'source', 'practicalImpact', 'summary', 'actionItems', ...Object.keys(paperMeta)];
             fields.forEach(f => {
               if (item[f] && existing[f] !== item[f]) {
                 existing[f] = item[f];
@@ -2372,6 +2408,9 @@
 
     // 返回首页三圆按钮页
     function returnToLanding() {
+      if (['#math','#quiz','#champions','#papers'].includes(location.hash)) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
       document.body.classList.remove('study-theme', 'forecast-theme');
       const landing = document.getElementById('landingPortal');
       const workspace = document.getElementById('appWorkspace');
@@ -2403,7 +2442,7 @@
       const proBadge = document.getElementById('sidebarProBadge');
 
       // 先隐藏全部视图与侧边栏分组
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -2452,7 +2491,7 @@
 
     function switchView(viewName) {
       activeReviewView = viewName;
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -2488,7 +2527,7 @@
 
     function switchForecastView(viewName) {
       activeForecastView = viewName;
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -2514,11 +2553,21 @@
 
     function switchStudyView(viewName) {
       activeStudyView = viewName;
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions'].forEach(v => {
+      document.getElementById('studySidebarFilters').hidden = ['math','quiz','champions'].includes(viewName);
+      document.getElementById('appMainScroll').scrollTop = 0;
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebarNav').classList.add('hidden');
+        window.scrollTo(0,0);
+      }
+      const link = { math:'#math', quiz:'#quiz', champions:'#champions', calendar:'#papers' }[viewName] || '';
+      if (location.hash && ['#math','#quiz','#champions','#papers'].includes(location.hash) && location.hash !== link) {
+        history.replaceState(null, '', location.pathname + location.search + link);
+      }
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
-      ['calendar', 'notes', 'tasks', 'champions'].forEach(v => {
+      ['calendar', 'notes', 'tasks', 'champions', 'math', 'quiz'].forEach(v => {
         const navEl = document.getElementById(`nav-study-${v}`);
         if (navEl) {
           navEl.classList.remove('text-emerald-400', 'bg-emerald-600/15', 'border', 'border-emerald-500/30');
@@ -2538,7 +2587,7 @@
         calendar: '学习日历',
         notes: '全部学习笔记',
         tasks: '待学清单',
-        champions: '实盘冠军分享'
+        champions: '实盘冠军分享', math: '交易数学知识', quiz: '交易脑筋急转弯'
       };
       document.getElementById('studyViewTitle').innerText = studyTitles[viewName] || '学习日历';
       renderStudyModule();
@@ -3483,6 +3532,7 @@
     // ==================== 学习板块核心逻辑（绿色基调 + 学习日历 + 实盘冠军分享） ====================
     function renderStudyModule() {
       calculateStudyKPIs();
+      if (typeof StudyLab !== 'undefined') StudyLab.renderDirectory();
       renderStudyCalendar();
       if (selectedStudyDateStr) {
         renderStudySelectedDate(false);
@@ -3503,7 +3553,7 @@
         if (status !== 'ALL' && n.status !== status) return false;
         if (filterDate && n.date !== filterDate) return false;
         if (keyword) {
-          const haystack = `${n.title || ''} ${n.originalTitle || ''} ${n.practicalImpact || ''} ${n.summary || ''} ${n.actionItems || ''} ${n.content || ''} ${(n.tags || []).join(' ')} ${n.source || ''}`.toLowerCase();
+          const haystack = `${n.title || ''} ${n.originalTitle || ''} ${n.practicalImpact || ''} ${n.summary || ''} ${n.limitations || ''} ${n.venue || ''} ${n.actionItems || ''} ${n.content || ''} ${(n.tags || []).join(' ')} ${n.source || ''}`.toLowerCase();
           if (!haystack.includes(keyword)) return false;
         }
         return true;
@@ -3529,8 +3579,10 @@
 
       const badge = document.getElementById('studyCountBadge');
       if (badge) {
-        if (activeStudyView === 'tasks') badge.innerText = `${doneTasks}/${totalTasks} 项`;
-        else if (activeStudyView === 'champions') badge.innerText = `${remoteChampions.length + customChampions.length} 位高手`;
+        if (activeStudyView === 'math') badge.innerText = StudyLab.lessonCount + ' 节';
+        else if (activeStudyView === 'quiz') badge.innerText = StudyLab.questionCount + ' 题';
+        else if (activeStudyView === 'tasks') badge.innerText = `${doneTasks}/${totalTasks} 项`;
+        else if (activeStudyView === 'champions') badge.innerText = `${remoteChampions.length + customChampions.length} 份档案`;
         else badge.innerText = `${totalNotes} 篇`;
       }
     }
@@ -3581,7 +3633,7 @@
           badgeHtml = `
             <div class="mt-1 space-y-0.5 min-w-0">
               <span class="mono font-bold text-[11px] block text-emerald-400">
-                <i class="fa-solid fa-book-open text-[9px] mr-1"></i>${dayNotes.length} 篇知识
+                <i class="fa-solid fa-book-open text-[9px] mr-1"></i>${dayNotes.length}<span class="day-caption"> 篇知识</span>
               </span>
               <span class="study-cal-preview text-[10px] block overflow-hidden whitespace-nowrap text-ellipsis" title="${escapeHtml(previewTitle)}">${escapeHtml(previewTitle)}</span>
             </div>
@@ -3709,7 +3761,7 @@
 
       const hasStructuredPaper = Boolean(n.practicalImpact || n.summary || n.actionItems);
       const bodyHtml = hasStructuredPaper ? `
-        <div class="space-y-3">
+        <div class="space-y-3 paper-body">
           ${n.practicalImpact ? `
             <div class="p-3.5 rounded-xl border" style="background: #dcf6e8; border-color: #82d7b0;">
               <div class="text-[11px] font-bold mb-1.5 flex items-center gap-1.5" style="color: #065f46;">
@@ -3729,7 +3781,7 @@
           ${n.actionItems ? `
             <div class="p-3.5 rounded-xl border" style="background: #f4fbf7; border-color: #bde2cd;">
               <div class="text-[11px] font-bold mb-1.5 flex items-center gap-1.5" style="color: #047857;">
-                <i class="fa-solid fa-crosshairs"></i> 盘中可直接观察 / 落地要点
+                <i class="fa-solid fa-crosshairs"></i> 复盘练习 · 本站设计
               </div>
               <div class="text-xs leading-relaxed whitespace-pre-line" style="color: #1a4737;">${escapeHtml(n.actionItems)}</div>
             </div>
@@ -3738,18 +3790,19 @@
       ` : `<div class="study-note-body text-xs leading-relaxed whitespace-pre-line p-3.5 rounded-lg border">${escapeHtml(n.content)}</div>`;
 
       return `
-        <div class="study-note-card p-5 rounded-xl group">
+        <div class="study-note-card p-5 rounded-xl group" data-note="${escapeHtml(n.id)}">
           <div class="flex flex-wrap items-start justify-between gap-2 border-b border-emerald-500/20 pb-3 mb-3">
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="study-pill-chip mono text-[11px] px-2 py-0.5 rounded border">${escapeHtml(n.date || '')}</span>
                 <span class="study-pill-chip text-[11px] font-semibold px-2 py-0.5 rounded border">${escapeHtml(n.category || '其他')}</span>
-                ${n.autoSynced ? '<span class="study-pill-chip text-[10px] font-medium px-2 py-0.5 rounded border"><i class="fa-solid fa-robot mr-1 text-[9px]"></i>AI每日论文</span>' : ''}
+                ${n.autoSynced ? `<span class="study-pill-chip text-[10px] font-medium px-2 py-0.5 rounded border">${escapeHtml(n.evidence || 'AI 每日论文')}</span>` : ''}
                 <button onclick="cycleNoteStatus('${n.id}')" class="text-[11px] font-medium px-2 py-0.5 rounded border ${st.cls} hover:opacity-80 transition" title="点击切换掌握状态">
                   <i class="fa-solid ${st.icon} mr-1 text-[10px]"></i>${st.text}
                 </button>
               </div>
               <h4 class="font-bold text-base leading-snug">${escapeHtml(n.title)}</h4>
+              ${n.venue ? `<p class="paper-meta">${escapeHtml(n.venue)} · ${escapeHtml(n.dateBasis || '收录日')} ${escapeHtml(n.date)}${n.publication && n.publication !== n.date ? ' · 首次提交 ' + escapeHtml(n.publication) : ''}</p>` : ''}
               ${n.originalTitle ? `<p class="text-[11px] text-slate-500 mono leading-snug">${escapeHtml(n.originalTitle)}</p>` : ''}
             </div>
 
@@ -3764,6 +3817,7 @@
           </div>
 
           ${bodyHtml}
+          ${n.limitations ? `<div class="paper-limit mt-3"><b>适用边界　</b>${escapeHtml(n.limitations)}</div>` : ''}
 
           ${imagesHtml}
 
@@ -3775,7 +3829,10 @@
       `;
     }
 
+    let notesVisible = 10;
+    let lastNoteFilter = '';
     function renderStudyNotes() {
+      if (activeStudyView !== 'notes') return;
       const category = document.getElementById('studyFilterCategory')?.value || 'ALL';
 
       // 渲染分类快捷计数 Pills
@@ -3813,7 +3870,19 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(n => generateStudyNoteCardHtml(n)).join('');
+      const filter = ['studySearchInput','studyFilterDate','studyFilterCategory','studyFilterStatus']
+        .map(id=>document.getElementById(id)?.value).join('|');
+      if (filter !== lastNoteFilter) notesVisible = 10;
+      lastNoteFilter = filter;
+      listEl.innerHTML = filtered.slice(0, notesVisible).map(generateStudyNoteCardHtml).join('');
+      if (notesVisible < filtered.length) {
+        const more = document.createElement('button');
+        more.dataset.more='1';
+        more.className='btn-emerald rounded-lg px-3 py-2 text-sm';
+        more.textContent = `继续阅读（还剩 ${filtered.length-notesVisible} 篇）`;
+        more.onclick = () => { notesVisible += 10; renderStudyNotes(); };
+        listEl.append(more);
+      }
     }
 
     function openNoteModal() {
@@ -3856,6 +3925,7 @@
       const prevNotes = [...studyNotes];
       const idx = studyNotes.findIndex(n => n.id === id);
       if (idx >= 0) {
+        if (studyNotes[idx].collection) newNote.collection = studyNotes[idx].collection;
         studyNotes[idx] = newNote;
       } else {
         studyNotes.unshift(newNote);
@@ -3888,7 +3958,10 @@
       const fallbackContent = [
         n.practicalImpact ? `【对我的手工交易有什么用】\n${n.practicalImpact}` : '',
         n.summary ? `【论文主要内容与核心结论】\n${n.summary}` : '',
-        n.actionItems ? `【盘中可落地要点】\n${n.actionItems}` : ''
+        n.originalTitle || '',
+        [n.venue, n.dateBasis, n.evidence].filter(Boolean).join(' · '),
+        n.limitations ? `【适用边界】\n${n.limitations}` : '',
+        n.actionItems ? `【复盘练习】\n${n.actionItems}` : ''
       ].filter(Boolean).join('\n\n');
       document.getElementById('noteFormContent').value = n.content || fallbackContent;
       tempNoteImages = n.images ? [...n.images] : [];
@@ -4514,24 +4587,32 @@
       const allTraders = getAllChampions();
       const headingEl = document.getElementById('championArchiveHeading');
       if (headingEl && allTraders.length > 0) {
-        headingEl.innerText = `英语世界 ${allTraders.length} 位实盘验证期货与衍生品交易员全谱`;
+        headingEl.innerText = `${allTraders.length} 份档案 · ${allTraders.filter(q => q.recordUrl).length} 份有完赛记录`;
       }
       const catStyleMap = {
         '盘口直觉与日内短线狙击派': { bg: '#e0f2fe', color: '#0369a1', border: '#7dd3fc', icon: 'fa-bolt', short: '盘口日内短线' },
         '电子盘订单流与波动率做市派': { bg: '#cffafe', color: '#0e7490', border: '#67e8f9', icon: 'fa-layer-group', short: '订单流与波动率' },
-        '罗宾斯与国际锦标赛冠军派': { bg: '#fef3c7', color: '#92400e', border: '#fcd34d', icon: 'fa-trophy', short: '罗宾斯/锦标赛冠军' },
-        '2020-2026 新锐审计与公开实盘派': { bg: '#fce7f3', color: '#9d174d', border: '#f9a8d4', icon: 'fa-fire', short: '2020-2026 新锐实盘' },
+        '罗宾斯与国际锦标赛冠军派': { bg: '#fef3c7', color: '#92400e', border: '#fcd34d', icon: 'fa-trophy', short: '锦标赛人物' },
+        '2020-2026 新锐审计与公开实盘派': { bg: '#fce7f3', color: '#9d174d', border: '#f9a8d4', icon: 'fa-fire', short: '新锐人物' },
         '金融怪杰与全球宏观巨匠': { bg: '#ede9fe', color: '#5b21b6', border: '#c4b5fd', icon: 'fa-globe', short: '金融怪杰与宏观' },
-        '审计 CTA 与系统化管理期货': { bg: '#e0e7ff', color: '#3730a3', border: '#a5b4fc', icon: 'fa-robot', short: '审计 CTA / 系统化' },
+        '审计 CTA 与系统化管理期货': { bg: '#e0e7ff', color: '#3730a3', border: '#a5b4fc', icon: 'fa-robot', short: 'CTA / 系统化' },
         '海龟原班与经典趋势大师': { bg: '#d1fae5', color: '#065f46', border: '#6ee7b7', icon: 'fa-compass', short: '海龟与经典趋势' },
         '自收录英文高手': { bg: '#ecfccb', color: '#3f6212', border: '#bef264', icon: 'fa-bookmark', short: '自收录英文高手' }
       };
 
+      const recordFilters = {
+        METHODS: ['访谈与方法', q=>!!q.methodUrl],
+        ANNUAL: ['世界杯年度冠军', q=>q.role==='世界杯年度冠军' && q.recordUrl],
+        OTHER: ['分组与季赛冠军', q=>['其他组别冠军','期货日内季赛冠军'].includes(q.role) && q.recordUrl],
+        PLACED: ['其他完赛名次', q=>q.role==='其他完赛名次' && q.recordUrl],
+        HISTORY: ['旧版资料', q=>!q.recordUrl && !q.isCustom]
+      };
       const pills = [
-        { key: 'ALL', label: '全部高手', count: allTraders.length },
+        { key: 'ALL', label: '全部档案', count: allTraders.length },
+        ...Object.entries(recordFilters).map(([key,[label,test]])=>({key,label,count:allTraders.filter(test).length})),
         ...CHAMPION_CATEGORIES.map(cat => ({
           key: cat,
-          label: cat,
+          label: catStyleMap[cat]?.short || cat,
           count: allTraders.filter(q => q.category === cat).length
         }))
       ];
@@ -4544,7 +4625,7 @@
       }
       pills.push({
         key: 'LAWS',
-        label: '终章 · 十条执行铁律',
+        label: '复盘检查表',
         count: championLaws.length,
         isLaws: true
       });
@@ -4565,7 +4646,7 @@
           `;
         }
         return `
-          <button onclick="selectChampionCategory('${p.key}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition border ${
+          <button onclick="selectChampionCategory('${p.key}')" aria-pressed="${isActive}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition border ${
             isActive
               ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40 font-semibold'
               : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-emerald-200'
@@ -4575,9 +4656,7 @@
         `;
       }).join('');
 
-      const q1 = (document.getElementById('championQuickSearch')?.value || '').trim().toLowerCase();
-      const q2 = (document.getElementById('studySearchInput')?.value || '').trim().toLowerCase();
-      const keyword = q1 || q2;
+      const keyword = (document.getElementById('championQuickSearch')?.value || '').trim().toLowerCase();
       const filterKey = `${championCategoryFilter}|${championStarOnly ? 1 : 0}|${keyword}`;
       if (filterKey !== lastChampionFilterKey) {
         championPage = 1;
@@ -4586,34 +4665,34 @@
 
       if (!championsLoaded && remoteChampions.length === 0) {
         hidePagination();
-        if (hintEl) hintEl.innerText = '正在加载 170 位英文世界实盘验证交易员...';
+        if (hintEl) hintEl.innerText = '正在加载交易员档案...';
         listEl.innerHTML = `
           <div class="glass-card p-10 rounded-xl text-center space-y-2">
             <i class="fa-solid fa-spinner fa-spin text-2xl text-emerald-600"></i>
-            <p class="text-xs text-slate-500">正在加载英语世界实盘验证期货交易员全谱...</p>
+            <p class="text-xs text-slate-500">正在加载交易员档案...</p>
           </div>
         `;
         return;
       }
 
-      // 终章 · 十条执行铁律 专属视图
+      // 复盘检查表 专属视图
       if (championCategoryFilter === 'LAWS') {
         hidePagination();
         const filteredLaws = championLaws.filter(law => {
           if (!keyword) return true;
           return `${law.num} ${law.title} ${law.detail}`.toLowerCase().includes(keyword);
         });
-        if (hintEl) hintEl.innerText = `终章 · 共 ${filteredLaws.length} 条跨流派共通执行铁律`;
+        if (hintEl) hintEl.innerText = `共 ${filteredLaws.length} 条复盘检查项`;
         if (filteredLaws.length === 0) {
-          listEl.innerHTML = `<div class="glass-card p-8 rounded-xl text-center text-xs text-slate-500">未匹配到相关铁律。</div>`;
+          listEl.innerHTML = `<div class="glass-card p-8 rounded-xl text-center text-xs text-slate-500">未匹配到相关检查项。</div>`;
           return;
         }
         listEl.innerHTML = `
           <div class="p-4 rounded-xl border" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: #fcd34d;">
             <h4 class="font-bold text-sm flex items-center gap-2" style="color: #92400e;">
-              <i class="fa-solid fa-scroll"></i> 终章：跨流派共通的十条执行铁律（Universal Execution Laws）
+              <i class="fa-solid fa-scroll"></i> 交易前后，给自己做十项检查
             </h4>
-            <p class="text-xs mt-1 leading-relaxed" style="color: #78350f;">尽管这 ${allTraders.length} 位实盘验证交易员横跨 1970 年代场内交易池与 2026 年电子订单流/波动率市场，且风格涵盖秒级剥头皮至数年宏观趋势，但实盘审计与公开访谈显示，他们在核心风控与执行纪律上高度收敛于以下十条铁律：</p>
+            <p class="text-xs mt-1 leading-relaxed" style="color: #78350f;">本站整理的练习，供复盘时逐项核对。每次只改一项，保留原始记录，方便比较。</p>
           </div>
           ${filteredLaws.map(law => `
             <div class="study-note-card p-5 rounded-xl flex items-start gap-4">
@@ -4631,10 +4710,11 @@
       }
 
       const filtered = allTraders.filter(q => {
-        if (championCategoryFilter !== 'ALL' && q.category !== championCategoryFilter) return false;
+        const filter = recordFilters[championCategoryFilter];
+        if (filter ? !filter[1](q) : championCategoryFilter !== 'ALL' && q.category !== championCategoryFilter) return false;
         if (championStarOnly && !q.starred) return false;
         if (keyword) {
-          const hay = `${q.num || ''} ${q.part || ''} ${q.author || ''} ${q.role || ''} ${q.category || ''} ${q.market || ''} ${q.verification || ''} ${q.method || ''} ${q.takeaway || ''} ${q.quote || ''}`.toLowerCase();
+          const hay = `${q.num || ''} ${q.part || ''} ${q.author || ''} ${q.role || ''} ${q.category || ''} ${q.market || ''} ${q.verification || ''} ${q.method || ''} ${q.takeaway || ''} ${q.quote || ''} ${q.topic || ''} ${q.paperTitle || ''}`.toLowerCase();
           if (!hay.includes(keyword)) return false;
         }
         return true;
@@ -4642,7 +4722,7 @@
 
       if (filtered.length === 0) {
         hidePagination();
-        if (hintEl) hintEl.innerText = `当前匹配 0 / ${allTraders.length} 位实盘验证高手`;
+        if (hintEl) hintEl.innerText = `当前匹配 0 / ${allTraders.length} 份档案`;
         listEl.innerHTML = `
           <div class="glass-card p-10 rounded-xl text-center space-y-2">
             <i class="fa-solid fa-trophy text-2xl text-emerald-600"></i>
@@ -4659,7 +4739,7 @@
       const pageItems = filtered.slice(startIdx, endIdx);
 
       if (hintEl) {
-        hintEl.innerText = `共 ${filtered.length} 位 · 第 ${championPage}/${totalPages} 页`;
+        hintEl.innerText = `共 ${filtered.length} 份 · 第 ${championPage}/${totalPages} 页`;
       }
 
       if (totalPages > 1) {
@@ -4676,6 +4756,7 @@
       }
 
       listEl.innerHTML = pageItems.map(q => {
+        const legacy = !q.isCustom && !q.recordUrl;
         const cs = catStyleMap[q.category] || catStyleMap['自收录英文高手'];
         return `
           <div class="study-note-card p-4 sm:p-5 rounded-xl group">
@@ -4684,9 +4765,9 @@
                 <div class="flex flex-wrap items-center gap-1.5">
                   ${q.num ? `<span class="mono text-[11px] font-bold px-2 py-0.5 rounded border" style="background: #dcf6e8; color: #065f46; border-color: #86efac;">${escapeHtml(q.num)}</span>` : ''}
                   <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1" style="background: ${cs.bg}; color: ${cs.color}; border-color: ${cs.border};">
-                    <i class="fa-solid ${cs.icon} text-[10px]"></i>${escapeHtml(q.category || '实盘高手')}
+                    <i class="fa-solid ${cs.icon} text-[10px]"></i>${escapeHtml(cs.short || q.category || '交易员')}
                   </span>
-                  ${q.role ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded border" style="background: #f1f5f9; color: #334155; border-color: #cbd5e1;">${escapeHtml(q.role)}</span>` : ''}
+                  ${legacy ? '<span class="paper-meta">旧版资料 · 待核对</span>' : q.role ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded border" style="background: #f1f5f9; color: #334155; border-color: #cbd5e1;">${escapeHtml(q.role)}</span>` : ''}
                 </div>
                 <h4 class="font-bold text-base leading-snug" style="color: #0f3d2d;">${escapeHtml(q.author)}</h4>
                 ${q.market ? `<p class="text-[11px]" style="color: #3b6b59;"><i class="fa-solid fa-crosshairs mr-1 text-emerald-600/80"></i><span class="font-semibold">核心战场：</span>${escapeHtml(q.market)}</p>` : ''}
@@ -4707,6 +4788,20 @@
               </div>
             </div>
 
+            ${q.recordUrl ? `
+              <div class="paper-meta">${escapeHtml(q.verification)}</div>
+              <div class="record-links">
+                <a target="_blank" rel="noopener noreferrer" href="${escapeHtml(q.recordUrl)}">主办方历史榜 ↗</a>
+                ${q.methodUrl ? `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(q.methodUrl)}">${escapeHtml(q.medium)} ↗</a>` : '仅核对名次，未据此推断交易方法'}
+              </div>
+              <div class="record-box">
+                <h4 class="font-bold mb-2">${escapeHtml(q.topic)}</h4>
+                ${q.method ? `<p><b>公开材料摘要　</b>${escapeHtml(q.method)}</p>` : ''}
+                <p><b>本站复盘练习　</b>${escapeHtml(q.takeaway)}</p>
+              </div>
+              <div class="record-links"><button data-paper="${escapeHtml(q.paper)}" onclick="StudyLab.openPaper(this.dataset.paper)">关联研读 · ${escapeHtml(q.paperTitle)} →</button></div>
+            ` : `
+            ${legacy ? '<details class="archive-old"><summary>查看原有笔记 · 经历、成绩及引语尚未逐项核实</summary>' : ''}
             ${q.quote ? `
               <blockquote class="p-3.5 rounded-xl border text-xs sm:text-sm font-medium leading-relaxed whitespace-pre-line mb-3" style="background: #f0faf4; border-color: #b7e2ca; color: #0f3d2d;">
                 <i class="fa-solid fa-quote-left text-emerald-500/60 mr-2"></i>${escapeHtml(q.quote)}
@@ -4716,7 +4811,7 @@
             <div class="space-y-2 text-xs leading-relaxed">
               ${q.verification ? `
                 <div class="p-2.5 rounded-lg border" style="background: #f8fcf9; border-color: #d7ece0; color: #1f4f3e;">
-                  <span class="font-bold mr-1" style="color: #047857;"><i class="fa-solid fa-shield-halved mr-1"></i>实盘验证：</span>${escapeHtml(q.verification)}
+                  <span class="font-bold mr-1" style="color: #047857;"><i class="fa-solid fa-shield-halved mr-1"></i>${legacy ? '旧版说明' : '记录'}</span>${escapeHtml(q.verification)}
                 </div>
               ` : ''}
               ${q.method ? `
@@ -4730,6 +4825,8 @@
                 </div>
               ` : ''}
             </div>
+            ${legacy ? '</details>' : ''}
+            `}
           </div>
         `;
       }).join('');
