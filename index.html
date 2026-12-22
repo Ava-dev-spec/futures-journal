@@ -1981,12 +1981,15 @@
         </div>
 
         <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btnCloudPullNow" onclick="manualCloudPull()" class="hidden px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition text-[11px]" title="用云端最新记录覆盖当前设备">
               <i class="fa-solid fa-cloud-arrow-down text-blue-400 mr-1"></i>拉取云端
             </button>
             <button type="button" id="btnCloudPushNow" onclick="manualCloudPush()" class="hidden px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition text-[11px]" title="把当前设备记录立刻上传到云端">
               <i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i>上传本机
+            </button>
+            <button type="button" id="btnCloudRestoreSnapshot" onclick="restorePreSyncSnapshot()" class="hidden px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition text-[11px]" title="撤回上次云端覆盖，恢复同步前本机数据">
+              <i class="fa-solid fa-clock-rotate-left mr-1"></i>恢复同步前数据
             </button>
             <button type="button" id="btnCloudDisconnect" onclick="disconnectCloudSync()" class="hidden px-3 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 transition text-[11px]">
               断开同步
@@ -4984,8 +4987,14 @@
       const gistDisplay = document.getElementById('cloudGistIdDisplay');
       const btnPull = document.getElementById('btnCloudPullNow');
       const btnPush = document.getElementById('btnCloudPushNow');
+      const btnRestore = document.getElementById('btnCloudRestoreSnapshot');
       const btnDisc = document.getElementById('btnCloudDisconnect');
       const statusBox = document.getElementById('cloudSyncModalStatusBox');
+
+      if (btnRestore) {
+        if (localStorage.getItem('tradelog_pre_sync_backup')) btnRestore.classList.remove('hidden');
+        else btnRestore.classList.add('hidden');
+      }
 
       if (cfg.token) {
         if (cfg.gistId && gistRow && gistDisplay) {
@@ -5039,8 +5048,34 @@
       };
     }
 
-    function applyCloudPayload(payload) {
+    function savePreSyncSnapshot() {
+      try {
+        localStorage.setItem('tradelog_pre_sync_backup', JSON.stringify(buildCloudPayload()));
+      } catch (e) {
+        // 存储接近上限时忽略快照
+      }
+    }
+
+    function restorePreSyncSnapshot() {
+      const raw = localStorage.getItem('tradelog_pre_sync_backup');
+      if (!raw) {
+        alert('本机暂无可恢复的同步前快照。');
+        return;
+      }
+      if (!confirm('确定要恢复到上次从云端拉取前的本机数据吗？（恢复后可点击「上传本机」覆盖云端）')) return;
+      try {
+        const snap = JSON.parse(raw);
+        applyCloudPayload(snap, true);
+        localStorage.setItem('tradelog_local_updated_at', String(Date.now()));
+        alert(`已恢复同步前本机数据：${trades.length} 笔复盘、${forecasts.length} 篇预测！如需覆盖云端，请点击「上传本机」。`);
+      } catch (e) {
+        alert('快照解析失败。');
+      }
+    }
+
+    function applyCloudPayload(payload, skipSnapshot = false) {
       if (!payload || typeof payload !== 'object') return false;
+      if (!skipSnapshot) savePreSyncSnapshot();
       if (Array.isArray(payload.trades)) trades = payload.trades;
       if (Array.isArray(payload.forecasts)) forecasts = payload.forecasts;
       if (Array.isArray(payload.studyNotes)) studyNotes = payload.studyNotes;
@@ -5120,7 +5155,7 @@
       return await res.json();
     }
 
-    async function syncCloudAuto() {
+    async function syncCloudAuto(isFirstConnect = false) {
       const cfg = getCloudConfig();
       if (!cfg.token || cloudSyncBusy) return;
       cloudSyncBusy = true;
@@ -5141,6 +5176,31 @@
 
         const cloudPayload = await extractGistPayload(gist);
         const cloudUpdatedAt = (cloudPayload && cloudPayload.updatedAt) ? Number(cloudPayload.updatedAt) : 0;
+
+        if (isFirstConnect && cloudPayload) {
+          const cloudTradeCount = Array.isArray(cloudPayload.trades) ? cloudPayload.trades.length : 0;
+          const cloudPnl = Array.isArray(cloudPayload.trades)
+            ? cloudPayload.trades.reduce((s, t) => s + parseFloat(t.pnl || 0), 0)
+            : 0;
+          const localPnl = trades.reduce((s, t) => s + parseFloat(t.pnl || 0), 0);
+          const useCloud = confirm(
+            `检测到云端已有存档：\n• 云端：${cloudTradeCount} 笔复盘（总盈亏 $${cloudPnl.toFixed(2)}）\n• 本机：${trades.length} 笔复盘（总盈亏 $${localPnl.toFixed(2)}）\n\n点「确定」= 从云端拉取覆盖本机\n点「取消」= 以本机数据为准，立即上传覆盖云端`
+          );
+          const now = Date.now();
+          if (useCloud) {
+            applyCloudPayload(cloudPayload);
+            saveCloudConfig({ token: cfg.token, gistId: gist.id, lastSyncAt: now });
+            updateCloudSyncUI('ok', `已拉取云端 ${formatSyncClock(now)}`);
+          } else {
+            localStorage.setItem('tradelog_local_updated_at', String(now));
+            const payload = buildCloudPayload();
+            payload.updatedAt = now;
+            await writeCloudGist(cfg.token, gist.id, payload);
+            saveCloudConfig({ token: cfg.token, gistId: gist.id, lastSyncAt: now });
+            updateCloudSyncUI('ok', `已上传本机 ${formatSyncClock(now)}`);
+          }
+          return;
+        }
 
         if (cloudPayload && cloudUpdatedAt > localUpdatedAt) {
           applyCloudPayload(cloudPayload);
@@ -5239,7 +5299,7 @@
       const btn = document.getElementById('btnCloudSaveSubmit');
       if (btn) { btn.disabled = true; btn.innerText = '正在连接并同步...'; }
       try {
-        await syncCloudAuto();
+        await syncCloudAuto(!oldCfg.token);
         openCloudSyncModal();
       } finally {
         if (btn) { btn.disabled = false; btn.innerText = '保存并自动同步'; }
