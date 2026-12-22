@@ -672,11 +672,12 @@
   </style>
   <link rel="stylesheet" href="./assets/study.css?v=20261222-1">
   <link rel="stylesheet" href="./assets/playbook.css?v=20261222-2">
-  <link rel="stylesheet" href="./assets/bookshelf.css?v=20261222-3">
-  <link rel="stylesheet" href="./assets/library.css?v=20261222-3">
+  <link rel="stylesheet" href="./assets/bookshelf.css?v=20261222-4">
+  <link rel="stylesheet" href="./assets/library.css?v=20261222-4">
   <script src="./assets/study.js?v=20261222-3" defer></script>
-  <script src="./assets/bookshelf.js?v=20261222-3" defer></script>
-  <script src="./assets/library.js?v=20261222-3" defer></script>
+  <script src="./assets/bookshelf.js?v=20261222-4" defer></script>
+  <script src="./assets/library-sync.js?v=20261222-4" defer></script>
+  <script src="./assets/library.js?v=20261222-4" defer></script>
   <script src="./assets/playbook.js?v=20261222-2" defer></script>
   <script src="./assets/factors.js?v=20261222-2" defer></script>
 </head>
@@ -980,7 +981,7 @@
       </button>
       
       <!-- 多设备云同步状态入口 -->
-      <button id="btnCloudSyncDesktop" onclick="openCloudSyncModal()" class="w-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs py-2 px-3 rounded-lg flex items-center justify-between transition border border-slate-700 hover:border-blue-500/50" title="配置 GitHub 私有云端自动同步（电脑与手机实时互通）">
+      <button id="btnCloudSyncDesktop" onclick="openCloudSyncModal()" class="w-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs py-2 px-3 rounded-lg flex items-center justify-between transition border border-slate-700 hover:border-blue-500/50" title="配置 GitHub 云同步">
         <span class="flex items-center space-x-1.5 min-w-0">
           <i id="cloudSyncDesktopIcon" class="fa-solid fa-cloud text-slate-400"></i>
           <span id="cloudSyncDesktopLabel" class="truncate">多设备云同步（未开启）</span>
@@ -1989,7 +1990,7 @@
     </div>
   </div>
 
-  <!-- Modal: GitHub 私有云端自动同步（电脑 ↔ 手机实时互通） -->
+  <!-- Modal: GitHub 云同步 -->
   <div id="cloudSyncModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950">
@@ -2004,11 +2005,11 @@
       <form onsubmit="saveAndConnectCloudSync(event)" class="p-6 overflow-y-auto space-y-4 text-xs text-slate-300">
         <div id="cloudSyncModalStatusBox" class="p-3 rounded-lg border border-slate-700 bg-slate-950/70 text-slate-300 leading-relaxed">
           <i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i>
-          当前未开启云端同步：数据仅保存在本机浏览器本地。开启后，你在电脑或手机上新增/修改任何复盘、预测、学习笔记，都会<strong>自动同步到你自己的 GitHub 私密云端</strong>，两端实时一致。
+          连接 GitHub 后，交易日志、回测资料和聊天记录会自动同步。
         </div>
 
         <div class="space-y-1.5 leading-relaxed text-[11px] text-slate-400">
-          <p class="font-semibold text-slate-200">一次性配置（约 30 秒，完全免费且仅你可见）：</p>
+          <p class="font-semibold text-slate-200">电脑和手机请使用同一个 GitHub Token</p>
           <ol class="list-decimal pl-4 space-y-1">
             <li>点击打开 <a href="https://github.com/settings/tokens/new?scopes=gist&description=TradeLog-Pro-Cloud-Sync" target="_blank" rel="noopener" class="text-blue-400 underline font-medium">GitHub Token 创建页（已自动勾选 gist 权限）</a>，拉到最下面点绿色 <strong>Generate token</strong>，复制生成的 <code class="mono">ghp_...</code> 密钥。</li>
             <li>把同一个密钥分别粘贴到电脑和手机的下方输入框里，点「保存并自动同步」即可（密钥仅保存在你本机，绝不公开）。</li>
@@ -2025,8 +2026,19 @@
           </div>
         </div>
 
+        <div class="space-y-1 leading-relaxed">
+          <strong>量化回测与自己的一些思绪碎碎念</strong>
+          <span data-library-state role="status"></span>
+          <p>这两栏的目录与文件在本机加密后自动合并。更换 Token 前请保留原 Token。删除会同步到其他设备，GitHub 历史版本可能保留。</p>
+          <p>原有交易日志沿用明文 Secret Gist。拥有链接的人可以读取，请勿分享链接。书架和阅读进度仍按原方式保存。</p>
+          <div id="libraryRecovery" hidden>
+            <label for="libraryPrevious">换过 Token 时，输入上一枚 Token 解锁资料。只在本机用于解密。</label>
+            <input id="libraryPrevious" type="password" autocomplete="off" placeholder="原 GitHub Token">
+            <button type="button" id="libraryUnlock">用现有 Token 重新加密资料密钥</button>
+          </div>
+        </div>
         <div id="cloudGistIdRow" class="hidden">
-          <label class="block mb-1 font-medium text-slate-400">私密云端存档 ID（自动识别，无需手动填写）</label>
+          <label class="block mb-1 font-medium text-slate-400">Secret Gist 存档 ID（自动识别，请勿分享）</label>
           <input type="text" id="cloudGistIdDisplay" readonly class="w-full bg-slate-950/60 border border-slate-800 rounded-lg p-2 text-slate-400 mono text-[11px]">
         </div>
 
@@ -2593,6 +2605,7 @@
 
     function switchStudyView(viewName) {
       activeStudyView = viewName;
+      if (viewName === 'bookshelf' && typeof Bookshelf !== 'undefined') Bookshelf.warm();
       document.getElementById('studySidebarFilters').hidden = ['math','quiz','champions','arsenal','factors','bookshelf','backtests','thoughts'].includes(viewName);
       document.getElementById('appMainScroll').scrollTop = 0;
       if (window.innerWidth < 768) {
@@ -5064,7 +5077,7 @@
       updateBackToTopVisibility();
     }
 
-    // ==================== GitHub 私有云端自动同步（电脑 ↔ 手机实时互通） ====================
+    // ==================== GitHub 云同步 ====================
     const CLOUD_GIST_FILENAME = 'tradelog-cloud-sync.json';
     const CLOUD_GIST_DESC = 'TradeLog Pro Cloud Sync (Private)';
 
@@ -5077,7 +5090,9 @@
     }
 
     function saveCloudConfig(cfg) {
+      const previous=getCloudConfig();
       localStorage.setItem('tradelog_cloud_config', JSON.stringify(cfg));
+      if(typeof LibrarySync!=='undefined'&&cfg.gistId&&previous.gistId!==cfg.gistId)LibrarySync.schedule(0);
     }
 
     function formatSyncClock(ts) {
@@ -5151,13 +5166,13 @@
         [btnPull, btnPush, btnDisc].forEach(b => b && b.classList.remove('hidden'));
         if (statusBox) {
           const clock = formatSyncClock(cfg.lastSyncAt);
-          statusBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>已开启自动云端同步${clock ? `（最近同步 ${clock}）` : ''}。你在电脑或手机修改复盘/预测/笔记后会自动同步，打开网页也会自动拉取最新记录。`;
+          statusBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>已开启自动云端同步${clock ? `（最近同步 ${clock}）` : ''}。复盘、预测和笔记自动同步。回测文件与聊天记录请查看下方的独立同步状态。`;
         }
       } else {
         if (gistRow) gistRow.classList.add('hidden');
         [btnPull, btnPush, btnDisc].forEach(b => b && b.classList.add('hidden'));
         if (statusBox) {
-          statusBox.innerHTML = `<i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i>当前未开启云端同步：数据仅保存在本机浏览器本地。开启后，你在电脑或手机上新增/修改任何复盘、预测、学习笔记，都会自动同步到你自己的 GitHub 私密云端，两端实时一致。`;
+          statusBox.innerHTML = `<i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i>尚未连接 GitHub。连接后，交易日志、回测资料和聊天记录会自动同步。`;
         }
       }
 
@@ -5168,6 +5183,7 @@
 
     function closeCloudSyncModal() {
       const modal = document.getElementById('cloudSyncModal');
+      document.getElementById('libraryPrevious').value='';
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
@@ -5251,15 +5267,21 @@
       };
       if (preferredGistId) {
         const res = await fetch(`https://api.github.com/gists/${preferredGistId}`, { headers, cache: 'no-store' });
-        if (res.ok) return await res.json();
+        if (res.ok) {
+          const gist=await res.json();
+          if (gist.public!==false||!gist.files?.[CLOUD_GIST_FILENAME])throw new Error('请检查 Secret Gist 的存档与可见性');
+          return gist;
+        }
+        if (res.status!==404)throw new Error('读取云端存档失败 ('+res.status+')');
       }
-      const listRes = await fetch('https://api.github.com/gists?per_page=100', { headers, cache: 'no-store' });
-      if (!listRes.ok) {
-        const errText = listRes.status === 401 ? 'Token 无效或未勾选 gist 权限' : `GitHub 返回 ${listRes.status}`;
-        throw new Error(errText);
+      let found=null;
+      for(let page=1;!found;page++){
+        const listRes=await fetch('https://api.github.com/gists?per_page=100&page='+page,{headers,cache:'no-store'});
+        if(!listRes.ok)throw new Error(listRes.status===401?'Token 无效或未勾选 gist 权限':'GitHub 返回 '+listRes.status);
+        const list=await listRes.json();
+        found=list.find(g=>g.files?.[CLOUD_GIST_FILENAME]&&g.public===false);
+        if(list.length<100)break;
       }
-      const list = await listRes.json();
-      const found = Array.isArray(list) ? list.find(g => g && g.files && g.files[CLOUD_GIST_FILENAME]) : null;
       if (!found) return null;
       const detailRes = await fetch(`https://api.github.com/gists/${found.id}`, { headers, cache: 'no-store' });
       if (!detailRes.ok) throw new Error(`读取云端存档失败 (${detailRes.status})`);
@@ -5401,7 +5423,8 @@
         const saved = await writeCloudGist(cfg.token, gistId, payload);
         saveCloudConfig({ token: cfg.token, gistId: saved.id, lastSyncAt: now });
         updateCloudSyncUI('ok', `已自动同步 ${formatSyncClock(now)}`);
-        if (!silent) alert('已将本机全部最新记录（复盘、预测、学习笔记、收藏）上传到私有云端！');
+        if (!silent && typeof LibrarySync!=='undefined') await LibrarySync.sync();
+        if (!silent) alert('交易日志已上传。回测和对话的同步结果请查看同步设置。');
       } catch (err) {
         updateCloudSyncUI('error', `上传失败：${err.message || '网络错误'}`);
         if (!silent) alert(`上传失败：${err.message}`);
@@ -5428,6 +5451,7 @@
         const now = Date.now();
         saveCloudConfig({ token: cfg.token, gistId: gist.id, lastSyncAt: now });
         updateCloudSyncUI('ok', `已拉取最新 ${formatSyncClock(now)}`);
+        if (typeof LibrarySync!=='undefined') await LibrarySync.sync();
         alert(`拉取成功！已同步 ${trades.length} 笔复盘、${forecasts.length} 篇预测、${studyNotes.length} 篇学习笔记。`);
       } catch (err) {
         updateCloudSyncUI('error', `拉取失败：${err.message || '网络错误'}`);
@@ -5439,14 +5463,17 @@
 
     async function saveAndConnectCloudSync(e) {
       e.preventDefault();
+      if (e.submitter?.id === 'libraryUnlock') return;
       const token = (document.getElementById('cloudTokenInput').value || '').trim();
       if (!token) return;
       const oldCfg = getCloudConfig();
+      if(typeof LibrarySync!=='undefined'&&oldCfg.token!==token)LibrarySync.stop();
       saveCloudConfig({ token, gistId: oldCfg.token === token ? (oldCfg.gistId || '') : '', lastSyncAt: '' });
       const btn = document.getElementById('btnCloudSaveSubmit');
       if (btn) { btn.disabled = true; btn.innerText = '正在连接并同步...'; }
       try {
         await syncCloudAuto(!oldCfg.token);
+        if (typeof LibrarySync!=='undefined'&&getCloudConfig().gistId)await LibrarySync.sync();
         openCloudSyncModal();
       } finally {
         if (btn) { btn.disabled = false; btn.innerText = '保存并自动同步'; }
@@ -5456,6 +5483,7 @@
     function disconnectCloudSync() {
       if (!confirm('确定要在本机断开云端同步吗？（本机和云端已保存的数据都不会被删除）')) return;
       localStorage.removeItem('tradelog_cloud_config');
+      if(typeof LibrarySync!=='undefined')LibrarySync.stop();
       updateCloudSyncUI('off', '多设备云同步（未开启）');
       closeCloudSyncModal();
     }

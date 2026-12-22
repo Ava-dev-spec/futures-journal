@@ -4,6 +4,8 @@ const FileLibrary = (() => {
   const safe=v=>escapeHtml(String(v));
   const icon=i=>`<i class="fa-solid fa-${i}" aria-hidden="true"></i>`;
   const uid=()=>crypto.randomUUID();
+  const changed=item=>({...item,changed:Math.max(Date.now(),(item.changed||0)+1),edit:uid()});
+  const notifySync=()=>{if(typeof LibrarySync!=='undefined')LibrarySync.schedule()};
   const size=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?(n/1024).toFixed(1)+' KB':n+' B';
   const ext=n=>n.split('.').at(-1).toLowerCase();
   const textTypes='txt md markdown json jsonl csv tsv py r js ipynb log xml html htm css yaml yml sql toml pine mq5 mq4 cpp cs java'.split(' ');
@@ -48,7 +50,7 @@ const FileLibrary = (() => {
     const s=states[area];if(!s)return;
     try{
       const all=await transaction('readonly',nodes=>nodes.getAll());
-      s.items=all.filter(i=>i.area===area);
+      s.items=all.filter(i=>i.area===area&&!i.deleted);
       if(s.parent&&!node(s,s.parent))s.parent='';
       draw(s);
       if(activeStudyView===area)byId('studyCountBadge').textContent=count(area)+' 份';
@@ -71,10 +73,11 @@ const FileLibrary = (() => {
       await transaction('readwrite',(nodes,blobs)=>{
         files.forEach((file,i)=>{
           const id=uid(),name=unique(file.name,taken);
-          nodes.add({id,parent,area:s.area,folder:false,name,size:file.size,time:Date.now()+i,kind:ext(file.name)});
+          nodes.add(changed({id,parent,area:s.area,folder:false,name,size:file.size,time:Date.now()+i,kind:ext(file.name),mime:file.type}));
           blobs.add(file,id);
         });
       });
+      notifySync();
       status(s,`已保存 ${files.length} 个文件到本机。`);
       await refresh(s.area);
     }catch{status(s,'未能保存本批文件，请检查浏览器存储空间，再重试。')}
@@ -134,7 +137,8 @@ const FileLibrary = (() => {
           if(!s.items.some(i=>i.name===name&&i.parent===parent)){error.textContent='未能保存，请检查存储空间。';return}
         }else{
           const row=item?{...item,parent,name}:{id:uid(),area:s.area,parent,name,time:Date.now(),folder:true};
-          await transaction('readwrite',nodes=>nodes.put(row));
+          await transaction('readwrite',nodes=>nodes.put(changed(row)));
+          notifySync();
           await refresh(s.area);
         }
         dialog.close();
@@ -258,8 +262,12 @@ const FileLibrary = (() => {
     if(!item)return;
     if(cmd==='remove'){
       if(item.folder&&s.items.some(i=>i.parent===item.id)){status(s,'请先移走或删除文件夹里的项目，再删除空文件夹。');return}
-      if(!confirm(`确认从本地资料库删除「${item.name}」？此操作无法撤销。`))return;
-      await transaction('readwrite',(nodes,files)=>{nodes.delete(item.id);files.delete(item.id)});
+      if(!confirm(`确认从资料库删除「${item.name}」？开启同步后，其他设备也会删除此项。`))return;
+      await transaction('readwrite',(nodes,files)=>{
+        nodes.put(changed({id:item.id,area:item.area,folder:item.folder,name:'',parent:'',time:item.time,changed:item.changed,deleted:true}));
+        files.delete(item.id);
+      });
+      notifySync();
       await refresh(s.area);return;
     }
     const blob=await getBlob(item);
@@ -286,17 +294,19 @@ const FileLibrary = (() => {
         <button class="lib-primary" data-action="upload">${icon('upload')} ${chat?'上传记录':'上传文件'}</button></div>
         <input type="file" multiple hidden>
       </div>
+      <div class="lib-sync"><span data-library-state role="status">正在检查同步设置…</span>
+        <button type="button" data-library-now>立即同步</button></div>
       <div class="lib-crumb"></div>
       <p class="lib-status" role="status"></p>
       <div class="lib-list"></div>
-      <p class="bk-note">${icon('lock')} 文件仅保存在当前浏览器，不参与云同步和日志备份。清除网站数据前请下载留存。</p>`;
+      <p class="bk-note">${icon('lock')} 两栏共用 GitHub 同步配置。文件与目录加密后上传，不包含在日志 JSON 备份中。</p>`;
       root.querySelector('.lib-search').oninput=()=>draw(s);
       root.querySelector('input[type=file]').onchange=e=>{
         upload(s,e.target.files);e.target.value='';
       };
       root.onclick=e=>{
         const b=e.target.closest('button');
-        if(b)action(s,b).catch(()=>status(s,'操作失败，请刷新后再试。'));
+        if(b&&!b.hasAttribute('data-library-now'))action(s,b).catch(()=>status(s,'操作失败，请刷新后再试。'));
       };
       root.ondragover=e=>{e.preventDefault();root.classList.add('lib-drag')};
       root.ondragleave=e=>{if(!root.contains(e.relatedTarget))root.classList.remove('lib-drag')};
@@ -309,6 +319,7 @@ const FileLibrary = (() => {
       };
       refresh(area);
     }
+    if(typeof LibrarySync!=='undefined')LibrarySync.init({transaction,refresh});
   }
   return {init,count,refresh};
 

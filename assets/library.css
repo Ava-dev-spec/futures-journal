@@ -66,3 +66,24 @@
  .long-study-title .mobile-header-top>div{gap:4px}
  .long-study-title .mobile-header-top button{padding:7px;white-space:nowrap}
 }
+
+.lib-sync{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:18px;background:#edf8f2;border-radius:10px;padding:10px 13px;font-size:12px;color:#165840}
+.lib-sync button{font-size:12px;padding:6px 10px}
+.lib-sync button:disabled{opacity:.55}
+[data-library-state][data-state="error"]{color:#c45426;overflow-wrap:anywhere}
+[data-library-state][data-state="syncing"]{color:#956114}
+#libraryRecovery[hidden]{display:none!important}
+#libraryRecovery{padding:10px;border:1px solid #cea356;border-radius:8px}
+#libraryRecovery input{width:100%;border-radius:8px;margin:7px 0;padding:9px;background:#fff;color:#183d31}
+#libraryRecovery button{background:#087956;color:white;border-radius:8px;padding:8px 12px}
+#cloudSyncModal [data-library-state]{display:block;margin-top:6px}
+@media(max-width:359px){.long-study-title #studyViewTitle{font-size:13px}}
+
+body.study-theme #cloudSyncModal strong,body.study-theme #cloudSyncModal [data-library-state]:not([data-state=error]):not([data-state=syncing]){color:#126249}
+body.study-theme #cloudSyncModal [data-library-state][data-state=error]{color:#a53016}
+body.study-theme #cloudSyncModal [data-library-state][data-state=syncing]{color:#85500c}
+#cloudSyncModal [data-library-state]{overflow-wrap:anywhere}
+.lib-sync{margin-top:14px;gap:6px 12px;padding:7px 12px}
+.lib-sync [data-library-state]{flex:1;min-width:140px}
+.lib-sync+.lib-crumb{margin-top:12px}
+.lib-sync [data-library-now]{white-space:nowrap}

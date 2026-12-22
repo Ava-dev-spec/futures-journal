@@ -1,9 +1,9 @@
 const Bookshelf = (() => {
 const books=[
-    ['futures','期货与日内交易研究手册','从订单流、期限结构到组合风险',300],
-    ['playbook','手工交易策略回放手册','站内选编 · 12 套手工交易练习',13],
-    ['factors','交易因子速查手册','站内选编 · 34 个因子的算法与验证',35]
-  ].map(([id,title,label,pages])=>({id,title,label,pages,url:`./assets/books/${id}.pdf`,cover:`./assets/books/${id}.png`}));
+    ['futures','期货与日内交易研究手册','从订单流、期限结构到组合风险',300,3301150],
+    ['playbook','手工交易策略回放手册','站内选编 · 12 套手工交易练习',13,539034],
+    ['factors','交易因子速查手册','站内选编 · 34 个因子的算法与验证',35,955300]
+  ].map(([id,title,label,pages,bytes])=>({id,title,label,pages,bytes,url:`./assets/books/${id}.pdf`,cover:`./assets/books/${id}.png`}));
   const $=id=>document.getElementById(id);
   const esc=v=>escapeHtml(String(v));
   const small=()=>matchMedia('(max-width:840px)').matches;
@@ -22,7 +22,7 @@ const books=[
   }
   function save(r){
     if(!r?.ready||r!==active)return;
-    const d={...r.pos,zoom:r.zoom,marks:r.marks,started:true};
+    const d={...r.pos,zoom:r.zoom,marks:r.marks,started:true,lastOpened:Date.now()};
     memory.set(r.book.id,d);
     try{localStorage.setItem(key(r.book.id),JSON.stringify(d))}
     catch{$('bkWarn').textContent='存储空间不足，进度只在本页保留。'}
@@ -55,15 +55,122 @@ const books=[
       tx.onerror=tx.onabort=()=>reject(tx.error);
     });
   }
+// The reader and PDF download start in parallel. Only warm books on the shelf.
+  const prepared=new Map(), downloads=new Map();
+  const cacheName='tradelog-shelf-v1';
+  const version='366077f';
+  const resource=b=>new URL(b.url+'?edition='+version,document.baseURI).href;
+  const canWarm=()=>!navigator.connection?.saveData&&!/^(slow-)?2g$/.test(navigator.connection?.effectiveType);
+  let pdfWorker,engineLoading;
   async function engine(){
     if(!lib){
-      lib=await import('./pdfjs/pdf.min.js');
+      engineLoading??=import('./pdfjs/pdf.min.js').catch(err=>{engineLoading=null;throw err});
+      lib=await engineLoading;
       lib.GlobalWorkerOptions.workerSrc=new URL('./assets/pdfjs/pdf.worker.min.js',document.baseURI).href;
     }
+    if(!pdfWorker||pdfWorker.destroyed)pdfWorker=new lib.PDFWorker();
+  }
+  async function cachedPDF(book){
+    const url=resource(book);
+    let cache,response;
+    try{
+      cache=await caches.open(cacheName);
+      response=await cache.match(url);
+    }catch{}
+    if(!response){
+      response=await fetch(url,{cache:'force-cache'});
+      if(!response.ok)throw new Error('书籍下载失败');
+    }
+    const bytes=await response.arrayBuffer();
+    if(bytes.byteLength!==book.bytes||new DataView(bytes).getUint32(0)!==0x25504446){
+      cache?.delete(url).catch(()=>{});
+      throw new Error('书籍下载不完整');
+    }
+    if(cache&&!response.headers.has('x-book-copy')){
+      cache.put(url,new Response(bytes.slice(0),{headers:{'Content-Type':'application/pdf','X-Book-Copy':'1'}})).catch(()=>{});
+    }
+    return bytes;
+  }
+  function download(book){
+    if(!downloads.has(book.id)){
+      const fetchBook=cachedPDF(book).finally(()=>downloads.delete(book.id));
+      downloads.set(book.id,fetchBook);
+    }
+    return downloads.get(book.id);
+  }
+  function expire(entry,ms=120000){
+    clearTimeout(entry.timer);
+    entry.timer=setTimeout(()=>{
+      if(active?.book.id===entry.book.id)return;
+      if(prepared.get(entry.book.id)===entry)prepared.delete(entry.book.id);
+      entry.task?.destroy().catch(()=>{});
+    },ms);
+  }
+  function prepare(book){
+    let entry=prepared.get(book.id);
+    if(!entry){
+      entry={book};
+      prepared.set(book.id,entry);
+      entry.ready=Promise.all([engine(),download(book)]).then(async ([,bytes])=>{
+        entry.task=load({data:new Uint8Array(bytes)});
+        const doc=await entry.task.promise;
+        await doc.getPage(limit(read(book.id).page,1,doc.numPages));
+        return doc;
+      }).catch(err=>{
+        if(prepared.get(book.id)===entry)prepared.delete(book.id);
+        entry.task?.destroy().catch(()=>{});
+        throw err;
+      });
+    }
+    expire(entry);
+    return entry.ready;
+  }
+  function warm(){
+    if(!canWarm()||document.hidden)return;
+    const last=books.filter(b=>b.url).sort((a,b)=>(read(b.id).lastOpened||0)-(read(a.id).lastOpened||0))[0];
+    prepare(last).catch(()=>{});
+  }
+  // Only published books get an instant visual preview. Private files stay in IndexedDB.
+  function previewKey(book){return new URL(book.url+'?preview='+version,document.baseURI).href}
+  function rememberPreview(r){
+    if(!r.ready||!r.book.url||r.pos.page===1)return;
+    const canvas=r.rendered.get(r.nodes[r.pos.page-1])?.canvas;
+    if(!canvas?.width||!r.nodes[r.pos.page-1].classList.contains('bk-painted'))return;
+    const page=r.pos.page;
+    canvas.toBlob(blob=>{
+      if(blob&&window.caches)caches.open(cacheName).then(c=>c.put(previewKey(r.book),new Response(blob,{headers:{'X-Page':String(page),'Content-Type':'image/webp'}}))).catch(()=>{});
+    },'image/webp',.87);
+  }
+  async function preview(r){
+    if(!r.book.url)return;
+    const n=r.pos.page;
+    let src=r.book.cover;
+    if(n!==1){
+      const cache=await caches.open(cacheName);
+      const resp=await cache.match(previewKey(r.book));
+      if(!resp||resp.headers.get('X-Page')!==String(n)||active!==r)return;
+      const blob=await resp.blob();
+      if(active!==r||r.hasPage)return;
+      src=r.thumbUrl=URL.createObjectURL(blob);
+    }
+    if(active!==r||r.hasPage)return;
+    const box=$('bkPreview'),img=document.createElement('img');
+    img.src=src;img.alt=`第 ${n} 页预览`;
+    img.style.width=Math.max(100,Math.floor(Math.min(736,box.parentElement.clientWidth-(small()?12:48)-(small()||$('bkPanel').hidden?0:298))*r.zoom))+'px';
+    img.style.transform=`translate(-${100*r.pos.left}%, -${100*r.pos.offset}%)`;
+    box.replaceChildren(img);
+    box.hidden=false;
+  }
+  function finishPreview(r){
+    if(r!==active)return;
+    r.hasPage=true;
+    $('bkPreview').hidden=true;
+    $('bkPreview').replaceChildren();
+    if(r.thumbUrl)URL.revokeObjectURL(r.thumbUrl);
   }
   function load(source){
     const root=new URL('./assets/pdfjs/',document.baseURI).href;
-    return lib.getDocument({...source,cMapUrl:root+'cmaps/',cMapPacked:true,
+    return lib.getDocument({...source,worker:pdfWorker,cMapUrl:root+'cmaps/',cMapPacked:true,
       standardFontDataUrl:root+'standard_fonts/',wasmUrl:root+'wasm/',isEvalSupported:false,enableXfa:false});
   }
   async function add(file){
@@ -321,6 +428,7 @@ function controls(r){
       if(!alive())return;
       node.append(canvas);
       node.classList.add('bk-painted');
+      if(n===r.pos.page)finishPreview(r);
       links(r,job,viewport,node).catch(()=>{});
       const text=document.createElement('div');
       text.className='bk-text';
@@ -331,6 +439,7 @@ function controls(r){
         await job.text.render();
       }catch{text.remove()}
     }catch{
+      if(alive()&&n===r.pos.page)finishPreview(r);
       if(alive())node.innerHTML=`<button class="bk-retry" data-retry="${n}">第 ${n} 页未显示，点此重试</button>`;
     }
   }
@@ -361,6 +470,10 @@ function controls(r){
     if(!r)return;
     track(r);save(r);
     clearTimeout(r.timer);
+    rememberPreview(r);
+    finishPreview(r);
+    const entry=prepared.get(r.book.id);
+    if(entry)expire(entry);
     active=null;
     r.observer?.disconnect();
     cancelAnimationFrame(r.frame);
@@ -381,7 +494,7 @@ function controls(r){
       rendered:new Map(),ratios:new Map(),nodes:[],width:0,ready:false
     };
     $('bkName').textContent=book.title;
-    $('bkChapter').textContent=$('bkFind').value=$('bkWarn').textContent='';
+    $('bkFind').value=$('bkWarn').textContent='';
     $('bkViewport').hidden=$('bkFoot').hidden=true;
     $('bkStatus').hidden=false;
     $('bkStatus').textContent='正在打开书籍…';
@@ -389,15 +502,22 @@ function controls(r){
     $('bkOriginal').href=book.url||'#';
     $('bkMark').disabled=$('bkToggle').disabled=true;
     contents(r);
+    $('bkChapter').textContent='正在打开正文…';
     document.body.classList.add('bk-reading');
     $('bkDialog').showModal();
     panel(show||!small());
     try{
-      await engine();
-      const source=book.url?{url:book.url}:{data:new Uint8Array(await (book.blob||await storage('get',book.id)).arrayBuffer())};
+      preview(r).catch(()=>{});
+      if(book.url){
+        r.doc=await prepare(book);
+      }else{
+        const [,data]=await Promise.all([engine(),(async()=>new Uint8Array(await (book.blob||await storage('get',book.id)).arrayBuffer()))()]);
+        if(active!==r)return;
+        r.task=load({data});
+        r.doc=await r.task.promise;
+      }
       if(active!==r)return;
-      r.task=load(source);
-      const doc=r.doc=await r.task.promise;
+      const doc=r.doc;
       const initial=await doc.getPage(limit(r.pos.page,1,doc.numPages));
       if(active!==r)return;
       const base=initial.getViewport({scale:1});
@@ -425,7 +545,9 @@ function controls(r){
       if(!show)$('bkViewport').focus({preventScroll:true});
     }catch{
       if(active!==r)return;
+      finishPreview(r);
       panel(false);
+      $('bkChapter').textContent='';
       $('bkStatus').innerHTML='无法打开这本书，请检查网络或文件。<button id="bkAgain">重新打开</button>';
       $('bkAgain').onclick=()=>open(book,show);
     }
@@ -453,6 +575,7 @@ function init(){
           <input type="search" placeholder="搜索章节、页码或书签" aria-label="搜索当前列表" id="bkFind">
           <nav id="bkToc" aria-label="书籍目录"></nav>
         </aside>
+        <div id="bkPreview" hidden></div>
         <div id="bkStatus" role="status"></div>
         <div id="bkViewport" tabindex="0" aria-label="阅读区"><div id="bkPages"></div></div>
       </div>
@@ -476,6 +599,17 @@ function init(){
       const file=e.target.files[0];e.target.value='';
       if(file)add(file);
     };
+    let hover;
+    const onIntent=e=>{
+      const card=e.target.closest('[data-book]');
+      const b=books.find(item=>item.id===card?.dataset.book);
+      if(!b?.url||!canWarm()||active)return;
+      clearTimeout(hover);
+      hover=setTimeout(()=>{if(!active)prepare(b).catch(()=>{})},e.type==='pointerover'?145:0);
+    };
+    $('bkGrid').addEventListener('pointerover',onIntent);
+    $('bkGrid').addEventListener('pointerdown',onIntent);
+    $('bkGrid').addEventListener('focusin',onIntent);
     $('bkGrid').onclick=e=>{
       const btn=e.target.closest('button');
       if(!btn)return;
@@ -535,6 +669,7 @@ function init(){
       const r=active;
       if(!r?.ready)return;
       track(r);
+      if(!r.hasPage&&r.nodes[r.pos.page-1].classList.contains('bk-painted'))finishPreview(r);
       if(!r.frame)r.frame=requestAnimationFrame(()=>{r.frame=0;paintVisible(r)});
     };
     $('bkPages').onclick=e=>{
@@ -550,5 +685,5 @@ function init(){
   function openLocal(item,blob){
     open({id:'attachment-'+item.id,blob,title:item.name});
   }
-  return {init,openLocal,get count(){return books.length}};
+  return {init,warm,openLocal,get count(){return books.length}};
 })();

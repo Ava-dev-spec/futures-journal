@@ -109,3 +109,7 @@
  .bk-turn{gap:2px}
  #bkPage{font-size:16px}
 }
+
+#bkPreview{position:absolute;inset:0;overflow:hidden;background:#eef3f1;z-index:1;padding:12px 0;pointer-events:none}
+#bkPreview img{margin:0 auto;max-width:none;display:block;box-shadow:0 2px 12px #1c3a3020}
+@media(min-width:841px){#bkPanel:not([hidden])~#bkPreview{left:298px}}
