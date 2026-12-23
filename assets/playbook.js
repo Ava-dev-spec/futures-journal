@@ -115,11 +115,14 @@ const Playbook = (() => {
       </details>
       <div class="arm-practice"><b>用回放验证</b><p>${review}</p><button data-action="note"><i class="fa-solid fa-pen"></i> 用这套策略写复盘</button></div>
       ${related.length?`<div class="arm-source">相关因子 ${related.map(r=>`<button data-factor="${r.id}">${r.name} →</button>`).join('')}</div>`:''}
-      <div class="arm-source">相关研究 · 仅作背景
+      ${s.reading?`<div class="arm-source">相关研究 · 仅作背景
         <button data-action="paper">${s.reading.title} →</button>
         <a href="${s.reading.source}" target="_blank" rel="noopener noreferrer">英文原文 ↗</a>
         <span id="armHint" role="status"></span>
-      </div>`;
+      </div>`:''}
+      ${s.refs&&s.refs.length?`<div class="arm-source">官方参考 · 规则与背景
+        ${s.refs.map(r=>`<a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.label} ↗</a>`).join('')}
+      </div>`:''}`;
     costResult();
   }
   function draft(){
@@ -136,15 +139,41 @@ const Playbook = (() => {
       '【实际进出价、费用与净盈亏】','【最大逆向波动、错过的机会与改进】'
     ].join('\n\n');
   }
+  async function loadExtraStrategies(){
+    try{
+      const res=await fetch('./data/strategies-33.json?v=20261223v1');
+      if(!res.ok)return;
+      const extra=await res.json();
+      if(!Array.isArray(extra)||!extra.length)return;
+      const existingIds=new Set(rows.map(r=>r.id));
+      let added=0;
+      extra.forEach(item=>{
+        if(item&&item.id&&!existingIds.has(item.id)){
+          rows.push(item);
+          existingIds.add(item.id);
+          added++;
+        }
+      });
+      if(added){
+        const scenEl=byId('armScenarios');
+        if(scenEl)scenEl.innerHTML=['全部',...new Set(rows.map(s=>s.scene))].map(t=>`<button data-scene="${t}">${t}</button>`).join('');
+        display();
+        if(typeof activeStudyView!=='undefined'&&activeStudyView==='arsenal'){
+          const badge=document.getElementById('studyCountBadge');
+          if(badge)badge.innerText=rows.length+' 套';
+        }
+      }
+    }catch{}
+  }
   function init(){
     const root=byId('view-study-arsenal');
     root.innerHTML=`<section class="arm-tools glass-card">
       <div class="arm-bar"><b>按盘面选策略　<span id="armCount"></span></b>
         <div class="arm-filters"><input type="search" id="armQuery" aria-label="搜索策略" placeholder="搜索 VWAP、缺口、吸收…">
-        <select id="armMarket" aria-label="适用品种"><option value="">全部品种</option><option value="ES">标普 ES</option><option value="NQ">纳指 NQ</option><option value="GC">黄金 GC</option></select>
+        <select id="armMarket" aria-label="适用品种"><option value="">全部品种</option><option value="ES">标普 ES / MES</option><option value="NQ">纳指 NQ / MNQ</option><option value="GC">黄金 GC / MGC</option></select>
         <button id="armStars" title="收藏仅保存在当前浏览器" data-action="stars"></button></div></div>
       <div id="armScenarios" class="lab-tabs">${['全部',...new Set(rows.map(s=>s.scene))].map(t=>`<button data-scene="${t}">${t}</button>`).join('')}</div>
-      <p>用历史回放练习。图中价格、门槛和目标均为虚构示例，未经实盘验证。先看认错条件，再看扣费后的空间。<a href="https://www.cmegroup.com/education/courses/trade-and-risk-management/proper-position-size" target="_blank" rel="noopener noreferrer">仓位管理 ↗</a>　<a href="https://www.cmegroup.com/education/courses/futures-trading-mechanics-and-regulation/futures-order-types" target="_blank" rel="noopener noreferrer">订单风险 ↗</a></p>
+      <p>用历史回放练习（含原 12 套武器库 + 33 套手工期货策略，共 45 套）。图中价格、门槛和目标均为虚构示例，未经实盘验证。先看认错条件，再看扣费后的空间。<a href="https://www.cmegroup.com/education/courses/trade-and-risk-management/proper-position-size" target="_blank" rel="noopener noreferrer">仓位管理 ↗</a>　<a href="https://www.cmegroup.com/education/courses/futures-trading-mechanics-and-regulation/futures-order-types" target="_blank" rel="noopener noreferrer">订单风险 ↗</a></p>
       </section><div class="arm-layout"><div id="armSide"><nav class="glass-card" id="armList" aria-label="策略列表"></nav><select id="armPick" aria-label="切换策略"></select></div>
       <article class="glass-card" id="armCard"></article></div><p class="arm-message" id="armMessage" role="status"></p>`;
     byId('armQuery').oninput=display;
@@ -158,8 +187,8 @@ const Playbook = (() => {
       if(b.dataset.factor){Factors.show(b.dataset.factor);return}
       if(action==='note'){draft();return}
       if(action==='paper'){
-        if(studyNotes.some(n=>n.id===current.reading.id))StudyLab.openPaper(current.reading.id);
-        else byId('armHint').textContent='研读卡尚未加载，可以先查看英文原文。';
+        if(current.reading&&studyNotes.some(n=>n.id===current.reading.id))StudyLab.openPaper(current.reading.id);
+        else if(byId('armHint'))byId('armHint').textContent='研读卡尚未加载，可以先查看英文原文。';
         return;
       }
       if(action==='star'){
@@ -183,15 +212,16 @@ const Playbook = (() => {
       if(select && byId('armCard').getBoundingClientRect().top<0)byId('armCard').scrollIntoView({block:'start'});
     });
     display();
+    loadExtraStrategies();
   }
   function show(id){
     scene='全部';
     onlyStars=false;
     byId('armQuery').value='';
     byId('armMarket').value='';
-    current=rows.find(s=>s.id===id);
+    current=rows.find(s=>s.id===id)||rows[0];
     switchStudyView('arsenal');
     display();
   }
-  return {init,show,count:rows.length};
+  return {init,show,get count(){return rows.length}};
 })();

@@ -305,3 +305,121 @@ body.study-theme .lab-box progress {color-scheme:light}
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+
+/* 双题库模式切换与 333 经典翻卡急转弯样式 */
+.quiz-mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quiz-mode-switch button {
+  flex: 1;
+  min-width: 220px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid #b8dfcc;
+  background: #ffffffeb;
+  color: #1c5340;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.quiz-mode-switch button[aria-pressed="true"] {
+  background: #077659;
+  border-color: #077659;
+  color: #fff;
+  box-shadow: 0 6px 16px #07765924;
+}
+.classic-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.classic-controls input {
+  flex: 1;
+  min-width: 200px;
+}
+.classic-ch-intro {
+  margin: 10px 0 14px;
+  padding: 12px 15px;
+  border-radius: 11px;
+  background: #eefaf4;
+  border: 1px solid #c3e6d6;
+}
+.classic-ch-intro b {
+  display: block;
+  color: #0b523b;
+  font-size: 14px;
+}
+.classic-ch-intro p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+}
+.classic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.classic-card {
+  border: 1px solid #d4eade;
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #fcfffd;
+}
+.classic-card.is-ok {
+  border-color: #79d4aa;
+  background: #f3fcf7;
+}
+.classic-card.is-miss {
+  border-color: #f0b294;
+  background: #fff9f5;
+}
+.classic-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #427160;
+  margin-bottom: 6px;
+}
+.classic-meta em {
+  font-style: normal;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+.classic-meta .tag-ok { background: #d6f5e5; color: #065f46; }
+.classic-meta .tag-miss { background: #fde6dc; color: #9a3412; }
+.classic-card h4 {
+  font-size: 15.5px;
+  margin-bottom: 8px;
+  color: #0f3d2d;
+}
+.classic-card details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #076c50;
+  padding: 4px 0;
+}
+.classic-mark-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.classic-mark-row button[data-cmark="ok"][aria-pressed="true"] {
+  background: #077659;
+  border-color: #077659;
+  color: #fff;
+}
+.classic-mark-row button[data-cmark="miss"][aria-pressed="true"] {
+  background: #c2410c;
+  border-color: #c2410c;
+  color: #fff;
+}

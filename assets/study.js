@@ -286,7 +286,7 @@ const StudyLab = (() => {
       <div class="calc-body"><div id="mathInputs"></div><div id="mathAnswer" aria-live="polite"></div></div>
     </section>
     <section class="glass-card lab-box">
-      <div class="lab-head"><h3>核心交易数学必修课（${lessons.length} 节）</h3><button onclick="switchStudyView('quiz')">去刷 1000 道实战题 →</button></div>
+      <div class="lab-head"><h3>核心交易数学必修课（${lessons.length} 节）</h3><button onclick="switchStudyView('quiz')">去刷 1333 道实战题 →</button></div>
       <p>覆盖基础执行、期权一/二阶希腊字母与 GEX、凯利与波动率风控、概率统计绩效四大支柱。点开任意一节先算例子，再对照自己的交割单。</p>
       <div class="lab-tabs" id="mathGroupTabs"></div>
       <div id="mathLessonList"></div>
@@ -307,10 +307,13 @@ const StudyLab = (() => {
 
   const storage='tradelog_quiz_v1';
   const examStorage='tradelog_quiz_exam100_v1';
+  const classicStorage='tradelog_quiz_classic333_v1';
   let allQuestions=questions;
   let choices={}, filter='全部', index=0, gridPage=0;
   let examMode=false, examIds=[], examChoices={}, examFilter='全部', examPos=0;
   let quizLoaded=false;
+  let quizTab='mcq'; // 'mcq' (1000 选择题) | 'classic' (333 经典翻卡急转弯)
+  let classicChapters=[], classicItems=[], classicMarks={}, classicChapter='ALL', classicStatus='ALL', classicQuery='', classicRandomIds=null, classicExpandAll=false, classicLoaded=false;
 
   function loadSavedQuiz(){
     try {
@@ -331,6 +334,10 @@ const StudyLab = (() => {
         examPos=Math.max(0,Math.min(Number(ex.pos)||0,Math.max(0,examIds.length-1)));
       }
     } catch {}
+    try {
+      const cm=JSON.parse(localStorage.getItem(classicStorage));
+      if(cm && typeof cm==='object')classicMarks=cm;
+    } catch {}
   }
   loadSavedQuiz();
 
@@ -338,6 +345,7 @@ const StudyLab = (() => {
     try{
       localStorage.setItem(storage,JSON.stringify(choices));
       localStorage.setItem(examStorage,JSON.stringify({active:examMode,ids:examIds,choices:examChoices,pos:examPos}));
+      localStorage.setItem(classicStorage,JSON.stringify(classicMarks));
     }catch{
       const note=el('quizSave');
       if(note)note.textContent='浏览器未能保存进度，本次仍可练习。';
@@ -417,9 +425,116 @@ const StudyLab = (() => {
     });
   }
 
+  function drawClassicRandom(count){
+    if(!classicItems.length)return;
+    const target=Math.min(count,classicItems.length);
+    const shuffle=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+    const unseen=shuffle(classicItems.filter(x=>!classicMarks[x.id]).map(x=>x.id));
+    const seen=shuffle(classicItems.filter(x=>!!classicMarks[x.id]).map(x=>x.id));
+    classicRandomIds=[...unseen,...seen].slice(0,target);
+    classicChapter='ALL';
+    classicStatus='ALL';
+    classicQuery='';
+    classicExpandAll=false;
+    drawQuiz();
+  }
+
+  function modeSwitcherHtml(){
+    const classicCount=classicItems.length||333;
+    return `<div class="quiz-mode-switch">
+      <button data-qtab="mcq" aria-pressed="${quizTab==='mcq'}">📝 实战选择题库（${allQuestions.length} 题 · 随机抽 100 题）</button>
+      <button data-qtab="classic" aria-pressed="${quizTab==='classic'}">💡 经典翻卡急转弯（${classicCount} 题 · 18 辑专栏）</button>
+    </div>`;
+  }
+
+  function drawClassic333(host){
+    const total=classicItems.length;
+    const rightCount=classicItems.filter(x=>classicMarks[x.id]==='ok').length;
+    const missCount=classicItems.filter(x=>classicMarks[x.id]==='miss').length;
+    const doneCount=rightCount+missCount;
+    const term=classicQuery.trim().toLowerCase();
+    const idSet=classicRandomIds?new Set(classicRandomIds):null;
+
+    let list=classicItems.filter(x=>{
+      if(idSet && !idSet.has(x.id))return false;
+      if(!idSet && classicChapter!=='ALL' && x.chapter!==classicChapter)return false;
+      if(classicStatus==='unseen' && classicMarks[x.id])return false;
+      if(classicStatus==='miss' && classicMarks[x.id]!=='miss')return false;
+      if(classicStatus==='ok' && classicMarks[x.id]!=='ok')return false;
+      if(term && !`${x.id} ${x.theme} ${x.question} ${x.answer} ${x.explanation}`.toLowerCase().includes(term))return false;
+      return true;
+    });
+    if(idSet){
+      const orderMap=new Map(classicRandomIds.map((id,idx)=>[id,idx]));
+      list.sort((a,b)=>(orderMap.get(a.id)??0)-(orderMap.get(b.id)??0));
+    }
+
+    const activeCh=!idSet && classicChapter!=='ALL'?classicChapters.find(c=>c.id===classicChapter):null;
+    const searchEl=host.querySelector('#classicSearch');
+    const keepFocus=searchEl && document.activeElement===searchEl;
+    const selPos=keepFocus?searchEl.selectionStart:null;
+
+    host.innerHTML=`${modeSwitcherHtml()}<section class="glass-card lab-box">
+      <div class="lab-head">
+        <div>
+          <h3>期货脑筋急转弯经典 333 题（18 辑专栏）</h3>
+          <span class="quiz-subline">${classicLoaded?`共 ${total} 题 · 已翻卡 ${doneCount} · 想对了 ${rightCount} · 踩坑 ${missCount}`:'正在加载 333 题经典急转弯…'}</span>
+        </div>
+        <div class="quiz-banner-actions">
+          <button data-classic-rand="100" class="quiz-draw-btn">🎲 随机抽 100 题</button>
+          <button data-classic-rand="30">随机抽 30 题</button>
+          ${classicRandomIds?`<button data-classic-all>返回全部 333 题</button>`:''}
+        </div>
+      </div>
+      <progress value="${doneCount}" max="${Math.max(1,total)}"></progress>
+      ${classicRandomIds?`<div class="quiz-exam-banner"><div><strong>🎲 翻卡随机抽考（${classicRandomIds.length} 题）</strong><span>先自己想答案，再点击展开核对并标记是否踩坑。</span></div><div class="quiz-banner-actions"><button data-classic-rand="${classicRandomIds.length}" class="quiz-draw-btn">🔄 换一批</button><button data-classic-all>退出抽考</button></div></div>`:''}
+      <div class="classic-controls">
+        <input id="classicSearch" type="search" value="${escapeHtml(classicQuery)}" placeholder="搜索 Q001、跳值、止损、双底、Delta、换月…" aria-label="搜索 333 题经典急转弯">
+        <select id="classicChapterSel" aria-label="按辑/主题筛选" ${classicRandomIds?'disabled':''}>
+          <option value="ALL">全部 18 辑（${total} 题）</option>
+          ${classicChapters.map(c=>`<option value="${escapeHtml(c.id)}" ${c.id===classicChapter?'selected':''}>第 ${escapeHtml(c.id)} 辑 · ${escapeHtml(c.theme)}</option>`).join('')}
+        </select>
+        <button data-classic-toggle>${classicExpandAll?'收起全部答案':'展开全部答案'}</button>
+      </div>
+      <div class="lab-tabs">
+        <button data-cstatus="ALL" aria-pressed="${classicStatus==='ALL'}">全部 ${classicRandomIds?classicRandomIds.length:total}</button>
+        <button data-cstatus="unseen" aria-pressed="${classicStatus==='unseen'}">未练 ${total-doneCount}</button>
+        <button data-cstatus="miss" aria-pressed="${classicStatus==='miss'}">踩坑收藏 ${missCount}</button>
+        <button data-cstatus="ok" aria-pressed="${classicStatus==='ok'}">已想对 ${rightCount}</button>
+      </div>
+      ${activeCh?`<div class="classic-ch-intro"><b>${escapeHtml(activeCh.title)}</b><p>${escapeHtml(activeCh.excerpt)}</p></div>`:''}
+      <div class="classic-list">
+        ${list.length?list.map(x=>{
+          const m=classicMarks[x.id]||'';
+          return `<article class="classic-card ${m==='ok'?'is-ok':m==='miss'?'is-miss':''}">
+            <div class="classic-meta"><span>${escapeHtml(x.id)} · 第 ${escapeHtml(x.chapter)} 辑 · ${escapeHtml(x.theme)}</span>${m==='ok'?'<em class="tag-ok">✓ 已想对</em>':m==='miss'?'<em class="tag-miss">× 踩坑</em>':''}</div>
+            <h4>${escapeHtml(x.question)}</h4>
+            <details ${classicExpandAll?'open':''}>
+              <summary>展开答案与思路</summary>
+              <div class="lab-formula"><b>答案：${escapeHtml(x.answer)}</b><p>${escapeHtml(x.explanation)}</p></div>
+              <div class="classic-mark-row">
+                <button data-cmark="ok" data-cid="${escapeHtml(x.id)}" aria-pressed="${m==='ok'}">✓ 我想对了</button>
+                <button data-cmark="miss" data-cid="${escapeHtml(x.id)}" aria-pressed="${m==='miss'}">× 踩坑，加入复盘</button>
+              </div>
+            </details>
+          </article>`;
+        }).join(''):`<p>当前筛选下没有匹配的题目，试试清空关键词或切换筛选状态。</p>`}
+      </div>
+    </section>`;
+
+    const inp=host.querySelector('#classicSearch');
+    if(inp){
+      inp.oninput=e=>{classicQuery=e.target.value;drawQuiz()};
+      if(keepFocus){inp.focus({preventScroll:true});if(selPos!==null)inp.setSelectionRange(selPos,selPos);}
+    }
+    const sel=host.querySelector('#classicChapterSel');
+    if(sel)sel.onchange=e=>{classicChapter=e.target.value;drawQuiz()};
+  }
+
   function drawQuiz(){
     const host=el('view-study-quiz');
     if(!host)return;
+    if(quizTab==='classic'){drawClassic333(host);return}
     const labels=['A','B','C'];
 
     if(examMode && examIds.length>0){
@@ -457,7 +572,7 @@ const StudyLab = (() => {
         </div>`;
       }
 
-      host.innerHTML=`<section class="glass-card lab-box">
+      host.innerHTML=`${modeSwitcherHtml()}<section class="glass-card lab-box">
         <div class="quiz-exam-banner">
           <div>
             <strong>🎲 随机 ${total} 题模考模式</strong>
@@ -520,7 +635,7 @@ const StudyLab = (() => {
     const cats=[...new Set(allQuestions.map(x=>x[0]))];
     const catCount=c=>allQuestions.reduce((n,x)=>n+(x[0]===c?1:0),0);
 
-    host.innerHTML=`<section class="glass-card lab-box">
+    host.innerHTML=`${modeSwitcherHtml()}<section class="glass-card lab-box">
       <div class="lab-head">
         <div>
           <h3>先选答案，再看拆解</h3>
@@ -568,21 +683,39 @@ const StudyLab = (() => {
     </section>`;
   }
 
+  function updateQuizBadge(){
+    if(typeof activeStudyView!=='undefined' && activeStudyView==='quiz'){
+      const badge=document.getElementById('studyCountBadge');
+      if(badge)badge.innerText=(allQuestions.length+classicItems.length)+' 题';
+    }
+  }
+
   async function loadFullQuizBank(){
     try{
-      const res=await fetch('./data/quiz-1000.json?v=20261223v1');
-      if(!res.ok)return;
-      const bank=await res.json();
-      if(Array.isArray(bank) && bank.length>=allQuestions.length){
-        allQuestions=bank;
-        quizLoaded=true;
-        if(index>=allQuestions.length)index=0;
-        drawQuiz();
-        if(typeof activeStudyView!=='undefined' && activeStudyView==='quiz'){
-          const badge=document.getElementById('studyCountBadge');
-          if(badge)badge.innerText=allQuestions.length+' 题';
+      const [res1,res2]=await Promise.all([
+        fetch('./data/quiz-1000.json?v=20261223v1').catch(()=>null),
+        fetch('./data/quiz-333.json?v=20261223v1').catch(()=>null)
+      ]);
+      let updated=false;
+      if(res1 && res1.ok){
+        const bank=await res1.json();
+        if(Array.isArray(bank) && bank.length>=allQuestions.length){
+          allQuestions=bank;
+          quizLoaded=true;
+          if(index>=allQuestions.length)index=0;
+          updated=true;
         }
       }
+      if(res2 && res2.ok){
+        const cdata=await res2.json();
+        if(cdata && Array.isArray(cdata.items)){
+          classicChapters=Array.isArray(cdata.chapters)?cdata.chapters:[];
+          classicItems=cdata.items;
+          classicLoaded=true;
+          updated=true;
+        }
+      }
+      if(updated){drawQuiz();updateQuizBadge();}
     }catch{}
   }
 
@@ -595,7 +728,19 @@ const StudyLab = (() => {
       const b=e.target.closest('button');
       if(!b)return;
       const data=b.dataset;
-      if('draw100' in data){drawRandom100(100);return}
+      if('qtab' in data){quizTab=data.qtab;drawQuiz();return}
+      if('classicRand' in data){drawClassicRandom(+data.classicRand||100);return}
+      if('classicAll' in data){classicRandomIds=null;drawQuiz();return}
+      if('classicToggle' in data){classicExpandAll=!classicExpandAll;drawQuiz();return}
+      if('cstatus' in data){classicStatus=data.cstatus;drawQuiz();return}
+      if('cmark' in data && data.cid){
+        classicMarks[data.cid]=classicMarks[data.cid]===data.cmark?'':data.cmark;
+        if(!classicMarks[data.cid])delete classicMarks[data.cid];
+        saveQuizState();
+        drawQuiz();
+        return;
+      }
+      if('draw100' in data){quizTab='mcq';drawRandom100(100);return}
       if('exitExam' in data){examMode=false;saveQuizState();drawQuiz();return}
       if('resumeExam' in data && examIds.length){examMode=true;saveQuizState();drawQuiz();return}
 
@@ -734,5 +879,5 @@ const StudyLab = (() => {
     enterSection('study');
     if(hash==='papers' && typeof hasChampionReturnContext==='function' ? !hasChampionReturnContext() : hash==='papers')el('paperDirectory').open=true;
   }
-  return {init,renderDirectory,route,openPaper,drawRandom100,contract:symbol=>contracts[symbol],lessonCount:lessons.length,get questionCount(){return allQuestions.length}};
+  return {init,renderDirectory,route,openPaper,drawRandom100,contract:symbol=>contracts[symbol],lessonCount:lessons.length,get questionCount(){return allQuestions.length+classicItems.length}};
 })();
