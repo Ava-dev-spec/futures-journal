@@ -136,7 +136,7 @@ const LibrarySync = (() => {
     }
     return merged;
   }
-  // Blob data is immutable. Keep each Base64 file under the Gist inline
+  // Each content revision has its own chunks. Stay under the Gist inline
   // limit, and batch multiple small files in one request.
   async function pushFiles(c,rows){
     let batch=[],sent=0;
@@ -150,7 +150,11 @@ const LibrarySync = (() => {
     };
     for(const row of rows){
       if(row.folder||row.deleted||row.parts)continue;
-      const blob=await store.transaction('readonly',(_,files)=>files.get(row.id));
+      const {item,blob}=await store.readFile(row.id);
+      if(!item||item.deleted||item.contentEdit!==row.contentEdit){
+        queued=true;
+        throw new Error('文件内容已变化，正在重新同步');
+      }
       verify(blob&&blob.size===row.size,'本机文件缺失，未覆盖云端');
       row.parts=[];
       for(let i=0;i<Math.max(1,Math.ceil(blob.size/chunk));i++){
@@ -305,10 +309,10 @@ const LibrarySync = (() => {
     for(const id of new Set([...remote.keys(),...local.keys()])){
       const here=local.get(id),there=remote.get(id);
       const row=order(here,there)>0?{...here}:{...there};
-      if(row.deleted||row.folder)delete row.parts;
-      else if(there?.parts)row.parts=there.parts;
+      // Legacy uploads have no contentEdit. A rename or move keeps the same bytes.
+      if(!row.deleted&&!row.folder&&there?.parts&&row.contentEdit===there.contentEdit)row.parts=there.parts;
       else delete row.parts;
-      if(!row.folder&&!row.deleted&&(!here||here.deleted)){
+      if(!row.folder&&!row.deleted&&(!here||here.deleted||here.contentEdit!==row.contentEdit)){
         status(`正在下载加密资料 · 第 ${downloads.size+1} 个文件`,'syncing');
         downloads.set(id,await download(c,row));
       }

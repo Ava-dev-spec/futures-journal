@@ -39,7 +39,8 @@
 .lib-dialog header{border-bottom:1px solid #d9ebe4}
 .lib-dialog h3{font-weight:650;font-size:16px;overflow-wrap:anywhere}
 .lib-dialog form{padding:15px 21px;overflow:auto}
-.lib-dialog footer{justify-content:flex-end}
+.lib-dialog footer{justify-content:flex-end;flex-wrap:wrap}
+.lib-saved{margin-right:auto;font-size:13px;color:#087555}
 .lib-dialog form footer{padding:14px 0 2px}
 .lib-dialog form label{display:block;margin-bottom:12px;font-weight:600}
 .lib-dialog :is(input,textarea,select){display:block;width:100%;margin-top:5px;font-weight:400}
@@ -87,3 +88,23 @@ body.study-theme #cloudSyncModal [data-library-state][data-state=syncing]{color:
 .lib-sync [data-library-state]{flex:1;min-width:140px}
 .lib-sync+.lib-crumb{margin-top:12px}
 .lib-sync [data-library-now]{white-space:nowrap}
+
+.lib-dialog .lib-editor{display:flex;flex-direction:column;min-height:0;padding:14px 21px 16px}
+.lib-edit-tools{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.lib-edit-tools button{padding:6px 11px}
+.lib-edit-tools kbd{margin-left:4px;font:12px ui-monospace,monospace}
+.lib-edit-tools [role=status],.lib-editor small{color:#507467;font-size:12px}
+.lib-edit-tools [role=status]{margin-left:auto}
+.lib-editor button:disabled{opacity:.48;cursor:default}
+.lib-dialog .lib-editor textarea{margin:0;resize:vertical;min-height:100px;height:clamp(180px,46dvh,530px);padding:14px 16px;line-height:1.8;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.lib-editor textarea:focus{outline:2px solid #caefe0;border-color:#11946a}
+.lib-editor [role=alert]:not(:empty),.lib-editor small{margin-top:8px}
+.lib-dialog .lib-editor footer{padding-bottom:0}
+@media(max-width:600px){
+ .lib-dialog header,.lib-dialog footer,.lib-dialog .lib-editor{padding:12px}
+ .lib-dialog h3{font-size:15px;max-height:5em;overflow:auto}
+ .lib-dialog .lib-editor textarea{font-size:16px;padding:10px}
+ .lib-saved{flex-basis:100%}
+ .lib-edit-tools kbd{display:none}
+ .lib-edit-tools button{padding:7px 10px}
+}
