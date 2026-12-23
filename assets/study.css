@@ -188,3 +188,58 @@ body.study-theme .lab-box progress {color-scheme:light}
 .study-note-card.champion-card-focus {
   animation: championCardPulse 2.4s ease-out;
 }
+
+/* 期权希腊字母卡片网格与数学课程分组标签 */
+.greek-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+.greek-grid span {
+  background: #ffffffd9;
+  border: 1px solid #b8e3cf;
+  border-radius: 9px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.greek-grid em {
+  font-style: normal;
+  font-size: 11px;
+  color: #3f6e5c;
+}
+.greek-grid b {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: #07543b;
+}
+.greek-hint {
+  display: block;
+  font-size: 12.5px;
+  color: #1f5441;
+  line-height: 1.6;
+}
+.lab-lesson summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lesson-group-chip {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 500;
+  color: #2f6c56;
+  background: #e9f7f0;
+  border: 1px solid #c3e3d4;
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+@media(max-width:520px) {
+  .greek-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lesson-group-chip { margin-left: 0; }
+}
