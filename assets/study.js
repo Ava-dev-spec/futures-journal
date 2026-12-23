@@ -167,15 +167,55 @@ const StudyLab = (() => {
       if('index'in data || 'step'in data)el('view-study-quiz').scrollIntoView({block:'start'});
     };
   }
-  const topicGroups={'期货研究':['期货研究'],'股指开盘':['开盘','缺口'],'ES / NQ':['ES','NQ','MNQ'],'黄金 / 原油':['黄金','原油','GC','CL'],'订单流':['盘口','订单流','限价单','滑点'],'期权与 GEX':['期权','GEX','0DTE'],'回测与风控':['风控','回测','仓位','成本','尾部风险'],'关联研究':['关联研究']};
+  const topicGroups={
+    '期货研究':['期货研究'],
+    '期权与 GEX':['期权','GEX','0DTE','Gamma','隐含波动率'],
+    '订单流与盘口':['盘口','订单流','限价单','滑点','价格冲击','做市','高频'],
+    '宏观与美联储':['宏观','美联储','通胀','议息','央行','国债','利率','外汇'],
+    '黄金与大宗商品':['黄金','原油','GC','CL','商品','农产品','铜','天然气','期限结构','跨期'],
+    '市场结构与形态':['股指','趋势','动量','CTA','开盘','缺口','突破','均值回归','微观结构'],
+    '回测与机器学习':['回测','机器学习','深度学习','过拟合','强化学习','模型'],
+    '风控与波动率':['风控','波动率','对冲','仓位','保证金','尾部风险','回撤'],
+    '交易心理与行为':['交易心理','行为金融','情绪','散户'],
+    'ES / NQ':['ES','NQ','MNQ','SPX','VIX'],
+    '关联研究':['关联研究']
+  };
+  function isSyncedPaper(n){
+    return Boolean(n && (n.collection || n.autoSynced || /^paper-/.test(n.id || '') || (n.tags || []).includes('期货论文')));
+  }
   function renderDirectory(){
     const panel=el('paperDirectory');
-    const papers=getFilteredStudyNotes(true).filter(n=>n.collection==='2026');
-    const topic=el('paperTopic').value, m=el('paperMonth').value;
-    const list=papers.filter(n=>(!m||n.date.startsWith(m))&&(!topic||topicGroups[topic].some(t=>n.tags.includes(t))));
+    const allPapers=studyNotes.filter(isSyncedPaper);
+    panel.hidden=!allPapers.length;
+    if(!allPapers.length)return;
+    const yearEl=el('paperYear'), monthEl=el('paperMonth'), topicEl=el('paperTopic');
+    const prevYear=yearEl?yearEl.value:'';
+    const prevMonth=monthEl?monthEl.value:'';
+    const years=[...new Set(allPapers.map(n=>(n.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();
+    if(yearEl){
+      const yHtml='<option value="">全部年份 ('+years.join('/')+')</option>'+years.map(y=>`<option value="${y}">${y} 年</option>`).join('');
+      if(yearEl.dataset.sig!==years.join(',')){
+        yearEl.innerHTML=yHtml;
+        yearEl.dataset.sig=years.join(',');
+        if(years.includes(prevYear))yearEl.value=prevYear;
+      }
+    }
+    const selYear=yearEl?yearEl.value:'';
+    const months=[...new Set(allPapers.map(n=>(n.date||'').slice(0,7)).filter(m=>/^\d{4}-\d{2}$/.test(m)&&(!selYear||m.startsWith(selYear))))].sort().reverse();
+    if(monthEl){
+      const mSig=selYear+'|'+months.join(',');
+      if(monthEl.dataset.sig!==mSig){
+        monthEl.innerHTML='<option value="">全部月份</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');
+        monthEl.dataset.sig=mSig;
+        if(months.includes(prevMonth))monthEl.value=prevMonth;
+      }
+    }
+    const papers=getFilteredStudyNotes(true).filter(isSyncedPaper);
+    const topic=topicEl?topicEl.value:'';
+    const m=monthEl?monthEl.value:'';
+    const list=papers.filter(n=>(!selYear||(n.date||'').startsWith(selYear))&&(!m||(n.date||'').startsWith(m))&&(!topic||topicGroups[topic].some(t=>(n.tags||[]).some(tag=>tag.includes(t))||(n.title||'').includes(t))));
     el('paperStats').textContent=`${list.length} 篇`;
-    el('paperLinks').innerHTML=list.map(n=>`<button data-id="${escapeHtml(n.id)}"><time>${escapeHtml(n.date)}</time><span>${escapeHtml(n.title)}</span></button>`).join('')||'<p>没有匹配的论文，请检查学习筛选或切换月份。</p>';
-    panel.hidden=!studyNotes.some(n=>n.collection==='2026');
+    el('paperLinks').innerHTML=list.map(n=>`<button data-id="${escapeHtml(n.id)}"><time>${escapeHtml(n.date)}</time><span>${escapeHtml(n.title)}</span></button>`).join('')||'<p>没有匹配的论文，请检查学习筛选或切换年份/月份。</p>';
   }
   function openPaper(id, opts = {}){
     const n=studyNotes.find(n=>n.id===id);
@@ -195,7 +235,7 @@ const StudyLab = (() => {
     initMath();
     initQuiz();
     el('paperTopic').innerHTML='<option value="">全部主题</option>'+Object.keys(topicGroups).map(t=>`<option>${t}</option>`).join('');
-    el('paperMonth').innerHTML='<option value="">全部月份</option>'+Array.from({length:13},(_,i)=>`<option>${i===12?'2025-12':'2026-'+String(12-i).padStart(2,'0')}</option>`).join('');
+    if(el('paperYear'))el('paperYear').onchange=renderDirectory;
     el('paperMonth').onchange=el('paperTopic').onchange=renderDirectory;
     el('paperLinks').onclick=e=>{
       const btn=e.target.closest('button');

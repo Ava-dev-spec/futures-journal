@@ -675,7 +675,7 @@
   <link rel="stylesheet" href="./assets/bookshelf.css?v=20261223-7">
   <link rel="stylesheet" href="./assets/library.css?v=20261223-8">
   <link rel="stylesheet" href="./assets/announcements.css?v=20261223-1">
-  <script src="./assets/study.js?v=20261223-3" defer></script>
+  <script src="./assets/study.js?v=20261223-4" defer></script>
   <script src="./assets/bookshelf.js?v=20261223-7" defer></script>
   <script src="./assets/library-sync.js?v=20261223-8" defer></script>
   <script src="./assets/library.js?v=20261223-8" defer></script>
@@ -1352,9 +1352,9 @@
       <!-- ==================== 学习视图 0：学习日历（按日期查看学习内容，翡翠绿主题） ==================== -->
       <section id="view-study-calendar" class="hidden space-y-5 max-w-6xl mx-auto">
         <details class="glass-card lab-box" id="paperDirectory" hidden>
-          <summary><span><i class="fa-solid fa-book-open mr-1"></i> 年度论文研读</span><span id="paperStats"></span></summary>
-          <p>2025-12-23 至 2026-12-22 的英文研究选读。以首次提交、出版或上线日为主，缺少具体日期时用 DOI 登记日。原有笔记保留收录日。关联研究另有标记。论文结论与本站设计的复盘练习分开列出，练习未经实盘验证。</p>
-          <div class="lab-tabs"><select id="paperMonth" aria-label="论文月份"></select><select id="paperTopic" aria-label="论文主题"></select></div>
+          <summary><span><i class="fa-solid fa-book-open mr-1"></i> 近三年英文期货论文研读（2024–2026）</span><span id="paperStats"></span></summary>
+          <p>2024–2026 年英文世界期货与衍生品研究选读（涵盖 Journal of Futures Markets、Journal of Commodity Markets、Journal of Derivatives、Quantitative Finance、美联储 FEDS 与 arXiv q-fin）。以发表日或首次提交日归档进学习日历，所有论文均在「全部笔记」中按 8 大交易主题自动分类并打好标签。论文结论与本站设计的复盘练习分开列出，练习未经实盘验证。</p>
+          <div class="lab-tabs"><select id="paperYear" aria-label="论文年份"></select><select id="paperMonth" aria-label="论文月份"></select><select id="paperTopic" aria-label="论文主题"></select></div>
           <div id="paperLinks"></div>
         </details>
         <div class="glass-card p-5 rounded-2xl">
@@ -2272,18 +2272,25 @@
 
         let changed = false;
         const existingById = new Map(studyNotes.map(n => [n.id, n]));
+        const normSource = s => String(s || '').trim().toLowerCase().replace(/^https?:\/\/(dx\.)?/, '').replace(/\/+$/, '');
+        const existingBySource = new Map();
+        studyNotes.forEach(n => {
+          const k = normSource(n.source);
+          if (k) existingBySource.set(k, n);
+        });
 
-        // 按顺序合并新论文（保留用户在本地已改过的掌握状态，同时自动同步最新排版内容）
+        // 按顺序合并新论文（100% 保留用户原有全部本地/云端笔记，同时按 ID 和原文链接双重去重，只增不删）
         remoteList.forEach(item => {
           if (!item || !item.title) return;
           const id = item.id || `paper-${item.date || getLocalDateStr()}-${item.title.slice(0, 16)}`;
-          const existing = existingById.get(id);
+          const srcKey = normSource(item.source);
+          const existing = existingById.get(id) || (srcKey ? existingBySource.get(srcKey) : null);
           const paperMeta = {};
           for (const f of ['limitations','venue','publication','dateBasis','evidence','collection']) {
             if (item[f]) paperMeta[f] = item[f];
           }
           if (!existing) {
-            studyNotes.unshift({
+            const created = {
               id,
               date: item.date || getLocalDateStr(),
               title: item.title,
@@ -2299,7 +2306,10 @@
               content: item.content || '',
               images: Array.isArray(item.images) ? item.images : [],
               autoSynced: true
-            });
+            };
+            studyNotes.unshift(created);
+            existingById.set(id, created);
+            if (srcKey) existingBySource.set(srcKey, created);
             changed = true;
           } else if (existing.autoSynced) {
             if (Array.isArray(item.tags) && JSON.stringify(existing.tags) !== JSON.stringify(item.tags)) {
@@ -3633,14 +3643,14 @@
 
     // 保留旧分类的存储值，侧栏、表单、卡片和快捷筛选共用一份主题表。
     const NOTE_CATEGORIES = [
-      { value: '期权墙与GEX', label: '期权与 GEX', match: /期权|0DTE|GEX|Gamma|隐含波动率|跨式|\boptions?\b/i },
-      { value: '订单流与盘口', match: /订单流|盘口|订单簿|限价单|挂单|扫单|逐笔成交|价格冲击|滑点|成交量分布|\b(order flow|order book|limit order|slippage|VWAP|DOM)\b/i },
-      { value: '宏观与美联储', match: /宏观|美联储|央行|非农|通胀|议息|货币政策|就业数据|\b(FOMC|CPI|PCE|Fed|monetary policy)\b/i },
-      { value: '黄金与大宗商品', match: /黄金|原油|油价|商品|农产品|铜|谷物|跨期|期限结构|\b(GC|CL|gold|crude oil|commodit(y|ies))\b/i },
-      { value: '回测与机器学习', match: /回测|机器学习|深度学习|数据质量|过拟合|神经网络|样本外|模型|\b(AI|ML|backtest\w*|machine learning)\b/i },
-      { value: '交易心理与行为', match: /交易心理|散户|行为金融|交易纪律|过度自信|情绪|\b(behavioral|sentiment|psychology)\b/i },
-      { value: '风控与资产定价', match: /风控|风险|仓位|保证金|资产定价|回撤|对冲|止损|盈亏比|组合|波动率|信用|\b(risk|hedging|volatility)\b/i },
-      { value: '市场结构与Setup', label: '市场结构与形态', match: /股指|市场结构|微观结构|趋势|开盘|缺口|突破|隔夜|均值回归|时段|指数调仓|市场宽度|跨市场|纳指|标普|\b(ES|NQ|MNQ|MES|SPX|VIX|momentum|intraday)\b/i },
+      { value: '期权墙与GEX', label: '期权与 GEX', match: /期权|0DTE|GEX|Gamma|隐含波动率|跨式|波动率曲面|\boptions?\b/i },
+      { value: '订单流与盘口', match: /订单流|盘口|订单簿|限价单|挂单|扫单|逐笔成交|价格冲击|滑点|成交量分布|做市|高频|执行成本|\b(order flow|order book|limit order|slippage|VWAP|DOM|market impact)\b/i },
+      { value: '宏观与美联储', match: /宏观|美联储|央行|非农|通胀|议息|货币政策|就业数据|国债|利率|外汇|\b(FOMC|CPI|PCE|Fed|monetary policy|treasury)\b/i },
+      { value: '黄金与大宗商品', match: /黄金|原油|油价|商品|农产品|铜|谷物|天然气|金属|跨期|期限结构|展期|基差|\b(GC|CL|HG|NG|gold|crude oil|commodit(y|ies))\b/i },
+      { value: '回测与机器学习', match: /回测|机器学习|深度学习|数据质量|过拟合|神经网络|样本外|大模型|强化学习|模型|\b(AI|ML|LLM|backtest\w*|machine learning)\b/i },
+      { value: '交易心理与行为', match: /交易心理|散户|行为金融|交易纪律|过度自信|情绪|羊群|处置效应|\b(behavioral|sentiment|psychology)\b/i },
+      { value: '风控与资产定价', match: /风控|风险|仓位|保证金|资产定价|回撤|对冲|止损|盈亏比|组合|波动率|信用|尾部|\b(risk|hedging|volatility|margin)\b/i },
+      { value: '市场结构与Setup', label: '市场结构与形态', match: /股指|市场结构|微观结构|趋势|CTA|动量|开盘|缺口|突破|隔夜|均值回归|时段|指数调仓|市场宽度|跨市场|纳指|标普|相关性|套利|\b(ES|NQ|MNQ|MES|SPX|VIX|CTA|momentum|intraday|trend)\b/i },
       { value: '风控与交易心理' },
       { value: '书籍与课程总结' },
       { value: '论文研读' },
