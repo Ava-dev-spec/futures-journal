@@ -204,11 +204,12 @@ const StudyLab = (() => {
   }
   function route(){
     const hash=location.hash.slice(1);
-    if(!['quiz','math','champions','papers','notes','arsenal','factors','bookshelf','backtests','thoughts'].includes(hash))return;
+    if(!['quiz','math','champions','papers','notes','arsenal','factors','bookshelf','backtests','thoughts','announcements'].includes(hash))return;
     if(hash==='arsenal' && typeof Playbook==='undefined')return;
     if(hash==='factors' && typeof Factors==='undefined')return;
     if(hash==='bookshelf' && typeof Bookshelf==='undefined')return;
     if(['backtests','thoughts'].includes(hash) && typeof FileLibrary==='undefined')return;
+    if(hash==='announcements' && typeof DailyAnnouncements==='undefined')return;
     activeStudyView=hash==='papers'?'calendar':hash;
     enterSection('study');
     if(hash==='papers')el('paperDirectory').open=true;
