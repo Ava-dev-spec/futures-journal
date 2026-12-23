@@ -670,12 +670,12 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/study.css?v=20261223-1">
+  <link rel="stylesheet" href="./assets/study.css?v=20261223-2">
   <link rel="stylesheet" href="./assets/playbook.css?v=20261222-2">
   <link rel="stylesheet" href="./assets/bookshelf.css?v=20261223-7">
   <link rel="stylesheet" href="./assets/library.css?v=20261223-8">
   <link rel="stylesheet" href="./assets/announcements.css?v=20261223-1">
-  <script src="./assets/study.js?v=20261223-2" defer></script>
+  <script src="./assets/study.js?v=20261223-3" defer></script>
   <script src="./assets/bookshelf.js?v=20261223-7" defer></script>
   <script src="./assets/library-sync.js?v=20261223-8" defer></script>
   <script src="./assets/library.js?v=20261223-8" defer></script>
@@ -1132,6 +1132,7 @@
 
     <!-- 可滚动内容区 Dynamic View Container -->
     <div id="appMainScroll" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+      <div id="championReturnBanner" class="champion-return-bar hidden max-w-5xl mx-auto" role="region" aria-label="返回实盘冠军分享进度"></div>
 
       <!-- 视图 0：日历视图 (Calendar View) -->
       <section id="view-calendar" class="space-y-4 max-w-6xl mx-auto">
@@ -1504,7 +1505,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center gap-2">
             <div class="relative flex-1">
               <i class="fa-solid fa-magnifying-glass text-emerald-600/70 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input type="text" id="championQuickSearch" oninput="renderChampionQuotes()" placeholder="快速搜索：交易员中英文名、编号(#001)、订单流、DOM、Gamma、海龟、NQ、国债..." class="w-full rounded-lg pl-8 pr-3 py-2 text-xs focus:outline-none">
+              <input type="text" id="championQuickSearch" oninput="onChampionSearchInput()" placeholder="快速搜索：交易员中英文名、编号(#001)、订单流、DOM、Gamma、海龟、NQ、国债..." class="w-full rounded-lg pl-8 pr-3 py-2 text-xs focus:outline-none">
             </div>
             <span id="championResultHint" class="text-[11px] font-medium shrink-0 px-2" style="color: #2f604f;">正在加载交易员档案...</span>
           </div>
@@ -2193,6 +2194,11 @@
     let championPage = 1;
     const CHAMPION_PAGE_SIZE = 10;
     let lastChampionFilterKey = '';
+    const CHAMPION_PROGRESS_KEY = 'tradelog_champion_progress_v1';
+    let championProgress = null;
+    let championReturnContext = null;
+    let championPendingRestore = null;
+    let championScrollSaveTimer = null;
     let studyTaskFilter = 'ALL';
     let tempNoteImages = [];
     let cloudSyncTimer = null;
@@ -2248,6 +2254,7 @@
           championLaws = payload.laws;
         }
         championsLoaded = true;
+        applySavedChampionProgress(false);
         renderStudyModule();
       } catch (e) {
         championsLoaded = true;
@@ -2453,9 +2460,12 @@
         workspace.classList.add('flex');
       }
       switchSection(section);
-      window.scrollTo(0, 0);
-      const scrollEl = document.getElementById('appMainScroll');
-      if (scrollEl) scrollEl.scrollTop = 0;
+      const keepChampionScroll = section === 'study' && activeStudyView === 'champions' && (championPendingRestore || championProgress);
+      if (!keepChampionScroll) {
+        window.scrollTo(0, 0);
+        const scrollEl = document.getElementById('appMainScroll');
+        if (scrollEl) scrollEl.scrollTop = 0;
+      }
       updateBackToTopVisibility();
     }
 
@@ -2504,6 +2514,7 @@
       });
 
       if (section === 'review') {
+        renderChampionReturnBanner();
         reviewSide.classList.remove('hidden');
         reviewHeader.classList.remove('hidden');
         btnNewTrade.classList.remove('hidden');
@@ -2516,6 +2527,7 @@
 
         switchView(activeReviewView);
       } else if (section === 'forecast') {
+        renderChampionReturnBanner();
         forecastSide.classList.remove('hidden');
         forecastHeader.classList.remove('hidden');
         btnNewForecast.classList.remove('hidden');
@@ -2604,20 +2616,32 @@
       renderForecastModule();
     }
 
-    function switchStudyView(viewName) {
+    function switchStudyView(viewName, opts = {}) {
+      const prevStudyView = activeStudyView;
+      if (prevStudyView === 'champions' && viewName !== 'champions') {
+        saveChampionProgress();
+      }
       activeStudyView = viewName;
       if (viewName === 'bookshelf' && typeof Bookshelf !== 'undefined') Bookshelf.warm();
       document.getElementById('studySidebarFilters').hidden = ['math','quiz','champions','arsenal','factors','bookshelf','backtests','thoughts','announcements'].includes(viewName);
-      document.getElementById('appMainScroll').scrollTop = 0;
+      if (viewName === 'champions') {
+        if (!championPendingRestore) prepareChampionRestore(!!championReturnContext);
+      } else {
+        document.getElementById('appMainScroll').scrollTop = 0;
+      }
       if (window.innerWidth < 768) {
         document.getElementById('sidebarNav').classList.add('hidden');
-        window.scrollTo(0,0);
+        if (viewName !== 'champions') window.scrollTo(0,0);
       }
       const link = { math:'#math', quiz:'#quiz', arsenal:'#arsenal', factors:'#factors', bookshelf:'#bookshelf', backtests:'#backtests', thoughts:'#thoughts', announcements:'#announcements', champions:'#champions', calendar:'#papers', notes:'#notes' }[viewName] || '';
       const hasStudyHash = ['#math','#quiz','#arsenal','#factors','#bookshelf','#backtests','#thoughts','#announcements','#champions','#papers','#notes'].includes(location.hash);
       const enteringLibrary = !location.hash && ['arsenal','factors','bookshelf','backtests','thoughts','announcements','notes'].includes(viewName);
-      if ((hasStudyHash || enteringLibrary) && location.hash !== link) {
-        history.replaceState(null, '', location.pathname + location.search + link);
+      if ((hasStudyHash || enteringLibrary || opts.pushHistory) && location.hash !== link) {
+        if (opts.pushHistory) {
+          history.pushState(null, '', location.pathname + location.search + link);
+        } else {
+          history.replaceState(null, '', location.pathname + location.search + link);
+        }
       }
       ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts', 'study-announcements'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
@@ -2651,6 +2675,10 @@
       document.getElementById('header-study').classList.toggle('long-study-title',viewName === 'thoughts');
       if (typeof FileLibrary !== 'undefined' && ['backtests','thoughts'].includes(viewName)) FileLibrary.refresh(viewName);
       if (typeof DailyAnnouncements !== 'undefined' && viewName === 'announcements') DailyAnnouncements.refresh();
+      if (viewName === 'champions') {
+        championReturnContext = null;
+      }
+      renderChampionReturnBanner();
       renderStudyModule();
     }
 
@@ -4641,6 +4669,171 @@
     }
 
     // ==================== 实盘冠军分享（英语世界 133 位实盘验证期货交易员全谱） ====================
+    function readSavedChampionProgress() {
+      if (championProgress) return championProgress;
+      try {
+        const raw = JSON.parse(localStorage.getItem(CHAMPION_PROGRESS_KEY) || 'null');
+        if (raw && typeof raw === 'object') {
+          championProgress = {
+            category: typeof raw.category === 'string' ? raw.category : 'ALL',
+            starOnly: !!raw.starOnly,
+            keyword: typeof raw.keyword === 'string' ? raw.keyword : '',
+            page: Math.max(1, parseInt(raw.page, 10) || 1),
+            scrollTop: Math.max(0, Number(raw.scrollTop) || 0),
+            championId: typeof raw.championId === 'string' ? raw.championId : '',
+            championNum: typeof raw.championNum === 'string' ? raw.championNum : '',
+            championAuthor: typeof raw.championAuthor === 'string' ? raw.championAuthor : ''
+          };
+          return championProgress;
+        }
+      } catch {}
+      return null;
+    }
+
+    function saveChampionProgress(extra = {}) {
+      const scrollEl = document.getElementById('appMainScroll');
+      const searchEl = document.getElementById('championQuickSearch');
+      const prev = readSavedChampionProgress() || {};
+      const next = {
+        category: championCategoryFilter || 'ALL',
+        starOnly: !!championStarOnly,
+        keyword: searchEl ? searchEl.value : (prev.keyword || ''),
+        page: Math.max(1, parseInt(championPage, 10) || 1),
+        scrollTop: typeof extra.scrollTop === 'number'
+          ? Math.max(0, extra.scrollTop)
+          : (scrollEl && activeStudyView === 'champions' ? Math.max(0, scrollEl.scrollTop) : (prev.scrollTop || 0)),
+        championId: 'championId' in extra ? (extra.championId || '') : (prev.championId || ''),
+        championNum: 'championNum' in extra ? (extra.championNum || '') : (prev.championNum || ''),
+        championAuthor: 'championAuthor' in extra ? (extra.championAuthor || '') : (prev.championAuthor || '')
+      };
+      championProgress = next;
+      try {
+        localStorage.setItem(CHAMPION_PROGRESS_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    }
+
+    function syncChampionStarFilterUi() {
+      const btn = document.getElementById('btnChampionStarFilter');
+      if (!btn) return;
+      if (championStarOnly) {
+        btn.style.background = '#fef3c7';
+        btn.style.borderColor = '#f59e0b';
+        btn.style.color = '#92400e';
+      } else {
+        btn.style.background = '';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }
+    }
+
+    function applySavedChampionProgress(highlight = false) {
+      const saved = championReturnContext || readSavedChampionProgress();
+      if (!saved) return null;
+      championCategoryFilter = saved.category || 'ALL';
+      championStarOnly = !!saved.starOnly;
+      championPage = Math.max(1, parseInt(saved.page, 10) || 1);
+      const searchEl = document.getElementById('championQuickSearch');
+      if (searchEl && searchEl.value !== (saved.keyword || '')) {
+        searchEl.value = saved.keyword || '';
+      }
+      const normKey = (saved.keyword || '').trim().toLowerCase();
+      lastChampionFilterKey = `${championCategoryFilter}|${championStarOnly ? 1 : 0}|${normKey}`;
+      syncChampionStarFilterUi();
+      championPendingRestore = { ...saved, highlight: !!highlight };
+      return saved;
+    }
+
+    function prepareChampionRestore(highlight = false) {
+      applySavedChampionProgress(highlight);
+    }
+
+    function hasChampionReturnContext() {
+      return !!championReturnContext;
+    }
+
+    function flushChampionScrollRestore() {
+      if (!championPendingRestore || !championsLoaded || activeSection !== 'study' || activeStudyView !== 'champions') return;
+      const target = championPendingRestore;
+      championPendingRestore = null;
+      requestAnimationFrame(() => {
+        const scrollEl = document.getElementById('appMainScroll');
+        const card = target.championId
+          ? [...document.querySelectorAll('#championQuotesList [data-champion-id]')].find(el => el.dataset.championId === target.championId)
+          : null;
+        if (scrollEl && typeof target.scrollTop === 'number' && target.scrollTop > 0) {
+          scrollEl.scrollTop = target.scrollTop;
+        }
+        if (card) {
+          const rect = card.getBoundingClientRect();
+          const hostRect = scrollEl ? scrollEl.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+          const visible = rect.top >= hostRect.top && rect.bottom <= hostRect.bottom;
+          if (!visible || !target.scrollTop) {
+            card.scrollIntoView({ block: 'center', behavior: 'auto' });
+          }
+          if (target.highlight) {
+            card.classList.remove('champion-card-focus');
+            void card.offsetWidth;
+            card.classList.add('champion-card-focus');
+            setTimeout(() => card.classList.remove('champion-card-focus'), 2500);
+          }
+        }
+        updateBackToTopVisibility();
+      });
+    }
+
+    function renderChampionReturnBanner() {
+      const banner = document.getElementById('championReturnBanner');
+      if (!banner) return;
+      if (!championReturnContext || activeSection !== 'study' || activeStudyView === 'champions') {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+      const ctx = championReturnContext;
+      const who = [ctx.championNum, ctx.championAuthor].filter(Boolean).join(' ');
+      const pageLabel = `第 ${ctx.page || 1} 页`;
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+          <button type="button" class="champion-return-main" onclick="returnToChampionProgress()">
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+            <span>返回实盘冠军分享（${escapeHtml(pageLabel)}）</span>
+          </button>
+          ${who ? `<span class="champion-return-meta">刚才阅读：<strong>${escapeHtml(who)}</strong></span>` : ''}
+        </div>
+        <button type="button" class="champion-return-close" onclick="dismissChampionReturnBanner()" title="隐藏返回提示" aria-label="隐藏返回提示">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      `;
+    }
+
+    function openChampionRelatedPaper(paperId, championId) {
+      const target = getAllChampions().find(item => item.id === championId);
+      const saved = saveChampionProgress({
+        championId: championId || '',
+        championNum: target?.num || '',
+        championAuthor: target?.author || ''
+      });
+      championReturnContext = { ...saved };
+      if (typeof StudyLab !== 'undefined' && typeof StudyLab.openPaper === 'function') {
+        StudyLab.openPaper(paperId, { pushHistory: true });
+      }
+      renderChampionReturnBanner();
+    }
+
+    function returnToChampionProgress() {
+      applySavedChampionProgress(true);
+      championReturnContext = null;
+      renderChampionReturnBanner();
+      switchStudyView('champions');
+    }
+
+    function dismissChampionReturnBanner() {
+      championReturnContext = null;
+      renderChampionReturnBanner();
+    }
+
     function getAllChampions() {
       const merged = [
         ...customChampions.map(c => ({ ...c, isCustom: true })),
@@ -4652,14 +4845,22 @@
       }));
     }
 
+    function onChampionSearchInput() {
+      championPage = 1;
+      saveChampionProgress({ scrollTop: 0, championId: '', championNum: '', championAuthor: '' });
+      renderChampionQuotes();
+    }
+
     function selectChampionCategory(cat) {
       championCategoryFilter = cat;
       championPage = 1;
+      saveChampionProgress({ scrollTop: 0, championId: '', championNum: '', championAuthor: '' });
       renderChampionQuotes();
     }
 
     function goToChampionPage(page) {
       championPage = Math.max(1, parseInt(page, 10) || 1);
+      saveChampionProgress({ scrollTop: 0, championId: '', championNum: '', championAuthor: '' });
       renderChampionQuotes();
       scrollToPageTop();
     }
@@ -4717,18 +4918,8 @@
     function toggleChampionStarFilter() {
       championStarOnly = !championStarOnly;
       championPage = 1;
-      const btn = document.getElementById('btnChampionStarFilter');
-      if (btn) {
-        if (championStarOnly) {
-          btn.style.background = '#fef3c7';
-          btn.style.borderColor = '#f59e0b';
-          btn.style.color = '#92400e';
-        } else {
-          btn.style.background = '';
-          btn.style.borderColor = '';
-          btn.style.color = '';
-        }
-      }
+      syncChampionStarFilterUi();
+      saveChampionProgress({ scrollTop: 0, championId: '', championNum: '', championAuthor: '' });
       renderChampionQuotes();
     }
 
@@ -4920,7 +5111,7 @@
         const legacy = !q.isCustom && !q.recordUrl;
         const cs = catStyleMap[q.category] || catStyleMap['自收录英文高手'];
         return `
-          <div class="study-note-card p-4 sm:p-5 rounded-xl group">
+          <div class="study-note-card p-4 sm:p-5 rounded-xl group" data-champion-id="${escapeHtml(q.id)}">
             <div class="flex flex-wrap items-start justify-between gap-2 border-b border-emerald-500/20 pb-3 mb-3">
               <div class="space-y-1.5 min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -4960,7 +5151,7 @@
                 ${q.method ? `<p><b>公开材料摘要　</b>${escapeHtml(q.method)}</p>` : ''}
                 <p><b>本站复盘练习　</b>${escapeHtml(q.takeaway)}</p>
               </div>
-              <div class="record-links"><button data-paper="${escapeHtml(q.paper)}" onclick="StudyLab.openPaper(this.dataset.paper)">关联研读 · ${escapeHtml(q.paperTitle)} →</button></div>
+              <div class="record-links"><button data-paper="${escapeHtml(q.paper)}" data-champion-id="${escapeHtml(q.id)}" onclick="openChampionRelatedPaper(this.dataset.paper, this.dataset.championId)">关联研读 · ${escapeHtml(q.paperTitle)} →</button></div>
             ` : `
             ${legacy ? '<details class="archive-old"><summary>查看原有笔记 · 经历、成绩及引语尚未逐项核实</summary>' : ''}
             ${q.quote ? `
@@ -4991,6 +5182,7 @@
           </div>
         `;
       }).join('');
+      flushChampionScrollRestore();
     }
 
     function openChampionModal() {
@@ -5169,7 +5361,17 @@
     function setupBackToTopButton() {
       const scrollEl = document.getElementById('appMainScroll');
       if (scrollEl) {
-        scrollEl.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+        scrollEl.addEventListener('scroll', () => {
+          updateBackToTopVisibility();
+          if (activeSection === 'study' && activeStudyView === 'champions' && championsLoaded) {
+            clearTimeout(championScrollSaveTimer);
+            championScrollSaveTimer = setTimeout(() => {
+              if (activeSection === 'study' && activeStudyView === 'champions') {
+                saveChampionProgress();
+              }
+            }, 180);
+          }
+        }, { passive: true });
       }
       window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
       updateBackToTopVisibility();

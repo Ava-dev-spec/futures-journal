@@ -124,3 +124,67 @@ body.study-theme .lab-box progress {color-scheme:light}
   #mathTabs {display:grid;grid-template-columns:repeat(2,1fr)}
   #view-study-quiz .lab-head {font-size:13px}
 }
+
+/* 实盘冠军关联研读返回条与原卡片定位高亮 */
+.champion-return-bar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e7f9f0 0%, #d4f4e4 100%);
+  border: 1px solid #6fd1a6;
+  box-shadow: 0 8px 22px #07543c1a;
+  color: #0b4a36;
+  font-size: 13px;
+}
+.champion-return-bar.hidden { display: none !important; }
+.champion-return-main {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+  background: #077659;
+  color: #fff !important;
+  border: 1px solid #077659;
+  border-radius: 9px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.champion-return-main:hover { filter: brightness(0.94); }
+.champion-return-meta {
+  font-size: 12px;
+  color: #1f5c48;
+  overflow-wrap: anywhere;
+}
+.champion-return-close {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #a8dec4;
+  background: #ffffffc9;
+  color: #215946;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+.champion-return-close:hover { background: #fff; color: #084834; }
+.study-note-card[data-champion-id] { scroll-margin-top: 24px; }
+@keyframes championCardPulse {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); border-color: #10b981; background-color: #e6faf0; }
+  55% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.14); border-color: #059669; background-color: #f0fdf6; }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+.study-note-card.champion-card-focus {
+  animation: championCardPulse 2.4s ease-out;
+}

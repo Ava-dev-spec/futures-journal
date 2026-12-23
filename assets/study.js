@@ -177,19 +177,19 @@ const StudyLab = (() => {
     el('paperLinks').innerHTML=list.map(n=>`<button data-id="${escapeHtml(n.id)}"><time>${escapeHtml(n.date)}</time><span>${escapeHtml(n.title)}</span></button>`).join('')||'<p>没有匹配的论文，请检查学习筛选或切换月份。</p>';
     panel.hidden=!studyNotes.some(n=>n.collection==='2026');
   }
-  function openPaper(id){
+  function openPaper(id, opts = {}){
     const n=studyNotes.find(n=>n.id===id);
     if(!n)return;
     el('studySearchInput').value='';
     el('studyFilterStatus').value='ALL';
     el('studyFilterCategory').value='ALL';
     el('studyFilterDate').value='';
-    switchStudyView('calendar');
+    switchStudyView('calendar', { pushHistory: !!opts.pushHistory });
     const [y,m]=n.date.split('-').map(Number);
     studyCalDate=new Date(y,m-1,1);
     selectStudyDate(n.date,false);
     const card=[...el('studySelectedDateNotesList').children].find(t=>t.dataset.note===id);
-    card?.scrollIntoView({block:'start'});
+    card?.scrollIntoView({block:'center'});
   }
   function init(){
     initMath();
@@ -210,9 +210,11 @@ const StudyLab = (() => {
     if(hash==='bookshelf' && typeof Bookshelf==='undefined')return;
     if(['backtests','thoughts'].includes(hash) && typeof FileLibrary==='undefined')return;
     if(hash==='announcements' && typeof DailyAnnouncements==='undefined')return;
-    activeStudyView=hash==='papers'?'calendar':hash;
+    const nextView=hash==='papers'?'calendar':hash;
+    if(nextView==='champions' && typeof prepareChampionRestore==='function')prepareChampionRestore(true);
+    activeStudyView=nextView;
     enterSection('study');
-    if(hash==='papers')el('paperDirectory').open=true;
+    if(hash==='papers' && typeof hasChampionReturnContext==='function' ? !hasChampionReturnContext() : hash==='papers')el('paperDirectory').open=true;
   }
   return {init,renderDirectory,route,openPaper,contract:symbol=>contracts[symbol],lessonCount:lessons.length,questionCount:questions.length};
 })();
