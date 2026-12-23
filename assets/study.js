@@ -286,7 +286,7 @@ const StudyLab = (() => {
       <div class="calc-body"><div id="mathInputs"></div><div id="mathAnswer" aria-live="polite"></div></div>
     </section>
     <section class="glass-card lab-box">
-      <div class="lab-head"><h3>核心交易数学必修课（${lessons.length} 节）</h3><button onclick="switchStudyView('quiz')">去刷 1333 道实战题 →</button></div>
+      <div class="lab-head"><h3>核心交易数学必修课（${lessons.length} 节）</h3><button onclick="switchStudyView('quiz')">去交易脑筋急转弯刷题 →</button></div>
       <p>覆盖基础执行、期权一/二阶希腊字母与 GEX、凯利与波动率风控、概率统计绩效四大支柱。点开任意一节先算例子，再对照自己的交割单。</p>
       <div class="lab-tabs" id="mathGroupTabs"></div>
       <div id="mathLessonList"></div>
@@ -308,12 +308,21 @@ const StudyLab = (() => {
   const storage='tradelog_quiz_v1';
   const examStorage='tradelog_quiz_exam100_v1';
   const classicStorage='tradelog_quiz_classic333_v1';
+  const fillStorage='tradelog_quiz_fill100_v1';
+  const essayStorage='tradelog_quiz_essay60_v1';
+  const wsStorage='tradelog_wallstreet100_v1';
+
   let allQuestions=questions;
   let choices={}, filter='全部', index=0, gridPage=0;
   let examMode=false, examIds=[], examChoices={}, examFilter='全部', examPos=0;
   let quizLoaded=false;
-  let quizTab='mcq'; // 'mcq' (1000 选择题) | 'classic' (333 经典翻卡急转弯)
+  let quizTab='mcq'; // 'mcq' (1000 选择题) | 'classic' (333 经典翻卡) | 'fill' (100 填空速算) | 'essay' (60 实战主观题)
   let classicChapters=[], classicItems=[], classicMarks={}, classicChapter='ALL', classicStatus='ALL', classicQuery='', classicRandomIds=null, classicExpandAll=false, classicLoaded=false;
+  let fillItems=[], fillLoaded=false, fillState={}, fillTopic='全部', fillStatus='ALL', fillQuery='', fillRandomIds=null, fillPage=0;
+  let essayItems=[], essayLoaded=false, essayState={}, essayTopic='全部', essayDiff='ALL', essayStatus='ALL', essayQuery='', essayRandomIds=null, essayPage=0;
+  const essayOpenIds=new Set();
+  let wsItems=[], wsLoaded=false, wsMarks={}, wsCategory='全部', wsDiff='ALL', wsStatus='ALL', wsQuery='', wsRandomIds=null, wsExpandAll=false, wsPage=0;
+  const wsOpenAnsIds=new Set();
 
   function loadSavedQuiz(){
     try {
@@ -338,6 +347,18 @@ const StudyLab = (() => {
       const cm=JSON.parse(localStorage.getItem(classicStorage));
       if(cm && typeof cm==='object')classicMarks=cm;
     } catch {}
+    try {
+      const fs=JSON.parse(localStorage.getItem(fillStorage));
+      if(fs && typeof fs==='object')fillState=fs;
+    } catch {}
+    try {
+      const es=JSON.parse(localStorage.getItem(essayStorage));
+      if(es && typeof es==='object')essayState=es;
+    } catch {}
+    try {
+      const wm=JSON.parse(localStorage.getItem(wsStorage));
+      if(wm && typeof wm==='object')wsMarks=wm;
+    } catch {}
   }
   loadSavedQuiz();
 
@@ -346,6 +367,9 @@ const StudyLab = (() => {
       localStorage.setItem(storage,JSON.stringify(choices));
       localStorage.setItem(examStorage,JSON.stringify({active:examMode,ids:examIds,choices:examChoices,pos:examPos}));
       localStorage.setItem(classicStorage,JSON.stringify(classicMarks));
+      localStorage.setItem(fillStorage,JSON.stringify(fillState));
+      localStorage.setItem(essayStorage,JSON.stringify(essayState));
+      localStorage.setItem(wsStorage,JSON.stringify(wsMarks));
     }catch{
       const note=el('quizSave');
       if(note)note.textContent='浏览器未能保存进度，本次仍可练习。';
@@ -439,12 +463,525 @@ const StudyLab = (() => {
     drawQuiz();
   }
 
+  function shuffleArr(arr){
+    const a=arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+
+  function diffMeta(d, isWs=false){
+    const n=Number(d)||1;
+    if(isWs){
+      if(n>=3)return ['★★★ 量化终面','ws-diff-3'];
+      if(n===2)return ['★★ 面试主力','ws-diff-2'];
+      return ['★ 经典热身','ws-diff-1'];
+    }
+    if(n>=3)return ['★★★ 高级综合','ws-diff-3'];
+    if(n===2)return ['★★ 进阶推演','ws-diff-2'];
+    return ['★ 基础实战','ws-diff-1'];
+  }
+
+  function normalizeTextAns(s){
+    return String(s??'')
+      .trim()
+      .replace(/[−–—]/g,'-')
+      .toLowerCase()
+      .replace(/[\s　]+/g,'');
+  }
+
+  function stripUnitAns(s){
+    return normalizeTextAns(s)
+      .replace(/[,，]/g,'')
+      .replace(/^[+$￥¥]+/,'')
+      .replace(/(美元|美金|元|手|张|点|跳|倍|次|天|日|个|只|份|%|％|usd|\$)$/i,'')
+      .replace(/(\d)r$/i,'$1');
+  }
+
+  function parseNumericAns(raw){
+    const cleaned=stripUnitAns(raw);
+    if(!cleaned)return NaN;
+    if(/^[+-]?\d+(?:\.\d+)?$/.test(cleaned))return parseFloat(cleaned);
+    const frac=cleaned.match(/^([+-]?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+    if(frac){
+      const den=parseFloat(frac[2]);
+      if(den!==0)return parseFloat(frac[1])/den;
+    }
+    return NaN;
+  }
+
+  function gradeFill(item, rawInput){
+    const raw=String(rawInput??'').trim();
+    if(!raw)return false;
+    const normRaw=normalizeTextAns(raw);
+    const stripRaw=stripUnitAns(raw);
+    const candidates=new Set();
+    (Array.isArray(item.answers)?item.answers:[]).forEach(a=>{
+      candidates.add(normalizeTextAns(a));
+      candidates.add(stripUnitAns(a));
+    });
+    if(item.displayAnswer){
+      candidates.add(normalizeTextAns(item.displayAnswer));
+      candidates.add(stripUnitAns(item.displayAnswer));
+      const head=String(item.displayAnswer).split(/[（(]/)[0].trim();
+      if(head){
+        candidates.add(normalizeTextAns(head));
+        candidates.add(stripUnitAns(head));
+      }
+    }
+    candidates.delete('');
+    if(candidates.has(normRaw) || (stripRaw && candidates.has(stripRaw)))return true;
+    if(typeof item.numeric==='number' && Number.isFinite(item.numeric)){
+      const val=parseNumericAns(raw);
+      if(Number.isFinite(val)){
+        const tol=Math.max(Number(item.tolerance)||0, 1e-6);
+        if(Math.abs(val-item.numeric)<=tol)return true;
+      }
+    }
+    return false;
+  }
+
+  function drawFillRandom(count){
+    if(!fillItems.length)return;
+    const target=Math.min(count,fillItems.length);
+    const unseen=shuffleArr(fillItems.filter(x=>!fillState[x.id]).map(x=>x.id));
+    const seen=shuffleArr(fillItems.filter(x=>!!fillState[x.id]).map(x=>x.id));
+    fillRandomIds=[...unseen,...seen].slice(0,target);
+    fillTopic='全部';
+    fillStatus='ALL';
+    fillQuery='';
+    fillPage=0;
+    drawQuiz();
+  }
+
+  function drawEssayRandom(count){
+    if(!essayItems.length)return;
+    const target=Math.min(count,essayItems.length);
+    const unseen=shuffleArr(essayItems.filter(x=>!(essayState[x.id]?.status==='ok')).map(x=>x.id));
+    const seen=shuffleArr(essayItems.filter(x=>essayState[x.id]?.status==='ok').map(x=>x.id));
+    essayRandomIds=[...unseen,...seen].slice(0,target);
+    essayTopic='全部';
+    essayDiff='ALL';
+    essayStatus='ALL';
+    essayQuery='';
+    essayPage=0;
+    drawQuiz();
+  }
+
+  function drawWsRandom(count){
+    if(!wsItems.length)return;
+    const target=Math.min(count,wsItems.length);
+    const unseen=shuffleArr(wsItems.filter(x=>!wsMarks[x.id]).map(x=>x.id));
+    const seen=shuffleArr(wsItems.filter(x=>!!wsMarks[x.id]).map(x=>x.id));
+    wsRandomIds=[...unseen,...seen].slice(0,target);
+    wsCategory='全部';
+    wsDiff='ALL';
+    wsStatus='ALL';
+    wsQuery='';
+    wsExpandAll=false;
+    wsPage=0;
+    drawWallstreet();
+  }
+
+  function pagerHtml(total, pageSize, currentPage, attrName){
+    const pages=Math.max(1,Math.ceil(total/pageSize));
+    if(pages<=1)return '';
+    const start=currentPage*pageSize+1;
+    const end=Math.min((currentPage+1)*pageSize,total);
+    return `<div class="list-pager">
+      <span>显示第 ${start}–${end} 题（共 ${total} 题 · 第 ${currentPage+1} / ${pages} 页）</span>
+      <div class="lab-tabs">
+        <button data-${attrName}="${Math.max(0,currentPage-1)}" ${currentPage===0?'disabled':''}>← 上一页</button>
+        ${Array.from({length:pages},(_,p)=>`<button data-${attrName}="${p}" aria-pressed="${p===currentPage}">${p+1}</button>`).join('')}
+        <button data-${attrName}="${Math.min(pages-1,currentPage+1)}" ${currentPage>=pages-1?'disabled':''}>下一页 →</button>
+      </div>
+    </div>`;
+  }
+
   function modeSwitcherHtml(){
     const classicCount=classicItems.length||333;
-    return `<div class="quiz-mode-switch">
-      <button data-qtab="mcq" aria-pressed="${quizTab==='mcq'}">📝 实战选择题库（${allQuestions.length} 题 · 随机抽 100 题）</button>
-      <button data-qtab="classic" aria-pressed="${quizTab==='classic'}">💡 经典翻卡急转弯（${classicCount} 题 · 18 辑专栏）</button>
+    const fillCount=fillItems.length||100;
+    const essayCount=essayItems.length||60;
+    const wsCount=wsItems.length||100;
+    return `<div class="quiz-mode-switch quiz-mode-4">
+      <button data-qtab="mcq" aria-pressed="${quizTab==='mcq'}">📝 实战选择题 <em>${allQuestions.length}</em></button>
+      <button data-qtab="classic" aria-pressed="${quizTab==='classic'}">💡 经典翻卡 <em>${classicCount}</em></button>
+      <button data-qtab="fill" aria-pressed="${quizTab==='fill'}">✏️ 填空速算 <em>${fillCount}</em></button>
+      <button data-qtab="essay" aria-pressed="${quizTab==='essay'}">✍️ 实战主观题 <em>${essayCount}</em></button>
+      <button type="button" class="quiz-ws-jump" onclick="switchStudyView('wallstreet')">🏛️ 华尔街金融急转弯 <em>${wsCount} →</em></button>
     </div>`;
+  }
+
+  function drawFill100(host){
+    const total=fillItems.length;
+    const okCount=fillItems.filter(x=>fillState[x.id]?.status==='ok').length;
+    const wrongCount=fillItems.filter(x=>fillState[x.id]?.status==='wrong').length;
+    const revealCount=fillItems.filter(x=>fillState[x.id]?.status==='reveal').length;
+    const doneCount=okCount+wrongCount+revealCount;
+    const gradedCount=okCount+wrongCount;
+    const acc=gradedCount?Math.round(okCount*100/gradedCount):0;
+    const term=fillQuery.trim().toLowerCase();
+    const idSet=fillRandomIds?new Set(fillRandomIds):null;
+
+    let list=fillItems.filter(x=>{
+      if(idSet && !idSet.has(x.id))return false;
+      if(!idSet && fillTopic!=='全部' && x.topic!==fillTopic)return false;
+      const st=fillState[x.id]?.status||'';
+      if(fillStatus==='unseen' && st)return false;
+      if(fillStatus==='wrong' && st!=='wrong' && st!=='reveal')return false;
+      if(fillStatus==='ok' && st!=='ok')return false;
+      if(term && !`${x.id} ${x.topic} ${x.question} ${x.displayAnswer} ${x.explanation}`.toLowerCase().includes(term))return false;
+      return true;
+    });
+    if(idSet){
+      const orderMap=new Map(fillRandomIds.map((id,idx)=>[id,idx]));
+      list.sort((a,b)=>(orderMap.get(a.id)??0)-(orderMap.get(b.id)??0));
+    }
+
+    const PAGE_SIZE=20;
+    const totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
+    if(fillPage>=totalPages)fillPage=0;
+    const pageList=list.slice(fillPage*PAGE_SIZE,(fillPage+1)*PAGE_SIZE);
+
+    const topics=[...new Set(fillItems.map(x=>x.topic))];
+    const topicCount=t=>fillItems.filter(x=>x.topic===t).length;
+    const searchEl=host.querySelector('#fillSearch');
+    const keepFocus=searchEl && document.activeElement===searchEl;
+    const selPos=keepFocus?searchEl.selectionStart:null;
+
+    host.innerHTML=`${modeSwitcherHtml()}<section class="glass-card lab-box">
+      <div class="lab-head">
+        <div>
+          <h3>交易速算与核心概念填空（${total||100} 题）</h3>
+          <span class="quiz-subline">${fillLoaded?`共 ${total} 题 · 已练 ${doneCount} · 答对 ${okCount}${gradedCount?`（批改正确率 ${acc}%）`:''} · 支持自动判分与容差校验`:'正在加载 100 道填空速算题…'}</span>
+        </div>
+        <div class="quiz-banner-actions">
+          <button data-fill-rand="20" class="quiz-draw-btn">🎲 随机抽 20 题</button>
+          <button data-fill-rand="50">随机抽 50 题</button>
+          ${fillRandomIds?`<button data-fill-all>返回全部 ${total} 题</button>`:''}
+        </div>
+      </div>
+      <progress value="${doneCount}" max="${Math.max(1,total)}"></progress>
+      ${fillRandomIds?`<div class="quiz-exam-banner"><div><strong>🎲 填空速算随机抽测（${fillRandomIds.length} 题）</strong><span>直接输入数值或术语按回车即可自动判分。</span></div><div class="quiz-banner-actions"><button data-fill-rand="${fillRandomIds.length}" class="quiz-draw-btn">🔄 换一批</button><button data-fill-all>退出抽测</button></div></div>`:''}
+      <div class="classic-controls">
+        <input id="fillSearch" type="search" value="${escapeHtml(fillQuery)}" placeholder="搜索 F001、MNQ、凯利、Delta、16法则、回撤…" aria-label="搜索填空速算题">
+      </div>
+      <div class="lab-tabs">
+        <button data-ftopic="全部" aria-pressed="${!fillRandomIds && fillTopic==='全部'}">全部主题 ${total}</button>
+        ${topics.map(t=>`<button data-ftopic="${escapeHtml(t)}" aria-pressed="${!fillRandomIds && fillTopic===t}">${escapeHtml(t)} ${topicCount(t)}</button>`).join('')}
+      </div>
+      <div class="lab-tabs" style="margin-top:-6px">
+        <button data-fstatus="ALL" aria-pressed="${fillStatus==='ALL'}">全部 ${fillRandomIds?fillRandomIds.length:total}</button>
+        <button data-fstatus="unseen" aria-pressed="${fillStatus==='unseen'}">未答 ${total-doneCount}</button>
+        <button data-fstatus="wrong" aria-pressed="${fillStatus==='wrong'}">答错/待巩固 ${wrongCount+revealCount}</button>
+        <button data-fstatus="ok" aria-pressed="${fillStatus==='ok'}">已答对 ${okCount}</button>
+      </div>
+      <div class="classic-list">
+        ${pageList.length?pageList.map(x=>{
+          const st=fillState[x.id];
+          const status=st?.status||'';
+          const isNum=typeof x.numeric==='number' && Number.isFinite(x.numeric);
+          return `<article class="classic-card ${status==='ok'?'is-ok':status==='wrong'?'is-miss':''}">
+            <div class="classic-meta">
+              <span>${escapeHtml(x.id)} · ${escapeHtml(x.topic)} <span class="fill-kind-chip">${isNum?'数值速算':'核心概念'}</span></span>
+              ${status==='ok'?'<em class="tag-ok">✓ 答对了</em>':status==='wrong'?'<em class="tag-miss">× 再核对</em>':status==='reveal'?'<em class="fill-kind-chip">已看解析</em>':''}
+            </div>
+            <h4>${escapeHtml(x.question)}</h4>
+            <div class="fill-input-row">
+              <input type="text" class="fill-input" data-fill-input="${escapeHtml(x.id)}" value="${escapeHtml(st?.input||'')}" placeholder="${escapeHtml(x.placeholder||'输入答案后回车核对')}" ${status==='ok'?'readonly':''}>
+              ${x.unit?`<span class="fill-unit-chip">单位：${escapeHtml(x.unit)}</span>`:''}
+              ${status==='ok'
+                ?`<button data-fill-retry="${escapeHtml(x.id)}">重填本题</button>`
+                :`<button data-fill-submit="${escapeHtml(x.id)}" class="quiz-draw-btn">核对答案</button><button data-fill-reveal="${escapeHtml(x.id)}">直接看答案</button>`}
+            </div>
+            ${status?`<div class="fill-feedback ${status==='ok'?'right':status==='wrong'?'wrong':'reveal'}">
+              <b>${status==='ok'?'答对了！':status==='wrong'?'和标准答案有偏差，对照下面步骤检查：':'参考答案与推导：'}　标准答案：${escapeHtml(x.displayAnswer)}</b>
+              <p>${escapeHtml(x.explanation)}</p>
+            </div>`:''}
+          </article>`;
+        }).join(''):`<p>当前筛选下没有匹配的填空题，试试清空关键词或切换筛选状态。</p>`}
+      </div>
+      ${pagerHtml(list.length,PAGE_SIZE,fillPage,'fpage')}
+    </section>`;
+
+    const inp=host.querySelector('#fillSearch');
+    if(inp){
+      inp.oninput=e=>{fillQuery=e.target.value;fillPage=0;drawQuiz()};
+      if(keepFocus){inp.focus({preventScroll:true});if(selPos!==null)inp.setSelectionRange(selPos,selPos);}
+    }
+  }
+
+  function drawEssay60(host){
+    const total=essayItems.length;
+    const okCount=essayItems.filter(x=>essayState[x.id]?.status==='ok').length;
+    const revCount=essayItems.filter(x=>essayState[x.id]?.status==='review').length;
+    const draftedCount=essayItems.filter(x=>(essayState[x.id]?.text||'').trim().length>0).length;
+    const term=essayQuery.trim().toLowerCase();
+    const idSet=essayRandomIds?new Set(essayRandomIds):null;
+
+    let list=essayItems.filter(x=>{
+      if(idSet && !idSet.has(x.id))return false;
+      if(!idSet && essayTopic!=='全部' && x.topic!==essayTopic)return false;
+      if(essayDiff!=='ALL' && String(x.difficulty)!==String(essayDiff))return false;
+      const es=essayState[x.id]||{};
+      const hasDraft=(es.text||'').trim().length>0;
+      if(essayStatus==='undone' && (hasDraft || es.status))return false;
+      if(essayStatus==='drafted' && !hasDraft)return false;
+      if(essayStatus==='review' && es.status!=='review')return false;
+      if(essayStatus==='ok' && es.status!=='ok')return false;
+      if(term && !`${x.id} ${x.topic} ${x.title} ${x.question} ${x.reference} ${(x.checklist||[]).join(' ')}`.toLowerCase().includes(term))return false;
+      return true;
+    });
+    if(idSet){
+      const orderMap=new Map(essayRandomIds.map((id,idx)=>[id,idx]));
+      list.sort((a,b)=>(orderMap.get(a.id)??0)-(orderMap.get(b.id)??0));
+    }
+
+    const PAGE_SIZE=15;
+    const totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
+    if(essayPage>=totalPages)essayPage=0;
+    const pageList=list.slice(essayPage*PAGE_SIZE,(essayPage+1)*PAGE_SIZE);
+
+    const topics=[...new Set(essayItems.map(x=>x.topic))];
+    const topicCount=t=>essayItems.filter(x=>x.topic===t).length;
+    const searchEl=host.querySelector('#essaySearch');
+    const keepFocus=searchEl && document.activeElement===searchEl;
+    const selPos=keepFocus?searchEl.selectionStart:null;
+
+    host.innerHTML=`${modeSwitcherHtml()}<section class="glass-card lab-box">
+      <div class="lab-head">
+        <div>
+          <h3>期货/期权实战决策主观题（${total||60} 题）</h3>
+          <span class="quiz-subline">${essayLoaded?`共 ${total} 题 · 已写草稿 ${draftedCount} · 已掌握 ${okCount} · 待复盘 ${revCount} · 草稿与自评勾选自动保存在本地`:'正在加载 60 道实战主观题…'}</span>
+        </div>
+        <div class="quiz-banner-actions">
+          <button data-essay-rand="10" class="quiz-draw-btn">🎲 随机抽 10 题</button>
+          <button data-essay-rand="5">随机抽 5 题</button>
+          ${essayRandomIds?`<button data-essay-all>返回全部 ${total} 题</button>`:''}
+        </div>
+      </div>
+      <progress value="${okCount}" max="${Math.max(1,total)}"></progress>
+      ${essayRandomIds?`<div class="quiz-exam-banner"><div><strong>🎲 主观题随机场景演练（${essayRandomIds.length} 题）</strong><span>先独立写下你的预案，再展开参考思路逐条对照自评清单。</span></div><div class="quiz-banner-actions"><button data-essay-rand="${essayRandomIds.length}" class="quiz-draw-btn">🔄 换一批</button><button data-essay-all>退出演练</button></div></div>`:''}
+      <div class="classic-controls">
+        <input id="essaySearch" type="search" value="${escapeHtml(essayQuery)}" placeholder="搜索 E001、CPI、0DTE、GEX、吸收、连亏、报复交易…" aria-label="搜索主观实战题">
+        <select id="essayDiffSel" aria-label="按难度筛选">
+          <option value="ALL">全部难度</option>
+          <option value="1" ${essayDiff==='1'?'selected':''}>★ 基础实战</option>
+          <option value="2" ${essayDiff==='2'?'selected':''}>★★ 进阶推演</option>
+          <option value="3" ${essayDiff==='3'?'selected':''}>★★★ 高级综合</option>
+        </select>
+      </div>
+      <div class="lab-tabs">
+        <button data-etopic="全部" aria-pressed="${!essayRandomIds && essayTopic==='全部'}">全部维度 ${total}</button>
+        ${topics.map(t=>`<button data-etopic="${escapeHtml(t)}" aria-pressed="${!essayRandomIds && essayTopic===t}">${escapeHtml(t)} ${topicCount(t)}</button>`).join('')}
+      </div>
+      <div class="lab-tabs" style="margin-top:-6px">
+        <button data-estatus="ALL" aria-pressed="${essayStatus==='ALL'}">全部 ${essayRandomIds?essayRandomIds.length:total}</button>
+        <button data-estatus="undone" aria-pressed="${essayStatus==='undone'}">未作答</button>
+        <button data-estatus="drafted" aria-pressed="${essayStatus==='drafted'}">已写草稿 ${draftedCount}</button>
+        <button data-estatus="review" aria-pressed="${essayStatus==='review'}">待复盘 ${revCount}</button>
+        <button data-estatus="ok" aria-pressed="${essayStatus==='ok'}">已掌握 ${okCount}</button>
+      </div>
+      <div class="classic-list">
+        ${pageList.length?pageList.map(x=>{
+          const es=essayState[x.id]||{};
+          const text=es.text||'';
+          const checks=Array.isArray(es.checks)?es.checks:[];
+          const chkList=Array.isArray(x.checklist)?x.checklist:[];
+          const checkedCount=chkList.filter((_,idx)=>!!checks[idx]).length;
+          const [dLabel,dCls]=diffMeta(x.difficulty,false);
+          const isOpen=essayOpenIds.has(x.id);
+          return `<article class="classic-card ${es.status==='ok'?'is-ok':es.status==='review'?'is-miss':''}">
+            <div class="classic-meta">
+              <span>${escapeHtml(x.id)} · ${escapeHtml(x.topic)} <span class="ws-diff-chip ${dCls}">${dLabel}</span></span>
+              ${es.status==='ok'?'<em class="tag-ok">✓ 已掌握</em>':es.status==='review'?'<em class="tag-miss">★ 待复盘</em>':text.trim()?`<em class="fill-kind-chip">✎ 已写 ${text.trim().length} 字</em>`:''}
+            </div>
+            <h4>${escapeHtml(x.title)}</h4>
+            <p class="essay-prompt">${escapeHtml(x.question)}</p>
+            <div class="essay-draft-wrap">
+              <textarea class="essay-textarea" data-essay-input="${escapeHtml(x.id)}" rows="4" placeholder="先写下你的判断逻辑、仓位风控预案与执行失效条件（输入即自动保存在本地浏览器）…">${escapeHtml(text)}</textarea>
+              <div class="essay-draft-meta">
+                <span data-essay-count="${escapeHtml(x.id)}">${text.trim()?`已自动保存 · ${text.trim().length} 字`:'尚未作答（建议先写 3–5 条要点再看参考）'}</span>
+                ${text.trim()?`<button type="button" data-eclear="${escapeHtml(x.id)}">清空草稿</button>`:''}
+              </div>
+            </div>
+            <details class="essay-details" data-essay-details="${escapeHtml(x.id)}" ${isOpen?'open':''}>
+              <summary data-essay-sum="${escapeHtml(x.id)}">展开参考实战思路与自评要点（已勾 ${checkedCount} / ${chkList.length} 项）</summary>
+              <div class="lab-formula"><b>参考实战思路</b><p>${escapeHtml(x.reference)}</p></div>
+              <div class="essay-checklist">
+                <div class="essay-checklist-head">自我复盘打分清单（对照你的答案逐条勾选）：</div>
+                ${chkList.map((pt,idx)=>`<label class="essay-check-item ${checks[idx]?'checked':''}">
+                  <input type="checkbox" data-essay-check="${escapeHtml(x.id)}" data-chk-idx="${idx}" ${checks[idx]?'checked':''}>
+                  <span>${escapeHtml(pt)}</span>
+                </label>`).join('')}
+              </div>
+              <div class="classic-mark-row">
+                <button data-emark="ok" data-eid="${escapeHtml(x.id)}" aria-pressed="${es.status==='ok'}">✓ 已掌握思路</button>
+                <button data-emark="review" data-eid="${escapeHtml(x.id)}" aria-pressed="${es.status==='review'}">★ 标记待复盘</button>
+              </div>
+            </details>
+          </article>`;
+        }).join(''):`<p>当前筛选下没有匹配的主观题，试试清空关键词或切换筛选状态。</p>`}
+      </div>
+      ${pagerHtml(list.length,PAGE_SIZE,essayPage,'epage')}
+    </section>`;
+
+    const inp=host.querySelector('#essaySearch');
+    if(inp){
+      inp.oninput=e=>{essayQuery=e.target.value;essayPage=0;drawQuiz()};
+      if(keepFocus){inp.focus({preventScroll:true});if(selPos!==null)inp.setSelectionRange(selPos,selPos);}
+    }
+    const dsel=host.querySelector('#essayDiffSel');
+    if(dsel)dsel.onchange=e=>{essayDiff=e.target.value;essayPage=0;drawQuiz()};
+  }
+
+  function drawWallstreet(){
+    const host=el('view-study-wallstreet');
+    if(!host)return;
+    const total=wsItems.length;
+    const okCount=wsItems.filter(x=>wsMarks[x.id]==='ok').length;
+    const revCount=wsItems.filter(x=>wsMarks[x.id]==='review').length;
+    const doneCount=okCount+revCount;
+    const term=wsQuery.trim().toLowerCase();
+    const idSet=wsRandomIds?new Set(wsRandomIds):null;
+
+    let list=wsItems.filter(x=>{
+      if(idSet && !idSet.has(x.id))return false;
+      if(!idSet && wsCategory!=='全部' && x.category!==wsCategory)return false;
+      if(wsDiff!=='ALL' && String(x.difficulty)!==String(wsDiff))return false;
+      const m=wsMarks[x.id]||'';
+      if(wsStatus==='unseen' && m)return false;
+      if(wsStatus==='review' && m!=='review')return false;
+      if(wsStatus==='ok' && m!=='ok')return false;
+      if(term && !`${x.id} ${x.category} ${x.firm} ${x.title} ${x.question} ${x.hint} ${x.answer} ${x.explanation} ${x.tradingLink}`.toLowerCase().includes(term))return false;
+      return true;
+    });
+    if(idSet){
+      const orderMap=new Map(wsRandomIds.map((id,idx)=>[id,idx]));
+      list.sort((a,b)=>(orderMap.get(a.id)??0)-(orderMap.get(b.id)??0));
+    }
+
+    const PAGE_SIZE=20;
+    const totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
+    if(wsPage>=totalPages)wsPage=0;
+    const pageList=list.slice(wsPage*PAGE_SIZE,(wsPage+1)*PAGE_SIZE);
+
+    const cats=[...new Set(wsItems.map(x=>x.category))];
+    const catCount=c=>wsItems.filter(x=>x.category===c).length;
+    const searchEl=host.querySelector('#wsSearch');
+    const keepFocus=searchEl && document.activeElement===searchEl;
+    const selPos=keepFocus?searchEl.selectionStart:null;
+
+    host.innerHTML=`<section class="glass-card lab-box ws-hero">
+      <div class="lab-head">
+        <div>
+          <h3>🏛️ 华尔街金融脑筋急转弯（${total||100} 道经典面试题）</h3>
+          <span class="quiz-subline">${wsLoaded?`收录 Jane Street / Citadel / Optiver / SIG / 高盛等真题 · 共 ${total} 题 · 已悟透 ${okCount} · 待二刷 ${revCount} · 未看 ${total-doneCount}`:'正在加载 100 道华尔街金融脑筋急转弯…'}</span>
+        </div>
+        <div class="quiz-banner-actions">
+          <button data-ws-rand="20" class="quiz-draw-btn">🎲 随机抽 20 题</button>
+          <button data-ws-rand="50">随机抽 50 题</button>
+          ${wsRandomIds?`<button data-ws-all>返回全部 ${total} 题</button>`:''}
+          <button onclick="switchStudyView('quiz')">去交易实战题库 →</button>
+        </div>
+      </div>
+      <p style="margin-bottom:4px">从「五名理性海盗分 100 枚金币」到拍卖博弈、最优停时、概率悖论、做市商报价与公共知识推理：先自己推演，卡壳时点「启发提示」，最后核对严密推导与实盘交易映射。</p>
+      <progress value="${doneCount}" max="${Math.max(1,total)}"></progress>
+      ${wsRandomIds?`<div class="quiz-exam-banner"><div><strong>🎲 华尔街量化面试模拟抽考（${wsRandomIds.length} 题）</strong><span>像真实终面一样：先口述/纸笔推导，再核对启发提示与严密答案。</span></div><div class="quiz-banner-actions"><button data-ws-rand="${wsRandomIds.length}" class="quiz-draw-btn">🔄 换一批</button><button data-ws-all>退出抽考</button></div></div>`:''}
+      <div class="classic-controls">
+        <input id="wsSearch" type="search" value="${escapeHtml(wsQuery)}" placeholder="搜索 海盗、金币、Jane Street、做市、蒙提霍尔、蓝眼睛、凯利、抛硬币…" aria-label="搜索华尔街金融脑筋急转弯">
+        <select id="wsDiffSel" aria-label="按难度筛选">
+          <option value="ALL">全部难度</option>
+          <option value="1" ${wsDiff==='1'?'selected':''}>★ 经典热身</option>
+          <option value="2" ${wsDiff==='2'?'selected':''}>★★ 面试主力</option>
+          <option value="3" ${wsDiff==='3'?'selected':''}>★★★ 量化终面</option>
+        </select>
+        <button data-ws-toggle>${wsExpandAll?'收起全部推导':'展开全部推导'}</button>
+      </div>
+      <div class="lab-tabs">
+        <button data-wscat="全部" aria-pressed="${!wsRandomIds && wsCategory==='全部'}">全部专题 ${total}</button>
+        ${cats.map(c=>`<button data-wscat="${escapeHtml(c)}" aria-pressed="${!wsRandomIds && wsCategory===c}">${escapeHtml(c)} ${catCount(c)}</button>`).join('')}
+      </div>
+      <div class="lab-tabs" style="margin-top:-6px">
+        <button data-wsstatus="ALL" aria-pressed="${wsStatus==='ALL'}">全部 ${wsRandomIds?wsRandomIds.length:total}</button>
+        <button data-wsstatus="unseen" aria-pressed="${wsStatus==='unseen'}">未看 ${total-doneCount}</button>
+        <button data-wsstatus="review" aria-pressed="${wsStatus==='review'}">待二刷 ${revCount}</button>
+        <button data-wsstatus="ok" aria-pressed="${wsStatus==='ok'}">已悟透 ${okCount}</button>
+      </div>
+    </section>
+    <section class="glass-card lab-box">
+      <div class="classic-list" style="margin-top:0">
+        ${pageList.length?pageList.map(x=>{
+          const m=wsMarks[x.id]||'';
+          const [dLabel,dCls]=diffMeta(x.difficulty,true);
+          const ansOpen=wsExpandAll || wsOpenAnsIds.has(x.id);
+          return `<article class="classic-card ${m==='ok'?'is-ok':m==='review'?'is-miss':''}">
+            <div class="classic-meta">
+              <span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+                <b>${escapeHtml(x.id)}</b> · ${escapeHtml(x.category)}
+                <span class="ws-diff-chip ${dCls}">${dLabel}</span>
+                ${x.firm?`<span class="ws-firm-chip">🏛️ ${escapeHtml(x.firm)}</span>`:''}
+              </span>
+              ${m==='ok'?'<em class="tag-ok">✓ 已悟透</em>':m==='review'?'<em class="tag-miss">★ 待二刷</em>':''}
+            </div>
+            <h4>${escapeHtml(x.title)}</h4>
+            <p class="ws-question">${escapeHtml(x.question)}</p>
+            ${x.hint?`<details class="ws-hint-box">
+              <summary>💡 先看一点启发提示（不剧透答案）</summary>
+              <p>${escapeHtml(x.hint)}</p>
+            </details>`:''}
+            <details class="ws-ans-box" ${ansOpen?'open':''}>
+              <summary>🔓 揭晓严密推导与实盘交易映射</summary>
+              <div class="lab-formula">
+                <b>标准答案：${escapeHtml(x.answer)}</b>
+                <p>${escapeHtml(x.explanation)}</p>
+              </div>
+              ${x.tradingLink?`<div class="ws-trading-link"><b>📈 华尔街思维 → 期货/期权实盘映射</b><p>${escapeHtml(x.tradingLink)}</p></div>`:''}
+              <div class="classic-mark-row">
+                <button data-wsmark="ok" data-wid="${escapeHtml(x.id)}" aria-pressed="${m==='ok'}">✓ 已悟透</button>
+                <button data-wsmark="review" data-wid="${escapeHtml(x.id)}" aria-pressed="${m==='review'}">★ 收藏待二刷</button>
+              </div>
+            </details>
+          </article>`;
+        }).join(''):`<p>当前筛选下没有匹配的华尔街急转弯，试试清空关键词或切换分类。</p>`}
+      </div>
+      ${pagerHtml(list.length,PAGE_SIZE,wsPage,'wpage')}
+    </section>`;
+
+    const inp=host.querySelector('#wsSearch');
+    if(inp){
+      inp.oninput=e=>{wsQuery=e.target.value;wsPage=0;drawWallstreet()};
+      if(keepFocus){inp.focus({preventScroll:true});if(selPos!==null)inp.setSelectionRange(selPos,selPos);}
+    }
+    const dsel=host.querySelector('#wsDiffSel');
+    if(dsel)dsel.onchange=e=>{wsDiff=e.target.value;wsPage=0;drawWallstreet()};
+  }
+
+  function initWallstreet(){
+    drawWallstreet();
+    const host=el('view-study-wallstreet');
+    if(!host)return;
+    host.onclick=e=>{
+      const b=e.target.closest('button');
+      if(!b)return;
+      const data=b.dataset;
+      if('wsRand' in data){drawWsRandom(+data.wsRand||20);return}
+      if('wsAll' in data){wsRandomIds=null;wsPage=0;drawWallstreet();return}
+      if('wsToggle' in data){wsExpandAll=!wsExpandAll;if(!wsExpandAll)wsOpenAnsIds.clear();drawWallstreet();return}
+      if('wscat' in data){wsCategory=data.wscat;wsRandomIds=null;wsPage=0;drawWallstreet();return}
+      if('wsstatus' in data){wsStatus=data.wsstatus;wsPage=0;drawWallstreet();return}
+      if('wpage' in data){wsPage=+data.wpage;drawWallstreet();host.scrollIntoView({block:'start'});return}
+      if('wsmark' in data && data.wid){
+        wsOpenAnsIds.add(data.wid);
+        wsMarks[data.wid]=wsMarks[data.wid]===data.wsmark?'':data.wsmark;
+        if(!wsMarks[data.wid])delete wsMarks[data.wid];
+        saveQuizState();
+        drawWallstreet();
+        return;
+      }
+    };
   }
 
   function drawClassic333(host){
@@ -535,6 +1072,8 @@ const StudyLab = (() => {
     const host=el('view-study-quiz');
     if(!host)return;
     if(quizTab==='classic'){drawClassic333(host);return}
+    if(quizTab==='fill'){drawFill100(host);return}
+    if(quizTab==='essay'){drawEssay60(host);return}
     const labels=['A','B','C'];
 
     if(examMode && examIds.length>0){
@@ -683,27 +1222,31 @@ const StudyLab = (() => {
     </section>`;
   }
 
-  function updateQuizBadge(){
-    if(typeof activeStudyView!=='undefined' && activeStudyView==='quiz'){
-      const badge=document.getElementById('studyCountBadge');
-      if(badge)badge.innerText=(allQuestions.length+classicItems.length)+' 题';
-    }
+  function updateStudyBadges(){
+    const badge=document.getElementById('studyCountBadge');
+    if(!badge || typeof activeStudyView==='undefined')return;
+    if(activeStudyView==='quiz')badge.innerText=(allQuestions.length+classicItems.length+fillItems.length+essayItems.length)+' 题';
+    else if(activeStudyView==='wallstreet')badge.innerText=wsItems.length+' 题';
   }
 
   async function loadFullQuizBank(){
     try{
-      const [res1,res2]=await Promise.all([
+      const [res1,res2,res3,res4,res5]=await Promise.all([
         fetch('./data/quiz-1000.json?v=20261223v1').catch(()=>null),
-        fetch('./data/quiz-333.json?v=20261223v1').catch(()=>null)
+        fetch('./data/quiz-333.json?v=20261223v1').catch(()=>null),
+        fetch('./data/quiz-fill-100.json?v=20261224v1').catch(()=>null),
+        fetch('./data/quiz-essay-60.json?v=20261224v1').catch(()=>null),
+        fetch('./data/wallstreet-100.json?v=20261224v1').catch(()=>null)
       ]);
-      let updated=false;
+      let quizUpdated=false;
+      let wsUpdated=false;
       if(res1 && res1.ok){
         const bank=await res1.json();
         if(Array.isArray(bank) && bank.length>=allQuestions.length){
           allQuestions=bank;
           quizLoaded=true;
           if(index>=allQuestions.length)index=0;
-          updated=true;
+          quizUpdated=true;
         }
       }
       if(res2 && res2.ok){
@@ -712,11 +1255,49 @@ const StudyLab = (() => {
           classicChapters=Array.isArray(cdata.chapters)?cdata.chapters:[];
           classicItems=cdata.items;
           classicLoaded=true;
-          updated=true;
+          quizUpdated=true;
         }
       }
-      if(updated){drawQuiz();updateQuizBadge();}
+      if(res3 && res3.ok){
+        const fdata=await res3.json();
+        if(Array.isArray(fdata) && fdata.length){
+          fillItems=fdata;
+          fillLoaded=true;
+          quizUpdated=true;
+        }
+      }
+      if(res4 && res4.ok){
+        const edata=await res4.json();
+        if(Array.isArray(edata) && edata.length){
+          essayItems=edata;
+          essayLoaded=true;
+          quizUpdated=true;
+        }
+      }
+      if(res5 && res5.ok){
+        const wdata=await res5.json();
+        if(Array.isArray(wdata) && wdata.length){
+          wsItems=wdata;
+          wsLoaded=true;
+          wsUpdated=true;
+          quizUpdated=true;
+        }
+      }
+      if(quizUpdated)drawQuiz();
+      if(wsUpdated)drawWallstreet();
+      if(quizUpdated || wsUpdated)updateStudyBadges();
     }catch{}
+  }
+
+  function submitFillAnswer(id, rawValue){
+    const item=fillItems.find(x=>x.id===id);
+    if(!item)return;
+    const trimmed=String(rawValue??'').trim();
+    if(!trimmed)return;
+    const ok=gradeFill(item,trimmed);
+    fillState[id]={input:trimmed,status:ok?'ok':'wrong'};
+    saveQuizState();
+    drawQuiz();
   }
 
   function initQuiz(){
@@ -724,11 +1305,45 @@ const StudyLab = (() => {
     if(index<0)index=0;
     drawQuiz();
     loadFullQuizBank();
-    el('view-study-quiz').onclick=e=>{
+    const host=el('view-study-quiz');
+    host.onkeydown=e=>{
+      if(e.key==='Enter' && e.target && e.target.dataset && e.target.dataset.fillInput){
+        e.preventDefault();
+        submitFillAnswer(e.target.dataset.fillInput, e.target.value);
+      }
+    };
+    host.oninput=e=>{
+      const id=e.target?.dataset?.essayInput;
+      if(!id)return;
+      if(!essayState[id])essayState[id]={text:'',checks:[],status:''};
+      essayState[id].text=e.target.value;
+      saveQuizState();
+      const cntEl=host.querySelector(`[data-essay-count="${id}"]`);
+      const len=e.target.value.trim().length;
+      if(cntEl)cntEl.textContent=len?`已自动保存 · ${len} 字`:'尚未作答（建议先写 3–5 条要点再看参考）';
+    };
+    host.onchange=e=>{
+      const id=e.target?.dataset?.essayCheck;
+      if(!id)return;
+      const idx=+e.target.dataset.chkIdx;
+      if(!essayState[id])essayState[id]={text:'',checks:[],status:''};
+      if(!Array.isArray(essayState[id].checks))essayState[id].checks=[];
+      essayState[id].checks[idx]=!!e.target.checked;
+      saveQuizState();
+      const lbl=e.target.closest('label');
+      if(lbl)lbl.classList.toggle('checked',!!e.target.checked);
+      const item=essayItems.find(x=>x.id===id);
+      const totalChk=Array.isArray(item?.checklist)?item.checklist.length:4;
+      const checkedCount=essayState[id].checks.filter(Boolean).length;
+      const sumEl=host.querySelector(`[data-essay-sum="${id}"]`);
+      if(sumEl)sumEl.textContent=`展开参考实战思路与自评要点（已勾 ${checkedCount} / ${totalChk} 项）`;
+    };
+    host.onclick=e=>{
       const b=e.target.closest('button');
       if(!b)return;
       const data=b.dataset;
       if('qtab' in data){quizTab=data.qtab;drawQuiz();return}
+      // 经典 333 翻卡
       if('classicRand' in data){drawClassicRandom(+data.classicRand||100);return}
       if('classicAll' in data){classicRandomIds=null;drawQuiz();return}
       if('classicToggle' in data){classicExpandAll=!classicExpandAll;drawQuiz();return}
@@ -736,6 +1351,51 @@ const StudyLab = (() => {
       if('cmark' in data && data.cid){
         classicMarks[data.cid]=classicMarks[data.cid]===data.cmark?'':data.cmark;
         if(!classicMarks[data.cid])delete classicMarks[data.cid];
+        saveQuizState();
+        drawQuiz();
+        return;
+      }
+      // 100 填空速算
+      if('fillRand' in data){drawFillRandom(+data.fillRand||20);return}
+      if('fillAll' in data){fillRandomIds=null;fillPage=0;drawQuiz();return}
+      if('ftopic' in data){fillTopic=data.ftopic;fillRandomIds=null;fillPage=0;drawQuiz();return}
+      if('fstatus' in data){fillStatus=data.fstatus;fillPage=0;drawQuiz();return}
+      if('fpage' in data){fillPage=+data.fpage;drawQuiz();host.scrollIntoView({block:'start'});return}
+      if('fillSubmit' in data){
+        const inp=b.closest('.classic-card')?.querySelector('input[data-fill-input]');
+        submitFillAnswer(data.fillSubmit, inp?inp.value:'');
+        return;
+      }
+      if('fillReveal' in data){
+        const inp=b.closest('.classic-card')?.querySelector('input[data-fill-input]');
+        fillState[data.fillReveal]={input:inp?inp.value.trim():'',status:'reveal'};
+        saveQuizState();
+        drawQuiz();
+        return;
+      }
+      if('fillRetry' in data){
+        delete fillState[data.fillRetry];
+        saveQuizState();
+        drawQuiz();
+        return;
+      }
+      // 60 实战主观题
+      if('essayRand' in data){drawEssayRandom(+data.essayRand||10);return}
+      if('essayAll' in data){essayRandomIds=null;essayPage=0;drawQuiz();return}
+      if('etopic' in data){essayTopic=data.etopic;essayRandomIds=null;essayPage=0;drawQuiz();return}
+      if('estatus' in data){essayStatus=data.estatus;essayPage=0;drawQuiz();return}
+      if('epage' in data){essayPage=+data.epage;drawQuiz();host.scrollIntoView({block:'start'});return}
+      if('eclear' in data){
+        if(!essayState[data.eclear])essayState[data.eclear]={text:'',checks:[],status:''};
+        essayState[data.eclear].text='';
+        saveQuizState();
+        drawQuiz();
+        return;
+      }
+      if('emark' in data && data.eid){
+        essayOpenIds.add(data.eid);
+        if(!essayState[data.eid])essayState[data.eid]={text:'',checks:[],status:''};
+        essayState[data.eid].status=essayState[data.eid].status===data.emark?'':data.emark;
         saveQuizState();
         drawQuiz();
         return;
@@ -857,6 +1517,7 @@ const StudyLab = (() => {
   function init(){
     initMath();
     initQuiz();
+    initWallstreet();
     el('paperTopic').innerHTML='<option value="">全部主题</option>'+Object.keys(topicGroups).map(t=>`<option>${t}</option>`).join('');
     if(el('paperYear'))el('paperYear').onchange=renderDirectory;
     el('paperMonth').onchange=el('paperTopic').onchange=renderDirectory;
@@ -867,7 +1528,7 @@ const StudyLab = (() => {
   }
   function route(){
     const hash=location.hash.slice(1);
-    if(!['quiz','math','champions','papers','notes','arsenal','factors','bookshelf','backtests','thoughts','announcements'].includes(hash))return;
+    if(!['quiz','wallstreet','math','champions','papers','notes','arsenal','factors','bookshelf','backtests','thoughts','announcements'].includes(hash))return;
     if(hash==='arsenal' && typeof Playbook==='undefined')return;
     if(hash==='factors' && typeof Factors==='undefined')return;
     if(hash==='bookshelf' && typeof Bookshelf==='undefined')return;
@@ -879,5 +1540,5 @@ const StudyLab = (() => {
     enterSection('study');
     if(hash==='papers' && typeof hasChampionReturnContext==='function' ? !hasChampionReturnContext() : hash==='papers')el('paperDirectory').open=true;
   }
-  return {init,renderDirectory,route,openPaper,drawRandom100,contract:symbol=>contracts[symbol],lessonCount:lessons.length,get questionCount(){return allQuestions.length+classicItems.length}};
+  return {init,renderDirectory,route,openPaper,drawRandom100,gradeFill,contract:symbol=>contracts[symbol],lessonCount:lessons.length,get questionCount(){return allQuestions.length+classicItems.length+fillItems.length+essayItems.length},get wallstreetCount(){return wsItems.length}};
 })();
