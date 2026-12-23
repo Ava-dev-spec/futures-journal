@@ -299,7 +299,7 @@ const FileLibrary = (() => {
       <div class="lib-crumb"></div>
       <p class="lib-status" role="status"></p>
       <div class="lib-list"></div>
-      <p class="bk-note">${icon('lock')} 两栏共用 GitHub 同步配置。文件与目录加密后上传，不包含在日志 JSON 备份中。</p>`;
+      <p class="bk-note">${icon('lock')} 个人书架、回测与对话共用 GitHub 同步配置。文件与目录加密后上传，不包含在日志 JSON 备份中。</p>`;
       root.querySelector('.lib-search').oninput=()=>draw(s);
       root.querySelector('input[type=file]').onchange=e=>{
         upload(s,e.target.files);e.target.value='';

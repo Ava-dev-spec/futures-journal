@@ -111,3 +111,7 @@
 }
 .bk-sheet .bk-quick-page{display:block;position:absolute;inset:0;height:100%;width:100%;pointer-events:none;background:white}
 .bk-link{z-index:1}
+
+#view-study-bookshelf .bk-sync{margin:-8px 0 20px;border:1px solid #c8e6d8;background:#f2fcf7;font-size:13px}
+#view-study-bookshelf .bk-sync button{border-radius:8px;color:#086449;background:white;border:1px solid #addec9;padding:6px 12px}
+#view-study-bookshelf .bk-sync button:hover{background:#ddf6e9}

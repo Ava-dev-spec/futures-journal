@@ -672,12 +672,12 @@
   </style>
   <link rel="stylesheet" href="./assets/study.css?v=20261223-1">
   <link rel="stylesheet" href="./assets/playbook.css?v=20261222-2">
-  <link rel="stylesheet" href="./assets/bookshelf.css?v=20261222-5">
+  <link rel="stylesheet" href="./assets/bookshelf.css?v=20261223-7">
   <link rel="stylesheet" href="./assets/library.css?v=20261222-4">
   <script src="./assets/study.js?v=20261223-1" defer></script>
-  <script src="./assets/bookshelf.js?v=20261222-6" defer></script>
-  <script src="./assets/library-sync.js?v=20261222-4" defer></script>
-  <script src="./assets/library.js?v=20261222-4" defer></script>
+  <script src="./assets/bookshelf.js?v=20261223-7" defer></script>
+  <script src="./assets/library-sync.js?v=20261223-7" defer></script>
+  <script src="./assets/library.js?v=20261223-7" defer></script>
   <script src="./assets/playbook.js?v=20261222-2" defer></script>
   <script src="./assets/factors.js?v=20261222-2" defer></script>
 </head>
@@ -1993,7 +1993,7 @@
       <form onsubmit="saveAndConnectCloudSync(event)" class="p-6 overflow-y-auto space-y-4 text-xs text-slate-300">
         <div id="cloudSyncModalStatusBox" class="p-3 rounded-lg border border-slate-700 bg-slate-950/70 text-slate-300 leading-relaxed">
           <i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i>
-          连接 GitHub 后，交易日志、回测资料和聊天记录会自动同步。
+          连接 GitHub 后，交易日志、书架中已有和新添加的个人 PDF、回测资料和聊天记录会自动同步。
         </div>
 
         <div class="space-y-1.5 leading-relaxed text-[11px] text-slate-400">
@@ -2015,10 +2015,10 @@
         </div>
 
         <div class="space-y-1 leading-relaxed">
-          <strong>量化回测与自己的一些思绪碎碎念</strong>
+          <strong>个人书架、量化回测与聊天记录</strong>
           <span data-library-state role="status"></span>
-          <p>这两栏的目录与文件在本机加密后自动合并。更换 Token 前请保留原 Token。删除会同步到其他设备，GitHub 历史版本可能保留。</p>
-          <p>原有交易日志沿用明文 Secret Gist。拥有链接的人可以读取，请勿分享链接。书架和阅读进度仍按原方式保存。</p>
+          <p>个人 PDF、回测文件和聊天记录在本机加密后自动合并。更换 Token 前请保留原 Token。移除操作会同步到其他设备。GitHub 仍可能保留历史版本和加密分块。</p>
+          <p>原有交易日志沿用明文 Secret Gist。拥有链接的人可以读取，请勿分享链接。阅读进度和书签仅保存在本机。</p>
           <div id="libraryRecovery" hidden>
             <label for="libraryPrevious">换过 Token 时，输入上一枚 Token 解锁资料。只在本机用于解密。</label>
             <input id="libraryPrevious" type="password" autocomplete="off" placeholder="原 GitHub Token">
@@ -5253,13 +5253,13 @@
         [btnPull, btnPush, btnDisc].forEach(b => b && b.classList.remove('hidden'));
         if (statusBox) {
           const clock = formatSyncClock(cfg.lastSyncAt);
-          statusBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>已开启自动云端同步${clock ? `（最近同步 ${clock}）` : ''}。复盘、预测和笔记自动同步。回测文件与聊天记录请查看下方的独立同步状态。`;
+          statusBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>已开启自动云端同步${clock ? `（最近同步 ${clock}）` : ''}。复盘、预测和笔记自动同步。个人书架、回测与聊天记录请查看下方的独立同步状态。`;
         }
       } else {
         if (gistRow) gistRow.classList.add('hidden');
         [btnPull, btnPush, btnDisc].forEach(b => b && b.classList.add('hidden'));
         if (statusBox) {
-          statusBox.innerHTML = `<i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i>尚未连接 GitHub。连接后，交易日志、回测资料和聊天记录会自动同步。`;
+          statusBox.innerHTML = `<i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i>尚未连接 GitHub。连接后，交易日志、书架中已有和新添加的个人 PDF、回测资料和聊天记录会自动同步。`;
         }
       }
 
@@ -5511,7 +5511,7 @@
         saveCloudConfig({ token: cfg.token, gistId: saved.id, lastSyncAt: now });
         updateCloudSyncUI('ok', `已自动同步 ${formatSyncClock(now)}`);
         if (!silent && typeof LibrarySync!=='undefined') await LibrarySync.sync();
-        if (!silent) alert('交易日志已上传。回测和对话的同步结果请查看同步设置。');
+        if (!silent) alert('交易日志已上传。书架、回测和对话的同步结果请查看同步设置。');
       } catch (err) {
         updateCloudSyncUI('error', `上传失败：${err.message || '网络错误'}`);
         if (!silent) alert(`上传失败：${err.message}`);

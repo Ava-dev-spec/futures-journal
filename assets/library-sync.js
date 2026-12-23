@@ -3,6 +3,7 @@ const LibrarySync = (() => {
   // devices adding files concurrently do not replace each other's lists.
   const LOCK='tradelog-library-key-v1.json';
   const prefix='tradelog-library-v1-';
+  const bookPrefix='tradelog-books-v1-';
   const chunk=512*1024;
   const enc=new TextEncoder(),dec=new TextDecoder();
   let store,busy=false,queued=false,timer,retry=0,controller,locked=false;
@@ -16,16 +17,17 @@ const LibrarySync = (() => {
       el.textContent=getCloudConfig().token?'立即同步':'连接 GitHub';
       el.disabled=busy;
     }
+    if(typeof Bookshelf!=='undefined')Bookshelf.syncStore?.updateLabels();
     const recovery=document.getElementById('libraryRecovery');
     if(recovery)recovery.hidden=!locked;
   }
-  function device(){
+  function device(namespace=prefix){
     const key='tradelog_library_device';
     let value=localStorage.getItem(key);
     if(!/^[0-9a-f-]{36}$/.test(value||'')){
       value=crypto.randomUUID();localStorage.setItem(key,value);
     }
-    return prefix+value+'.json';
+    return namespace+value+'.json';
   }
   function assertCurrent(c){
     const cfg=getCloudConfig();
@@ -46,6 +48,7 @@ const LibrarySync = (() => {
     const result=await res.json();
     verify(result.public===false&&isID(result.id)&&(!id||result.id===id),'仅允许同步到非公开 Gist，请检查存档');
     verify(!result.truncated,'云端文件列表不完整，已暂停同步');
+    c.renew();
     return result;
   }
   // Never forward a credential to a raw file URL.
@@ -98,7 +101,7 @@ const LibrarySync = (() => {
         }catch{throw new Error('原密钥不匹配，本机和云端资料均未更改')}
       }
     }else{
-      verify(!Object.keys(root.files).some(k=>k.startsWith(prefix)),'云端缺少资料密钥，已停止写入');
+      verify(!Object.keys(root.files).some(k=>k.startsWith(prefix)||k.startsWith(bookPrefix)),'云端缺少资料密钥，已停止写入');
       raw=await derive(c.token,c.gistId,'content');
     }
     locked=false;
@@ -119,15 +122,15 @@ const LibrarySync = (() => {
       for(const [id,n] of item.parts)verify(isID(id)&&Number.isInteger(n)&&n>=0&&n<8);
     }
   }
-  async function remoteRows(c,root){
+  async function remoteRows(c,root,namespace=prefix,validate=valid){
     const merged=new Map();
     for(const [name,file] of Object.entries(root.files)){
-      if(!name.startsWith(prefix))continue;
+      if(!name.startsWith(namespace))continue;
       const packed=JSON.parse(await textFile(c,file));
       const list=JSON.parse(dec.decode(await unseal(c.key,packed.data,name)));
       verify(Array.isArray(list));
       for(const row of list){
-        valid(row);
+        validate(row);
         if(order(row,merged.get(row.id))>0)merged.set(row.id,row);
       }
     }
@@ -194,6 +197,104 @@ const LibrarySync = (() => {
       }
     }
   }
+  // Keep this manifest separate so an older client can still decode its
+  // research files. No covers, file names or PDF bytes in the plain journal.
+  function validateBook(row){
+    verify(row&&typeof row.id==='string'&&/^local-[0-9a-z]{0,128}-\d+$/i.test(row.id));
+    verify(Number.isSafeInteger(row.added)&&row.added>0&&Number.isSafeInteger(row.changed)&&typeof row.edit==='string');
+    if(row.deleted)return;
+    verify(typeof row.title==='string'&&Number.isSafeInteger(row.pages)&&row.pages>0);
+    verify(Number.isSafeInteger(row.size)&&row.size>0&&row.id.endsWith('-'+row.size));
+    verify(Array.isArray(row.parts)&&row.parts.length===Math.ceil(row.size/chunk));
+    for(const [id,i] of row.parts)verify(isID(id)&&Number.isInteger(i)&&i>=0&&i<8);
+  }
+  function bookVersion(b){
+    const version={id:b.id,added:b.added,changed:b.changed||b.added,edit:b.edit||''};
+    return b.deleted?{...version,deleted:true}:{...version,title:b.title,pages:b.pages};
+  }
+  async function syncBooks(c,root){
+    const shelf=typeof Bookshelf!=='undefined'&&Bookshelf.syncStore;
+    verify(shelf,'书架未能加载，请刷新页面重试');
+    const remote=await remoteRows(c,root,bookPrefix,validateBook);
+    const local=new Map((await shelf.list()).map(book=>[book.id,book]));
+    const listFile=device(bookPrefix);
+    let refresh=false;
+    try{
+      for(const [id,book] of local){
+        assertCurrent(c);
+        const owner=book.syncedTo||book.pendingFor;
+        if(owner&&owner!==c.gistId)continue;
+        const there=remote.get(id);
+        const row=bookVersion(book);
+        if(order(row,there)<=0)continue;
+        if(!row.deleted){
+          const blob=await shelf.get(id);
+          verify(blob&&id.endsWith('-'+blob.size),'本机 PDF 暂时无法读取，请重新打开书架');
+          row.size=blob.size;
+          if(there&&!there.deleted)row.parts=there.parts;
+          else{
+            // Checkpoint each completed encrypted batch in this browser.
+            // Publish its location only after the entire PDF has arrived.
+            row.parts=book.pendingFor===c.gistId&&book.pending?book.pending.slice():[];
+            const count=Math.ceil(row.size/chunk);
+            while(row.parts.length<count){
+              assertCurrent(c);
+              const from=row.parts.length,to=Math.min(count,from+8);
+              status(`书架正在加密上传 · ${from} / ${count} 块`,'syncing');
+              const files={};
+              for(let part=from;part<to;part++){
+                const bytes=await blob.slice(part*chunk,(part+1)*chunk).arrayBuffer();
+                files['p'+(part-from)+'.txt']={content:await seal(c.key,bytes,id+'/'+part)};
+              }
+              const result=await request(c,'',files);
+              for(let i=0;i<to-from;i++)row.parts.push([result.id,i]);
+              assertCurrent(c);
+              await shelf.apply(book,{...book,bytes:row.size,pendingFor:c.gistId,pending:row.parts.slice()});
+              // Do not finish publishing a file removed while it was uploading.
+              if(queued){
+                const latest=(await shelf.list()).find(b=>b.id===id);
+                if(!latest||order(bookVersion(latest),row)!==0)return null;
+              }
+            }
+          }
+        }
+        validateBook(row);
+        remote.set(id,row);
+        const data=await seal(c.key,enc.encode(JSON.stringify([...remote.values()])),listFile);
+        await request(c,c.gistId,{[listFile]:{content:JSON.stringify({v:1,data})}});
+        assertCurrent(c);
+        const confirmed={...book,syncedTo:c.gistId};
+        delete confirmed.pending;delete confirmed.pendingFor;
+        await shelf.apply(book,confirmed);
+        refresh=true;
+      }
+      for(const [id,row] of remote){
+        assertCurrent(c);
+        const here=local.get(id);
+        const owner=here?.syncedTo||here?.pendingFor;
+        if(owner&&owner!==c.gistId)continue;
+        const comparison=here?order(row,bookVersion(here)):1;
+        if(comparison<0||(!comparison&&here?.syncedTo===c.gistId))continue;
+        const next={...bookVersion(row),syncedTo:c.gistId};
+        let file;
+        if(!row.deleted){
+          next.bytes=row.size;
+          if(here&&!here.deleted&&here.cover)next.cover=here.cover;
+          else{
+            status('书架正在下载并校验 PDF…','syncing');
+            file=await download(c,{...row,mime:'application/pdf'});
+            next.cover=await shelf.cover(file,row.pages);
+          }
+        }
+        assertCurrent(c);
+        await shelf.apply(here,next,file);
+        refresh=true;
+      }
+    }finally{
+      if(refresh)await shelf.refresh();
+    }
+    return [...remote.values()].filter(row=>!row.deleted).length;
+  }
   async function reconcile(c,previous){
     const root=await request(c,c.gistId);
     verify(root.files?.[CLOUD_GIST_FILENAME],'未找到原交易日志存档，已暂停资料同步');
@@ -242,16 +343,19 @@ const LibrarySync = (() => {
       });
       await Promise.all(['backtests','thoughts'].map(store.refresh));
     }
-    return [...merged.values()].filter(x=>!x.folder&&!x.deleted).length;
+    const fileCount=[...merged.values()].filter(x=>!x.folder&&!x.deleted).length;
+    c.filesReady=true;
+    const bookCount=await syncBooks(c,root);
+    return {fileCount,bookCount};
   }
   function idle(){
-    status('回测和对话仅存本机，连接 GitHub 后自动加密同步。','off');
+    status('个人 PDF、回测和对话仅存本机，连接 GitHub 后自动加密同步。','off');
   }
   function schedule(delay=1100){
     if(!getCloudConfig().token){idle();return}
     clearTimeout(timer);
     if(busy){queued=true;return}
-    status('回测和对话待同步…','syncing');
+    status('书架、回测和对话待同步…','syncing');
     timer=setTimeout(()=>sync(),delay);
   }
   async function sync(previous=''){
@@ -259,27 +363,30 @@ const LibrarySync = (() => {
     const cfg=getCloudConfig();
     if(!cfg.token){idle();return}
     if(!cfg.gistId){
-      status('先连接交易日志的 GitHub 存档，再同步回测和对话。','error');
+      status('先连接交易日志的 GitHub 存档，再同步书架、回测和对话。','error');
       return;
     }
     if(busy){queued=true;return}
     busy=true;queued=false;
     controller=new AbortController();
     const c={...cfg,signal:controller.signal};
-    const timeout=setTimeout(()=>controller?.abort(),180000);
-    status('正在同步回测和对话…','syncing');
+    // Limit inactivity per request, not total time for a large PDF.
+    let timeout;
+    c.renew=()=>{clearTimeout(timeout);timeout=setTimeout(()=>controller?.abort(),180000)};
+    c.renew();
+    status('正在同步书架、回测和对话…','syncing');
     let message,state;
     try{
       verify(!!crypto.subtle,'当前浏览器不支持加密，已暂停同步');
       const run=()=>reconcile(c,previous);
       const total=navigator.locks?await navigator.locks.request('tradelog-library',{signal:c.signal},run):await run();
-      message=`回测和对话已加密同步 · ${total} 份 · ${formatSyncClock(Date.now())}`;
+      message='已加密同步 · 个人书架 '+(total.bookCount??0)+' 本 · 回测和对话 '+total.fileCount+' 份 · '+formatSyncClock(Date.now());
       state='ok';retry=0;
     }catch(err){
       state='error';
       const reason=err.name==='AbortError'?'连接超时':err.name==='OperationError'?'加密资料校验失败':err.message;
-      message=`资料未同步 · ${reason||'请检查网络后重试'}`;
-      if(!locked&&getCloudConfig().token&&retry<3){
+      message=(c.filesReady?'书架未同步，回测和对话已同步':'资料未同步')+` · ${reason||'请检查网络后重试'}`;
+      if(!queued&&!locked&&getCloudConfig().token&&retry<3){
         timer=setTimeout(()=>sync(),[15000,60000,120000][retry++]);
       }
     }finally{
