@@ -286,7 +286,7 @@ const StudyLab = (() => {
       <div class="calc-body"><div id="mathInputs"></div><div id="mathAnswer" aria-live="polite"></div></div>
     </section>
     <section class="glass-card lab-box">
-      <div class="lab-head"><h3>核心交易数学必修课（${lessons.length} 节）</h3><button onclick="switchStudyView('quiz')">去刷 ${questions.length} 道实战题 →</button></div>
+      <div class="lab-head"><h3>核心交易数学必修课（${lessons.length} 节）</h3><button onclick="switchStudyView('quiz')">去刷 1000 道实战题 →</button></div>
       <p>覆盖基础执行、期权一/二阶希腊字母与 GEX、凯利与波动率风控、概率统计绩效四大支柱。点开任意一节先算例子，再对照自己的交割单。</p>
       <div class="lab-tabs" id="mathGroupTabs"></div>
       <div id="mathLessonList"></div>
@@ -306,53 +306,343 @@ const StudyLab = (() => {
   }
 
   const storage='tradelog_quiz_v1';
-  let choices={}, filter='全部', index=0;
-  try {
-    const saved=JSON.parse(localStorage.getItem(storage));
-    questions.forEach((_,i)=>{if([0,1,2].includes(saved?.[i]))choices[i]=saved[i]});
-  } catch {}
+  const examStorage='tradelog_quiz_exam100_v1';
+  let allQuestions=questions;
+  let choices={}, filter='全部', index=0, gridPage=0;
+  let examMode=false, examIds=[], examChoices={}, examFilter='全部', examPos=0;
+  let quizLoaded=false;
+
+  function loadSavedQuiz(){
+    try {
+      const saved=JSON.parse(localStorage.getItem(storage));
+      if(saved && typeof saved==='object'){
+        Object.entries(saved).forEach(([k,v])=>{
+          const idx=+k;
+          if(Number.isInteger(idx)&&idx>=0&&[0,1,2].includes(v))choices[idx]=v;
+        });
+      }
+    } catch {}
+    try {
+      const ex=JSON.parse(localStorage.getItem(examStorage));
+      if(ex && Array.isArray(ex.ids) && ex.ids.length>0){
+        examIds=ex.ids.filter(n=>Number.isInteger(n)&&n>=0);
+        examChoices=ex.choices && typeof ex.choices==='object'?ex.choices:{};
+        examMode=!!ex.active && examIds.length>0;
+        examPos=Math.max(0,Math.min(Number(ex.pos)||0,Math.max(0,examIds.length-1)));
+      }
+    } catch {}
+  }
+  loadSavedQuiz();
+
+  function saveQuizState(){
+    try{
+      localStorage.setItem(storage,JSON.stringify(choices));
+      localStorage.setItem(examStorage,JSON.stringify({active:examMode,ids:examIds,choices:examChoices,pos:examPos}));
+    }catch{
+      const note=el('quizSave');
+      if(note)note.textContent='浏览器未能保存进度，本次仍可练习。';
+    }
+  }
+
+  // 跨分类均衡分层随机抽取 N 道题（优先抽尚未做过的题，保证覆盖全部新手雷区）
+  function drawRandom100(count=100){
+    const target=Math.min(count,allQuestions.length);
+    const byCat=new Map();
+    allQuestions.forEach((q,i)=>{
+      const cat=q[0]||'综合';
+      if(!byCat.has(cat))byCat.set(cat,[]);
+      byCat.get(cat).push(i);
+    });
+    const shuffle=arr=>{
+      const a=arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+      }
+      return a;
+    };
+    // 每个分类内优先排未做过的题，再排已做过的题（各自随机洗牌）
+    const buckets=[...byCat.values()].map(ids=>{
+      const unseen=shuffle(ids.filter(i=>choices[i]===undefined));
+      const seen=shuffle(ids.filter(i=>choices[i]!==undefined));
+      return [...unseen,...seen];
+    });
+    const picked=[];
+    const pickedSet=new Set();
+    // 轮询分层抽样保证各专题分布均匀
+    const order=shuffle(buckets.map((_,i)=>i));
+    let round=0;
+    while(picked.length<target){
+      let progressed=false;
+      for(const bi of order){
+        if(picked.length>=target)break;
+        const b=buckets[bi];
+        if(round<b.length){
+          const qid=b[round];
+          if(!pickedSet.has(qid)){pickedSet.add(qid);picked.push(qid);progressed=true}
+        }
+      }
+      if(!progressed)break;
+      round++;
+    }
+    examIds=shuffle(picked);
+    examChoices={};
+    examFilter='全部';
+    examPos=0;
+    examMode=true;
+    saveQuizState();
+    drawQuiz();
+    el('view-study-quiz')?.scrollIntoView({block:'start'});
+  }
+
   const done=i=>choices[i]!==undefined;
-  const correct=i=>choices[i]===+questions[i][5];
+  const correct=i=>allQuestions[i] && choices[i]===+allQuestions[i][5];
+  const examDone=pos=>examChoices[pos]!==undefined;
+  const examCorrect=pos=>{
+    const qid=examIds[pos];
+    return allQuestions[qid] && examChoices[pos]===+allQuestions[qid][5];
+  };
+
   function quizData(){
-    return questions.map((_,i)=>i).filter(i=>filter==='全部'||filter===questions[i][0]||
-      (filter==='错题' && done(i) && !correct(i)));
+    return allQuestions.map((_,i)=>i).filter(i=>filter==='全部'||filter===allQuestions[i][0]||
+      (filter==='错题' && done(i) && !correct(i))||(filter==='未做' && !done(i)));
   }
+
+  function examData(){
+    return examIds.map((_,pos)=>pos).filter(pos=>{
+      if(examFilter==='全部')return true;
+      if(examFilter==='未答')return !examDone(pos);
+      if(examFilter==='错题')return examDone(pos) && !examCorrect(pos);
+      return true;
+    });
+  }
+
   function drawQuiz(){
-    const ids=quizData(), total=Object.keys(choices).length, right=questions.filter((_,i)=>correct(i)).length;
-    if(!ids.includes(index))index=ids[0];
-    const i=index, q=questions[i], answered=done(i), labels=['A','B','C'];
-    el('view-study-quiz').innerHTML=`<section class="glass-card lab-box">
-      <div class="lab-head"><h3>先选答案，再看拆解</h3><b>已答 ${total} / ${questions.length}　答对 ${right}</b></div>
-      <progress value="${total}" max="${questions.length}"></progress>
-      <div class="lab-tabs">${['全部',...new Set(questions.map(x=>x[0])),'错题'].map(t=>`<button data-filter="${t}" aria-pressed="${t===filter}">${t}${t==='错题'?' '+(total-right):''}</button>`).join('')}</div>
-      ${q?`<div class="lab-question"><small>第 ${i+1} 题　·　${q[0]}</small>
-        <h4>${q[1]}</h4>${q.slice(2,5).map((s,j)=>`<button data-select="${j}" ${answered?'disabled':''} class="${answered && j===+q[5]?'right':choices[i]===j?'wrong':''}">${labels[j]}　${s}${choices[i]===j?'　· 你的选择':''}</button>`).join('')}
-        <div role="status">${answered?`<div class="lab-formula"><b>${correct(i)?'答对了':'再想一步'}　·　答案 ${labels[+q[5]]}</b><p>${q[6]}</p></div>`:''}</div></div>
-        <div class="lab-head"><button data-step="-1" ${ids.length<2?'disabled':''}>← 上一题</button>
-        ${answered?'<button data-retry>重做本题</button>':''}
-        <button data-step="1" ${ids.length<2?'disabled':''}>下一题 →</button></div>`
-        :'<p>目前没有错题。选择「全部」继续练习。</p>'}
-      </section><section class="glass-card lab-box"><div class="lab-head"><h3>选题</h3><button onclick="switchStudyView('math')">复习交易数学 →</button></div>
-      <div class="lab-tabs quiz-grid">${ids.map(j=>`<button data-index="${j}" class="${correct(j)?'right':done(j)?'wrong':''}" aria-current="${j===i}">${j+1}${correct(j)?' ✓':done(j)?' ×':''}</button>`).join('')}</div>
-      <p id="quizSave">练习进度只保存在当前浏览器。</p></section>`;
+    const host=el('view-study-quiz');
+    if(!host)return;
+    const labels=['A','B','C'];
+
+    if(examMode && examIds.length>0){
+      const validIds=examIds.filter(id=>id>=0 && id<allQuestions.length);
+      if(validIds.length!==examIds.length){examIds=validIds;examPos=Math.min(examPos,Math.max(0,examIds.length-1));}
+      const positions=examData();
+      if(positions.length && !positions.includes(examPos))examPos=positions[0];
+      const total=examIds.length;
+      const answeredCount=examIds.reduce((n,_,p)=>n+(examDone(p)?1:0),0);
+      const rightCount=examIds.reduce((n,_,p)=>n+(examCorrect(p)?1:0),0);
+      const wrongCount=answeredCount-rightCount;
+      const acc=answeredCount?Math.round(rightCount*100/answeredCount):0;
+      const qid=positions.length?examIds[examPos]:null;
+      const q=qid!==null?allQuestions[qid]:null;
+      const answered=q?examDone(examPos):false;
+
+      // 答满整套卷后汇总薄弱分类成绩单
+      let summaryHtml='';
+      if(answeredCount===total && total>0){
+        const wrongByCat=new Map();
+        examIds.forEach((id,p)=>{
+          if(examDone(p)&&!examCorrect(p)&&allQuestions[id]){
+            const c=allQuestions[id][0];
+            wrongByCat.set(c,(wrongByCat.get(c)||0)+1);
+          }
+        });
+        const weak=[...wrongByCat.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`${c}（错 ${n} 题）`).join('、');
+        summaryHtml=`<div class="quiz-exam-summary">
+          <h4>🏆 随机 ${total} 题套卷完成：答对 ${rightCount} / ${total}（正确率 ${acc}%）</h4>
+          <p>${weak?`本套最容易踩坑的专题：<b>${escapeHtml(weak)}</b>，建议点下方「错题」逐题复盘。`:'全套零失误通关，风控与交易直觉已非常扎实！'}</p>
+          <div class="lab-tabs" style="margin:8px 0 0">
+            ${wrongCount?`<button data-exfilter="错题">复盘本套 ${wrongCount} 道错题</button>`:''}
+            <button data-draw100 class="quiz-draw-btn">🎲 再抽一套新 100 题</button>
+          </div>
+        </div>`;
+      }
+
+      host.innerHTML=`<section class="glass-card lab-box">
+        <div class="quiz-exam-banner">
+          <div>
+            <strong>🎲 随机 ${total} 题模考模式</strong>
+            <span>已答 ${answeredCount} / ${total} · 答对 ${rightCount}（正确率 ${acc}%）</span>
+          </div>
+          <div class="quiz-banner-actions">
+            <button data-draw100 class="quiz-draw-btn">🔄 换一批 100 题</button>
+            <button data-exit-exam>返回 ${allQuestions.length} 题全库</button>
+          </div>
+        </div>
+        ${summaryHtml}
+        <progress value="${answeredCount}" max="${total}"></progress>
+        <div class="lab-tabs">
+          <button data-exfilter="全部" aria-pressed="${examFilter==='全部'}">本套全部 ${total}</button>
+          <button data-exfilter="未答" aria-pressed="${examFilter==='未答'}">未答 ${total-answeredCount}</button>
+          <button data-exfilter="错题" aria-pressed="${examFilter==='错题'}">错题 ${wrongCount}</button>
+        </div>
+        ${q?`<div class="lab-question">
+          <small>套卷第 ${examPos+1} / ${total} 题（题库 #${qid+1}）　·　${escapeHtml(q[0])}</small>
+          <h4>${escapeHtml(q[1])}</h4>
+          ${q.slice(2,5).map((s,j)=>`<button data-select="${j}" ${answered?'disabled':''} class="${answered && j===+q[5]?'right':examChoices[examPos]===j?'wrong':''}">${labels[j]}　${escapeHtml(s)}${examChoices[examPos]===j?'　· 你的选择':''}</button>`).join('')}
+          <div role="status">${answered?`<div class="lab-formula"><b>${examCorrect(examPos)?'答对了':'再想一步'}　·　答案 ${labels[+q[5]]}</b><p>${escapeHtml(q[6])}</p></div>`:''}</div>
+        </div>
+        <div class="lab-head">
+          <button data-step="-1" ${positions.length<2?'disabled':''}>← 上一题</button>
+          ${answered?'<button data-retry>重做本题</button>':''}
+          <button data-step="1" ${positions.length<2?'disabled':''}>下一题 →</button>
+        </div>`
+        :`<p>${examFilter==='错题'?'本套目前没有错题，干得漂亮！':'本套所有题目均已作答完成。'}可切换「本套全部」复查，或再抽一套新 100 题。</p>`}
+      </section>
+      <section class="glass-card lab-box">
+        <div class="lab-head"><h3>套卷答题卡（${total} 题）</h3><button onclick="switchStudyView('math')">复习交易数学 →</button></div>
+        <div class="lab-tabs quiz-grid">${positions.map(p=>`<button data-expos="${p}" class="${examCorrect(p)?'right':examDone(p)?'wrong':''}" aria-current="${p===examPos}">${p+1}${examCorrect(p)?' ✓':examDone(p)?' ×':''}</button>`).join('')}</div>
+        <p id="quizSave">本套 100 题进度及全库做题记录均自动保存在当前浏览器。</p>
+      </section>`;
+      return;
+    }
+
+    // === 1000 题全库模式 ===
+    const ids=quizData();
+    const total=Object.keys(choices).filter(k=>+k<allQuestions.length).length;
+    const right=allQuestions.reduce((n,_,idx)=>n+(correct(idx)?1:0),0);
+    const wrong=total-right;
+    if(ids.length && !ids.includes(index))index=ids[0];
+    const i=index, q=ids.length?allQuestions[i]:null, answered=q?done(i):false;
+
+    // 底部选题网格分页（每页 100 题，避免 1000 个按钮撑爆页面）
+    const GRID_SIZE=100;
+    const totalGridPages=Math.max(1,Math.ceil(ids.length/GRID_SIZE));
+    const currentPosInIds=ids.indexOf(i);
+    if(currentPosInIds>=0){
+      const expectedPage=Math.floor(currentPosInIds/GRID_SIZE);
+      if(gridPage>=totalGridPages)gridPage=expectedPage;
+    } else if(gridPage>=totalGridPages){
+      gridPage=0;
+    }
+    const pageStart=gridPage*GRID_SIZE;
+    const pageIds=ids.slice(pageStart,pageStart+GRID_SIZE);
+
+    const cats=[...new Set(allQuestions.map(x=>x[0]))];
+    const catCount=c=>allQuestions.reduce((n,x)=>n+(x[0]===c?1:0),0);
+
+    host.innerHTML=`<section class="glass-card lab-box">
+      <div class="lab-head">
+        <div>
+          <h3>先选答案，再看拆解</h3>
+          <span class="quiz-subline">题库共 ${allQuestions.length} 题 · 已答 ${total} · 答对 ${right}${total?`（正确率 ${Math.round(right*100/total)}%）`:''}</span>
+        </div>
+        <div class="quiz-banner-actions">
+          <button data-draw100 class="quiz-draw-btn">🎲 随机抽 100 题</button>
+          ${examIds.length?`<button data-resume-exam>继续上次 100 题</button>`:''}
+        </div>
+      </div>
+      <progress value="${total}" max="${allQuestions.length}"></progress>
+      <div class="lab-tabs">
+        <button data-filter="全部" aria-pressed="${filter==='全部'}">全部 ${allQuestions.length}</button>
+        <button data-filter="未做" aria-pressed="${filter==='未做'}">未做 ${allQuestions.length-total}</button>
+        <button data-filter="错题" aria-pressed="${filter==='错题'}">错题 ${wrong}</button>
+        ${cats.map(t=>`<button data-filter="${escapeHtml(t)}" aria-pressed="${t===filter}">${escapeHtml(t)} ${catCount(t)}</button>`).join('')}
+      </div>
+      ${q?`<div class="lab-question">
+        <small>第 ${i+1} / ${allQuestions.length} 题　·　${escapeHtml(q[0])}</small>
+        <h4>${escapeHtml(q[1])}</h4>
+        ${q.slice(2,5).map((s,j)=>`<button data-select="${j}" ${answered?'disabled':''} class="${answered && j===+q[5]?'right':choices[i]===j?'wrong':''}">${labels[j]}　${escapeHtml(s)}${choices[i]===j?'　· 你的选择':''}</button>`).join('')}
+        <div role="status">${answered?`<div class="lab-formula"><b>${correct(i)?'答对了':'再想一步'}　·　答案 ${labels[+q[5]]}</b><p>${escapeHtml(q[6])}</p></div>`:''}</div>
+      </div>
+      <div class="lab-head">
+        <button data-step="-1" ${ids.length<2?'disabled':''}>← 上一题</button>
+        <div class="quiz-banner-actions">
+          ${answered?'<button data-retry>重做本题</button>':''}
+          <button data-rand-one ${ids.length<2?'disabled':''}>随机来一题</button>
+        </div>
+        <button data-step="1" ${ids.length<2?'disabled':''}>下一题 →</button>
+      </div>`
+      :`<p>${filter==='错题'?'目前没有错题。选择「全部」或点「随机抽 100 题」继续练习。':'当前筛选下暂无未做题目，可切换「全部」或「随机抽 100 题」。'}</p>`}
+    </section>
+    <section class="glass-card lab-box">
+      <div class="lab-head">
+        <h3>选题（共 ${ids.length} 题${totalGridPages>1?` · 当前 ${pageStart+1}–${Math.min(pageStart+GRID_SIZE,ids.length)}`:''}）</h3>
+        <button onclick="switchStudyView('math')">复习交易数学 →</button>
+      </div>
+      ${totalGridPages>1?`<div class="lab-tabs quiz-grid-pages">${Array.from({length:totalGridPages},(_,pg)=>{
+        const s=pg*GRID_SIZE+1, e=Math.min((pg+1)*GRID_SIZE,ids.length);
+        return `<button data-gpage="${pg}" aria-pressed="${pg===gridPage}">${s}–${e}</button>`;
+      }).join('')}</div>`:''}
+      <div class="lab-tabs quiz-grid">${pageIds.map(j=>`<button data-index="${j}" class="${correct(j)?'right':done(j)?'wrong':''}" aria-current="${j===i}">${j+1}${correct(j)?' ✓':done(j)?' ×':''}</button>`).join('')}</div>
+      <p id="quizSave">练习进度只保存在当前浏览器${quizLoaded?'（1000 题完整题库已就绪）':'（正在加载完整题库…）'}。</p>
+    </section>`;
   }
+
+  async function loadFullQuizBank(){
+    try{
+      const res=await fetch('./data/quiz-1000.json?v=20261223v1');
+      if(!res.ok)return;
+      const bank=await res.json();
+      if(Array.isArray(bank) && bank.length>=allQuestions.length){
+        allQuestions=bank;
+        quizLoaded=true;
+        if(index>=allQuestions.length)index=0;
+        drawQuiz();
+        if(typeof activeStudyView!=='undefined' && activeStudyView==='quiz'){
+          const badge=document.getElementById('studyCountBadge');
+          if(badge)badge.innerText=allQuestions.length+' 题';
+        }
+      }
+    }catch{}
+  }
+
   function initQuiz(){
-    index=questions.findIndex((_,i)=>!done(i));
+    index=allQuestions.findIndex((_,i)=>!done(i));
     if(index<0)index=0;
     drawQuiz();
+    loadFullQuizBank();
     el('view-study-quiz').onclick=e=>{
       const b=e.target.closest('button');
       if(!b)return;
-      const data=b.dataset,ids=quizData();
-      if('filter'in data){filter=data.filter;index=quizData().find(i=>!done(i))??quizData()[0]}
-      else if('index'in data)index=+data.index;
-      else if('step'in data)index=ids[(ids.indexOf(index)+ +data.step+ids.length)%ids.length];
-      else if('select'in data && !done(index))choices[index]=+data.select;
-      else if('retry'in data){delete choices[index];if(filter==='错题')filter='全部'}
+      const data=b.dataset;
+      if('draw100' in data){drawRandom100(100);return}
+      if('exitExam' in data){examMode=false;saveQuizState();drawQuiz();return}
+      if('resumeExam' in data && examIds.length){examMode=true;saveQuizState();drawQuiz();return}
+
+      if(examMode && examIds.length>0){
+        const positions=examData();
+        if('exfilter' in data){examFilter=data.exfilter;const next=examData();examPos=next.find(p=>!examDone(p))??next[0]??0}
+        else if('expos' in data){examPos=+data.expos}
+        else if('step' in data && positions.length){examPos=positions[(positions.indexOf(examPos)+ +data.step+positions.length)%positions.length]}
+        else if('select' in data && !examDone(examPos)){
+          const ans=+data.select;
+          examChoices[examPos]=ans;
+          const qid=examIds[examPos];
+          if(qid!==undefined)choices[qid]=ans;
+        }
+        else if('retry' in data){delete examChoices[examPos];if(examFilter==='错题')examFilter='全部'}
+        else return;
+        saveQuizState();
+        drawQuiz();
+        if('expos' in data || 'step' in data)el('view-study-quiz').scrollIntoView({block:'start'});
+        return;
+      }
+
+      const ids=quizData();
+      if('filter' in data){
+        filter=data.filter;
+        const nextIds=quizData();
+        index=nextIds.find(i=>!done(i))??nextIds[0]??0;
+        gridPage=0;
+      }
+      else if('gpage' in data){gridPage=+data.gpage;drawQuiz();return}
+      else if('index' in data){index=+data.index;gridPage=Math.floor(Math.max(0,ids.indexOf(index))/100)}
+      else if('step' in data && ids.length){
+        index=ids[(ids.indexOf(index)+ +data.step+ids.length)%ids.length];
+        gridPage=Math.floor(Math.max(0,ids.indexOf(index))/100);
+      }
+      else if('randOne' in data && ids.length>1){
+        const pool=ids.filter(id=>id!==index && !done(id));
+        const pickFrom=pool.length?pool:ids.filter(id=>id!==index);
+        index=pickFrom[Math.floor(Math.random()*pickFrom.length)];
+        gridPage=Math.floor(Math.max(0,ids.indexOf(index))/100);
+      }
+      else if('select' in data && !done(index)){choices[index]=+data.select}
+      else if('retry' in data){delete choices[index];if(filter==='错题')filter='全部'}
       else return;
+      saveQuizState();
       drawQuiz();
-      try{localStorage.setItem(storage,JSON.stringify(choices))} catch{el('quizSave').textContent='浏览器未能保存进度，本次仍可练习。'}
-      if('index'in data || 'step'in data)el('view-study-quiz').scrollIntoView({block:'start'});
+      if('index' in data || 'step' in data || 'randOne' in data)el('view-study-quiz').scrollIntoView({block:'start'});
     };
   }
   const topicGroups={
@@ -444,5 +734,5 @@ const StudyLab = (() => {
     enterSection('study');
     if(hash==='papers' && typeof hasChampionReturnContext==='function' ? !hasChampionReturnContext() : hash==='papers')el('paperDirectory').open=true;
   }
-  return {init,renderDirectory,route,openPaper,contract:symbol=>contracts[symbol],lessonCount:lessons.length,questionCount:questions.length};
+  return {init,renderDirectory,route,openPaper,drawRandom100,contract:symbol=>contracts[symbol],lessonCount:lessons.length,get questionCount(){return allQuestions.length}};
 })();
