@@ -286,7 +286,7 @@ const StudyLab = (() => {
       <div class="calc-body"><div id="mathInputs"></div><div id="mathAnswer" aria-live="polite"></div></div>
     </section>
     <section class="glass-card lab-box">
-      <div class="lab-head"><h3>核心交易数学必修课（${lessons.length} 节）</h3><button onclick="switchStudyView('quiz')">去交易脑筋急转弯刷题 →</button></div>
+      <div class="lab-head"><h3>核心交易数学必修课（${lessons.length} 节）</h3><div class="quiz-banner-actions"><button onclick="switchStudyView('textbooks')">📚 12 本经典教材精讲 →</button><button onclick="switchStudyView('quiz')">去交易脑筋急转弯刷题 →</button></div></div>
       <p>覆盖基础执行、期权一/二阶希腊字母与 GEX、凯利与波动率风控、概率统计绩效四大支柱。点开任意一节先算例子，再对照自己的交割单。</p>
       <div class="lab-tabs" id="mathGroupTabs"></div>
       <div id="mathLessonList"></div>
@@ -311,6 +311,7 @@ const StudyLab = (() => {
   const fillStorage='tradelog_quiz_fill100_v1';
   const essayStorage='tradelog_quiz_essay60_v1';
   const wsStorage='tradelog_wallstreet100_v1';
+  const tbStorage='tradelog_textbooks_v1';
 
   let allQuestions=questions;
   let choices={}, filter='全部', index=0, gridPage=0;
@@ -321,8 +322,25 @@ const StudyLab = (() => {
   let fillItems=[], fillLoaded=false, fillState={}, fillTopic='全部', fillStatus='ALL', fillQuery='', fillRandomIds=null, fillPage=0;
   let essayItems=[], essayLoaded=false, essayState={}, essayTopic='全部', essayDiff='ALL', essayStatus='ALL', essayQuery='', essayRandomIds=null, essayPage=0;
   const essayOpenIds=new Set();
-  let wsItems=[], wsLoaded=false, wsMarks={}, wsCategory='全部', wsDiff='ALL', wsStatus='ALL', wsQuery='', wsRandomIds=null, wsExpandAll=false, wsPage=0;
+  let wsItems=[], wsLoaded=false, wsMarks={}, wsCategory='全部', wsFirm='ALL', wsDiff='ALL', wsStatus='ALL', wsQuery='', wsRandomIds=null, wsMockMode=false, wsExpandAll=false, wsPage=0;
   const wsOpenAnsIds=new Set();
+  let tbBooks=[], tbLoaded=false, tbState={done:{},notes:{},lastBook:'',lastChap:0}, tbCategory='全部', tbAuth='ALL', tbQuery='', tbActiveBook='', tbActiveChap=0;
+  const wsFirmBuckets=[
+    ['Jane Street', ['jane street']],
+    ['Citadel', ['citadel']],
+    ['Optiver', ['optiver']],
+    ['SIG', ['sig']],
+    ['Two Sigma / D. E. Shaw', ['two sigma', 'd. e. shaw', 'd.e. shaw']],
+    ['IMC / Akuna / Jump / HRT', ['imc', 'akuna', 'jump', 'hrt', 'virtu', 'five rings']],
+    ['高盛 / 摩根投行', ['高盛', 'goldman', '摩根', 'morgan', 'j.p. morgan', 'pimco', '投行']]
+  ];
+  function matchWsFirm(item, bucketKey){
+    if(bucketKey==='ALL')return true;
+    const found=wsFirmBuckets.find(([k])=>k===bucketKey);
+    if(!found)return true;
+    const f=String(item.firm||'').toLowerCase();
+    return found[1].some(kw=>f.includes(kw));
+  }
 
   function loadSavedQuiz(){
     try {
@@ -359,6 +377,17 @@ const StudyLab = (() => {
       const wm=JSON.parse(localStorage.getItem(wsStorage));
       if(wm && typeof wm==='object')wsMarks=wm;
     } catch {}
+    try {
+      const ts=JSON.parse(localStorage.getItem(tbStorage));
+      if(ts && typeof ts==='object'){
+        tbState={
+          done:ts.done && typeof ts.done==='object'?ts.done:{},
+          notes:ts.notes && typeof ts.notes==='object'?ts.notes:{},
+          lastBook:typeof ts.lastBook==='string'?ts.lastBook:'',
+          lastChap:Number.isInteger(ts.lastChap)?ts.lastChap:0
+        };
+      }
+    } catch {}
   }
   loadSavedQuiz();
 
@@ -370,6 +399,7 @@ const StudyLab = (() => {
       localStorage.setItem(fillStorage,JSON.stringify(fillState));
       localStorage.setItem(essayStorage,JSON.stringify(essayState));
       localStorage.setItem(wsStorage,JSON.stringify(wsMarks));
+      localStorage.setItem(tbStorage,JSON.stringify(tbState));
     }catch{
       const note=el('quizSave');
       if(note)note.textContent='浏览器未能保存进度，本次仍可练习。';
@@ -570,13 +600,48 @@ const StudyLab = (() => {
     drawQuiz();
   }
 
-  function drawWsRandom(count){
+  function drawWsRandom(count, isMock=false){
     if(!wsItems.length)return;
     const target=Math.min(count,wsItems.length);
-    const unseen=shuffleArr(wsItems.filter(x=>!wsMarks[x.id]).map(x=>x.id));
-    const seen=shuffleArr(wsItems.filter(x=>!!wsMarks[x.id]).map(x=>x.id));
-    wsRandomIds=[...unseen,...seen].slice(0,target);
+    if(isMock){
+      // 终面压力模拟：优先从各流派分层抽取 3 星终面题 + 2 星主力题（优先未看）
+      const byCat=new Map();
+      wsItems.filter(x=>Number(x.difficulty)>=2).forEach(x=>{
+        if(!byCat.has(x.category))byCat.set(x.category,[]);
+        byCat.get(x.category).push(x);
+      });
+      const buckets=[...byCat.values()].map(arr=>{
+        const d3u=shuffleArr(arr.filter(x=>Number(x.difficulty)===3 && !wsMarks[x.id]).map(x=>x.id));
+        const d2u=shuffleArr(arr.filter(x=>Number(x.difficulty)===2 && !wsMarks[x.id]).map(x=>x.id));
+        const d3s=shuffleArr(arr.filter(x=>Number(x.difficulty)===3 && !!wsMarks[x.id]).map(x=>x.id));
+        const d2s=shuffleArr(arr.filter(x=>Number(x.difficulty)===2 && !!wsMarks[x.id]).map(x=>x.id));
+        return [...d3u,...d2u,...d3s,...d2s];
+      });
+      const picked=[], pickedSet=new Set();
+      const order=shuffleArr(buckets.map((_,i)=>i));
+      let round=0;
+      while(picked.length<target){
+        let progressed=false;
+        for(const bi of order){
+          if(picked.length>=target)break;
+          if(round<buckets[bi].length){
+            const id=buckets[bi][round];
+            if(!pickedSet.has(id)){pickedSet.add(id);picked.push(id);progressed=true}
+          }
+        }
+        if(!progressed)break;
+        round++;
+      }
+      wsRandomIds=shuffleArr(picked);
+      wsMockMode=true;
+    }else{
+      const unseen=shuffleArr(wsItems.filter(x=>!wsMarks[x.id]).map(x=>x.id));
+      const seen=shuffleArr(wsItems.filter(x=>!!wsMarks[x.id]).map(x=>x.id));
+      wsRandomIds=[...unseen,...seen].slice(0,target);
+      wsMockMode=false;
+    }
     wsCategory='全部';
+    wsFirm='ALL';
     wsDiff='ALL';
     wsStatus='ALL';
     wsQuery='';
@@ -604,7 +669,7 @@ const StudyLab = (() => {
     const classicCount=classicItems.length||333;
     const fillCount=fillItems.length||100;
     const essayCount=essayItems.length||60;
-    const wsCount=wsItems.length||100;
+    const wsCount=wsItems.length||300;
     return `<div class="quiz-mode-switch quiz-mode-4">
       <button data-qtab="mcq" aria-pressed="${quizTab==='mcq'}">📝 实战选择题 <em>${allQuestions.length}</em></button>
       <button data-qtab="classic" aria-pressed="${quizTab==='classic'}">💡 经典翻卡 <em>${classicCount}</em></button>
@@ -850,6 +915,7 @@ const StudyLab = (() => {
     let list=wsItems.filter(x=>{
       if(idSet && !idSet.has(x.id))return false;
       if(!idSet && wsCategory!=='全部' && x.category!==wsCategory)return false;
+      if(!idSet && wsFirm!=='ALL' && !matchWsFirm(x,wsFirm))return false;
       if(wsDiff!=='ALL' && String(x.difficulty)!==String(wsDiff))return false;
       const m=wsMarks[x.id]||'';
       if(wsStatus==='unseen' && m)return false;
@@ -870,6 +936,7 @@ const StudyLab = (() => {
 
     const cats=[...new Set(wsItems.map(x=>x.category))];
     const catCount=c=>wsItems.filter(x=>x.category===c).length;
+    const firmCount=k=>wsItems.filter(x=>matchWsFirm(x,k)).length;
     const searchEl=host.querySelector('#wsSearch');
     const keepFocus=searchEl && document.activeElement===searchEl;
     const selPos=keepFocus?searchEl.selectionStart:null;
@@ -877,21 +944,27 @@ const StudyLab = (() => {
     host.innerHTML=`<section class="glass-card lab-box ws-hero">
       <div class="lab-head">
         <div>
-          <h3>🏛️ 华尔街金融脑筋急转弯（${total||100} 道经典面试题）</h3>
-          <span class="quiz-subline">${wsLoaded?`收录 Jane Street / Citadel / Optiver / SIG / 高盛等真题 · 共 ${total} 题 · 已悟透 ${okCount} · 待二刷 ${revCount} · 未看 ${total-doneCount}`:'正在加载 100 道华尔街金融脑筋急转弯…'}</span>
+          <h3>🏛️ 华尔街金融脑筋急转弯（${total||300} 道经典面试真题）</h3>
+          <span class="quiz-subline">${wsLoaded?`收录 Jane Street / Citadel / Optiver / SIG / Two Sigma / Akuna / 高盛等真题 · 共 ${total} 题 · 已悟透 ${okCount} · 待二刷 ${revCount} · 未看 ${total-doneCount}`:'正在加载 300 道华尔街金融脑筋急转弯…'}</span>
         </div>
         <div class="quiz-banner-actions">
-          <button data-ws-rand="20" class="quiz-draw-btn">🎲 随机抽 20 题</button>
+          <button data-ws-mock="10" class="quiz-draw-btn">🎯 终面模拟 10 题</button>
+          <button data-ws-rand="20">🎲 随机抽 20 题</button>
           <button data-ws-rand="50">随机抽 50 题</button>
           ${wsRandomIds?`<button data-ws-all>返回全部 ${total} 题</button>`:''}
+          <button onclick="switchStudyView('textbooks')">📚 补底子：经典教材精讲 →</button>
           <button onclick="switchStudyView('quiz')">去交易实战题库 →</button>
         </div>
       </div>
-      <p style="margin-bottom:4px">从「五名理性海盗分 100 枚金币」到拍卖博弈、最优停时、概率悖论、做市商报价与公共知识推理：先自己推演，卡壳时点「启发提示」，最后核对严密推导与实盘交易映射。</p>
+      <p style="margin-bottom:4px">涵盖海盗分金币、拍卖博弈、最优停时、概率悖论、做市商报价与期权无套利、公共知识、随机过程与马尔可夫链、交易室费米估算与极速心算八大流派：先自己推演，卡壳点「启发提示」，再核对严密推导与实盘映射。</p>
       <progress value="${doneCount}" max="${Math.max(1,total)}"></progress>
-      ${wsRandomIds?`<div class="quiz-exam-banner"><div><strong>🎲 华尔街量化面试模拟抽考（${wsRandomIds.length} 题）</strong><span>像真实终面一样：先口述/纸笔推导，再核对启发提示与严密答案。</span></div><div class="quiz-banner-actions"><button data-ws-rand="${wsRandomIds.length}" class="quiz-draw-btn">🔄 换一批</button><button data-ws-all>退出抽考</button></div></div>`:''}
+      ${wsRandomIds?`<div class="quiz-exam-banner"><div><strong>${wsMockMode?`🎯 华尔街终面压力模拟（${wsRandomIds.length} 题 · 跨流派进阶/终面真题）`:`🎲 华尔街量化面试随机抽考（${wsRandomIds.length} 题）`}</strong><span>像真实终面一样：先口述/纸笔推导，再核对启发提示与严密答案。</span></div><div class="quiz-banner-actions"><button ${wsMockMode?`data-ws-mock="${wsRandomIds.length}"`:`data-ws-rand="${wsRandomIds.length}"`} class="quiz-draw-btn">🔄 换一套</button><button data-ws-all>退出抽考</button></div></div>`:''}
       <div class="classic-controls">
-        <input id="wsSearch" type="search" value="${escapeHtml(wsQuery)}" placeholder="搜索 海盗、金币、Jane Street、做市、蒙提霍尔、蓝眼睛、凯利、抛硬币…" aria-label="搜索华尔街金融脑筋急转弯">
+        <input id="wsSearch" type="search" value="${escapeHtml(wsQuery)}" placeholder="搜索 海盗、金币、Jane Street、Optiver、布朗运动、反射原理、费米、扑克、凯利…" aria-label="搜索华尔街金融脑筋急转弯">
+        <select id="wsFirmSel" aria-label="按华尔街机构筛选" ${wsRandomIds?'disabled':''}>
+          <option value="ALL">全部机构（${total} 题）</option>
+          ${wsFirmBuckets.map(([k])=>`<option value="${escapeHtml(k)}" ${wsFirm===k?'selected':''}>${escapeHtml(k)}（${firmCount(k)} 题）</option>`).join('')}
+        </select>
         <select id="wsDiffSel" aria-label="按难度筛选">
           <option value="ALL">全部难度</option>
           <option value="1" ${wsDiff==='1'?'selected':''}>★ 经典热身</option>
@@ -901,7 +974,7 @@ const StudyLab = (() => {
         <button data-ws-toggle>${wsExpandAll?'收起全部推导':'展开全部推导'}</button>
       </div>
       <div class="lab-tabs">
-        <button data-wscat="全部" aria-pressed="${!wsRandomIds && wsCategory==='全部'}">全部专题 ${total}</button>
+        <button data-wscat="全部" aria-pressed="${!wsRandomIds && wsCategory==='全部'}">全部流派 ${total}</button>
         ${cats.map(c=>`<button data-wscat="${escapeHtml(c)}" aria-pressed="${!wsRandomIds && wsCategory===c}">${escapeHtml(c)} ${catCount(c)}</button>`).join('')}
       </div>
       <div class="lab-tabs" style="margin-top:-6px">
@@ -955,6 +1028,8 @@ const StudyLab = (() => {
       inp.oninput=e=>{wsQuery=e.target.value;wsPage=0;drawWallstreet()};
       if(keepFocus){inp.focus({preventScroll:true});if(selPos!==null)inp.setSelectionRange(selPos,selPos);}
     }
+    const fsel=host.querySelector('#wsFirmSel');
+    if(fsel)fsel.onchange=e=>{wsFirm=e.target.value;wsPage=0;drawWallstreet()};
     const dsel=host.querySelector('#wsDiffSel');
     if(dsel)dsel.onchange=e=>{wsDiff=e.target.value;wsPage=0;drawWallstreet()};
   }
@@ -967,8 +1042,9 @@ const StudyLab = (() => {
       const b=e.target.closest('button');
       if(!b)return;
       const data=b.dataset;
-      if('wsRand' in data){drawWsRandom(+data.wsRand||20);return}
-      if('wsAll' in data){wsRandomIds=null;wsPage=0;drawWallstreet();return}
+      if('wsMock' in data){drawWsRandom(+data.wsMock||10,true);return}
+      if('wsRand' in data){drawWsRandom(+data.wsRand||20,false);return}
+      if('wsAll' in data){wsRandomIds=null;wsMockMode=false;wsPage=0;drawWallstreet();return}
       if('wsToggle' in data){wsExpandAll=!wsExpandAll;if(!wsExpandAll)wsOpenAnsIds.clear();drawWallstreet();return}
       if('wscat' in data){wsCategory=data.wscat;wsRandomIds=null;wsPage=0;drawWallstreet();return}
       if('wsstatus' in data){wsStatus=data.wsstatus;wsPage=0;drawWallstreet();return}
@@ -979,6 +1055,297 @@ const StudyLab = (() => {
         if(!wsMarks[data.wid])delete wsMarks[data.wid];
         saveQuizState();
         drawWallstreet();
+        return;
+      }
+    };
+  }
+
+  function totalTbChapters(){
+    return tbBooks.reduce((n,b)=>n+(Array.isArray(b.chapters)?b.chapters.length:0),0);
+  }
+  function doneTbChapters(book){
+    if(book)return (book.chapters||[]).filter(c=>!!tbState.done[c.id]).length;
+    return tbBooks.reduce((n,b)=>n+(b.chapters||[]).filter(c=>!!tbState.done[c.id]).length,0);
+  }
+
+  function drawTextbooks(){
+    const host=el('view-study-textbooks');
+    if(!host)return;
+    const totalBooks=tbBooks.length;
+    const totalChaps=totalTbChapters();
+    const doneChaps=doneTbChapters();
+
+    // 精读某本教材的某一章
+    const activeBook=tbActiveBook?tbBooks.find(b=>b.id===tbActiveBook):null;
+    if(activeBook && Array.isArray(activeBook.chapters) && activeBook.chapters.length){
+      const chIdx=Math.max(0,Math.min(tbActiveChap,activeBook.chapters.length-1));
+      tbActiveChap=chIdx;
+      const ch=activeBook.chapters[chIdx];
+      const bookDone=doneTbChapters(activeBook);
+      const isDone=!!tbState.done[ch.id];
+      const myNote=tbState.notes[ch.id]||'';
+      const hasPrev=chIdx>0;
+      const hasNext=chIdx<activeBook.chapters.length-1;
+      const curBookIdx=tbBooks.findIndex(b=>b.id===activeBook.id);
+      const nextBook=curBookIdx>=0 && curBookIdx<tbBooks.length-1?tbBooks[curBookIdx+1]:null;
+
+      host.innerHTML=`<section class="glass-card lab-box ws-hero">
+        <div class="lab-head">
+          <div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:#3f6f5d;margin-bottom:4px">
+              <b>${escapeHtml(activeBook.id)}</b> · ${escapeHtml(activeBook.category)} · ${escapeHtml(activeBook.level)} · 本书进度 ${bookDone} / ${activeBook.chapters.length} 章
+              ${activeBook.authorityBadge?`<span class="tb-auth-chip tb-auth-${escapeHtml(activeBook.authorityType||'official')}">${escapeHtml(activeBook.authorityBadge)}</span>`:''}
+            </div>
+            <h3>${escapeHtml(activeBook.title)}</h3>
+            <span class="quiz-subline">${escapeHtml(activeBook.originalTitle)}</span>
+          </div>
+          <div class="quiz-banner-actions">
+            <button data-tb-back>← 返回 12 本教材总览</button>
+            <button onclick="switchStudyView('wallstreet')">🏛️ 刷华尔街真题 →</button>
+          </div>
+        </div>
+        ${activeBook.authorityNote?`<div class="tb-auth-banner tb-auth-${escapeHtml(activeBook.authorityType||'official')}">${escapeHtml(activeBook.authorityNote)}</div>`:''}
+        <progress value="${bookDone}" max="${Math.max(1,activeBook.chapters.length)}"></progress>
+        <div class="tb-chapter-pills">
+          ${activeBook.chapters.map((c,idx)=>`<button data-tb-chap="${idx}" class="${tbState.done[c.id]?'is-done':''}" aria-current="${idx===chIdx}">第 ${c.num} 章${tbState.done[c.id]?' ✓':''}</button>`).join('')}
+        </div>
+      </section>
+      <section class="glass-card lab-box">
+        <div class="lab-head">
+          <div>
+            <small style="color:#047857;font-weight:600">第 ${ch.num} / ${activeBook.chapters.length} 章 · ${escapeHtml(ch.id)}</small>
+            <h3 style="margin-top:2px">${escapeHtml(ch.title)}</h3>
+          </div>
+          <button data-tb-done="${escapeHtml(ch.id)}" class="${isDone?'quiz-draw-btn':''}">${isDone?'✓ 已学会本章（点击取消）':'✓ 标记本章已学会'}</button>
+        </div>
+
+        <div class="tb-block tb-block-one">
+          <span class="tb-block-label">🎯 一句话大白话核心</span>
+          <p>${escapeHtml(ch.oneLiner)}</p>
+        </div>
+        <div class="tb-block tb-block-analogy">
+          <span class="tb-block-label">💡 生活化秒懂比喻</span>
+          <p>${escapeHtml(ch.analogy)}</p>
+        </div>
+        <div class="tb-block tb-block-core">
+          <span class="tb-block-label">📐 核心原理与公式人话拆解</span>
+          <p>${escapeHtml(ch.coreExplain)}</p>
+        </div>
+        <div class="tb-block tb-block-live">
+          <span class="tb-block-label">📈 期货 / 期权实盘怎么用</span>
+          <p>${escapeHtml(ch.liveExample)}</p>
+        </div>
+        <div class="tb-block tb-block-pitfall">
+          <span class="tb-block-label">⚠️ 新手最容易搞混的坑</span>
+          <p>${escapeHtml(ch.pitfall)}</p>
+        </div>
+
+        <div class="tb-check-card">
+          <h5>✅ 10 秒自测：检验你是否真听懂了</h5>
+          <p style="margin:0;color:#144434">${escapeHtml(ch.checkQ)}</p>
+          <details>
+            <summary>展开核对解析与答案</summary>
+            <div class="lab-formula" style="margin-top:8px"><p style="margin:0">${escapeHtml(ch.checkA)}</p></div>
+          </details>
+        </div>
+
+        <div class="essay-draft-wrap">
+          <div style="font-size:13px;font-weight:600;color:#164a38;margin-bottom:5px">📝 我的本章学习笔记 / 顿悟（自动保存在本地浏览器）</div>
+          <textarea class="essay-textarea" data-tb-note="${escapeHtml(ch.id)}" rows="3" placeholder="用自己的话复述一遍这一章的核心，或者记下准备如何用到自己明天的复盘里…">${escapeHtml(myNote)}</textarea>
+          <div class="essay-draft-meta">
+            <span data-tb-ncount="${escapeHtml(ch.id)}">${myNote.trim()?`已自动保存 · ${myNote.trim().length} 字`:'费曼学习法：写下 2 句你自己的理解记得最牢'}</span>
+          </div>
+        </div>
+
+        <div class="lab-head" style="margin-top:14px">
+          <button data-tb-chap="${chIdx-1}" ${hasPrev?'':'disabled'}>← 上一章</button>
+          <div class="quiz-banner-actions">
+            ${hasNext
+              ?`<button data-tb-done-next="${escapeHtml(ch.id)}" data-next-chap="${chIdx+1}" class="quiz-draw-btn">✓ 学会了，进入第 ${chIdx+2} 章 →</button>`
+              :(nextBook
+                ?`<button data-tb-done-book="${escapeHtml(ch.id)}" data-next-book="${escapeHtml(nextBook.id)}" class="quiz-draw-btn">🎉 学完本书，开启《${escapeHtml(nextBook.id)}》→</button>`
+                :`<button data-tb-done="${escapeHtml(ch.id)}" class="quiz-draw-btn">🏆 恭喜学完全部教材！</button>`)}
+          </div>
+        </div>
+      </section>`;
+      return;
+    }
+
+    // 总览书架视图（12 本经典教材 + 全文跨章检索）
+    const cats=[...new Set(tbBooks.map(b=>b.category))];
+    const term=tbQuery.trim().toLowerCase();
+    const searchEl=host.querySelector('#tbSearch');
+    const keepFocus=searchEl && document.activeElement===searchEl;
+    const selPos=keepFocus?searchEl.selectionStart:null;
+
+    // 找“继续学习”目标（优先上次打开，否则第一本未学完的下一章）
+    let resumeBookId=tbState.lastBook, resumeChapIdx=tbState.lastChap||0;
+    if(!tbBooks.some(b=>b.id===resumeBookId)){
+      outer: for(const b of tbBooks){
+        for(let ci=0;ci<(b.chapters||[]).length;ci++){
+          if(!tbState.done[b.chapters[ci].id]){resumeBookId=b.id;resumeChapIdx=ci;break outer;}
+        }
+      }
+      if(!resumeBookId && tbBooks[0]){resumeBookId=tbBooks[0].id;resumeChapIdx=0;}
+    }
+
+    // 搜索匹配章节
+    const chapterHits=[];
+    if(term){
+      for(const b of tbBooks){
+        if(tbCategory!=='全部' && b.category!==tbCategory)continue;
+        if(tbAuth!=='ALL' && b.authorityType!==tbAuth)continue;
+        (b.chapters||[]).forEach((c,ci)=>{
+          const hay=`${b.id} ${b.title} ${b.originalTitle} ${b.category} ${b.authorityBadge||''} ${b.authorityNote||''} ${c.id} ${c.title} ${c.oneLiner} ${c.analogy} ${c.coreExplain} ${c.liveExample} ${c.pitfall}`.toLowerCase();
+          if(hay.includes(term))chapterHits.push({book:b,chap:c,ci});
+        });
+      }
+    }
+    const filteredBooks=tbBooks.filter(b=>(tbCategory==='全部' || b.category===tbCategory) && (tbAuth==='ALL' || b.authorityType===tbAuth));
+    const authCount=t=>tbBooks.filter(b=>b.authorityType===t).length;
+
+    host.innerHTML=`<section class="glass-card lab-box ws-hero">
+      <div class="lab-head">
+        <div>
+          <h3>📚 华尔街与交易经典教材通俗精讲（${totalBooks||12} 本 · ${totalChaps||72} 章）</h3>
+          <span class="quiz-subline">${tbLoaded?`明确区分「🎓 大学官方教材 / 🏛️ 机构培训标准 / 🔥 实战派名著（非官方）」 · 已学会 ${doneChaps} / ${totalChaps} 章`:'正在加载 12 本经典教材精讲…'}</span>
+        </div>
+        <div class="quiz-banner-actions">
+          ${resumeBookId?`<button data-tb-open="${escapeHtml(resumeBookId)}" data-tb-ochap="${resumeChapIdx}" class="quiz-draw-btn">▶ 继续学习</button>`:''}
+          <button onclick="switchStudyView('wallstreet')">🏛️ 华尔街真题 →</button>
+          <button onclick="switchStudyView('math')">📐 交易计算器 →</button>
+        </div>
+      </div>
+      <p style="margin-bottom:4px">每本书均明确注释「是否为大学/MFE/CFA 官方教材」与适用边界（例如特别注明 Al Brooks 价格行为学属高人气民间实战派体系、非学院或交易所官方教材），把 12 本经典全部拆成大白话互动课。</p>
+      <progress value="${doneChaps}" max="${Math.max(1,totalChaps)}"></progress>
+      <div class="classic-controls">
+        <input id="tbSearch" type="search" value="${escapeHtml(tbQuery)}" placeholder="全书 72 章直搜：Black-Scholes、伊藤引理、IV Crush、凯利、Al Brooks、订单流、倒挂、前景理论…" aria-label="搜索经典教材章节">
+      </div>
+      <div class="lab-tabs">
+        <button data-tbauth="ALL" aria-pressed="${tbAuth==='ALL'}">全部性质 ${totalBooks} 本</button>
+        <button data-tbauth="official" aria-pressed="${tbAuth==='official'}">🎓 大学/MFE 官方教材 ${authCount('official')}</button>
+        <button data-tbauth="institutional" aria-pressed="${tbAuth==='institutional'}">🏛️ 机构/面试标准 ${authCount('institutional')}</button>
+        <button data-tbauth="practitioner" aria-pressed="${tbAuth==='practitioner'}">🔥 实战派名著（非官方） ${authCount('practitioner')}</button>
+      </div>
+      <div class="lab-tabs" style="margin-top:-6px">
+        <button data-tbcat="全部" aria-pressed="${tbCategory==='全部'}">全部领域 ${totalBooks} 本</button>
+        ${cats.map(c=>`<button data-tbcat="${escapeHtml(c)}" aria-pressed="${tbCategory===c}">${escapeHtml(c)} ${tbBooks.filter(b=>b.category===c).length}</button>`).join('')}
+      </div>
+    </section>
+    ${term?`<section class="glass-card lab-box">
+      <div class="lab-head"><h3>🔍 跨教材匹配章节（共 ${chapterHits.length} 章）</h3></div>
+      <div class="classic-list">
+        ${chapterHits.length?chapterHits.map(({book,chap,ci})=>`<div class="tb-search-hit">
+          <div>
+            <b>${escapeHtml(book.id)} · 第 ${chap.num} 章：${escapeHtml(chap.title)} ${tbState.done[chap.id]?'✓':''}</b>
+            <span>${escapeHtml(book.title)} — ${escapeHtml(chap.oneLiner)}</span>
+          </div>
+          <button data-tb-open="${escapeHtml(book.id)}" data-tb-ochap="${ci}" class="quiz-draw-btn" style="flex:none">直达本章 →</button>
+        </div>`).join(''):`<p>没有找到包含“${escapeHtml(tbQuery)}”的章节，试试换一个关键词。</p>`}
+      </div>
+    </section>`:''}
+    <section class="glass-card lab-box">
+      <div class="lab-head"><h3>全部经典教材书单（点击任意一本进入通俗精读）</h3></div>
+      <div class="tb-grid">
+        ${filteredBooks.map(b=>{
+          const bTotal=(b.chapters||[]).length;
+          const bDone=doneTbChapters(b);
+          const nextUn=(b.chapters||[]).findIndex(c=>!tbState.done[c.id]);
+          const startIdx=nextUn>=0?nextUn:0;
+          return `<article class="tb-book-card ${bTotal>0 && bDone===bTotal?'is-complete':''}">
+            <div class="tb-book-top">
+              <span><b>${escapeHtml(b.id)}</b> · ${escapeHtml(b.category)}</span>
+              <span class="fill-kind-chip">${escapeHtml(b.level)}</span>
+            </div>
+            ${b.authorityBadge?`<div><span class="tb-auth-chip tb-auth-${escapeHtml(b.authorityType||'official')}">${escapeHtml(b.authorityBadge)}</span></div>`:''}
+            <h4>${escapeHtml(b.title)}</h4>
+            <p class="tb-book-orig">${escapeHtml(b.originalTitle)}</p>
+            <p class="tb-book-tagline">${escapeHtml(b.tagline)}</p>
+            ${b.authorityNote?`<p class="tb-auth-note tb-auth-${escapeHtml(b.authorityType||'official')}">${escapeHtml(b.authorityNote)}</p>`:''}
+            <p class="tb-book-who">适合：${escapeHtml(b.whoFor)}</p>
+            <div class="tb-book-foot">
+              <progress value="${bDone}" max="${Math.max(1,bTotal)}"></progress>
+              <span>${bDone}/${bTotal} 章</span>
+              <button data-tb-open="${escapeHtml(b.id)}" data-tb-ochap="${startIdx}" class="quiz-draw-btn">${bDone===0?'开始学':bDone===bTotal?'复习':'继续学'}</button>
+            </div>
+          </article>`;
+        }).join('')}
+      </div>
+    </section>`;
+
+    const inp=host.querySelector('#tbSearch');
+    if(inp){
+      inp.oninput=e=>{tbQuery=e.target.value;drawTextbooks()};
+      if(keepFocus){inp.focus({preventScroll:true});if(selPos!==null)inp.setSelectionRange(selPos,selPos);}
+    }
+  }
+
+  function initTextbooks(){
+    drawTextbooks();
+    const host=el('view-study-textbooks');
+    if(!host)return;
+    host.oninput=e=>{
+      const cid=e.target?.dataset?.tbNote;
+      if(!cid)return;
+      tbState.notes[cid]=e.target.value;
+      saveQuizState();
+      const cnt=host.querySelector(`[data-tb-ncount="${cid}"]`);
+      const len=e.target.value.trim().length;
+      if(cnt)cnt.textContent=len?`已自动保存 · ${len} 字`:'费曼学习法：写下 2 句你自己的理解记得最牢';
+    };
+    host.onclick=e=>{
+      const b=e.target.closest('button');
+      if(!b)return;
+      const data=b.dataset;
+      if('tbauth' in data){tbAuth=data.tbauth;drawTextbooks();return}
+      if('tbcat' in data){tbCategory=data.tbcat;drawTextbooks();return}
+      if('tbBack' in data){tbActiveBook='';drawTextbooks();host.scrollIntoView({block:'start'});return}
+      if('tbOpen' in data){
+        tbActiveBook=data.tbOpen;
+        tbActiveChap=+data.tbOchap||0;
+        tbState.lastBook=tbActiveBook;
+        tbState.lastChap=tbActiveChap;
+        saveQuizState();
+        drawTextbooks();
+        host.scrollIntoView({block:'start'});
+        return;
+      }
+      if('tbChap' in data){
+        tbActiveChap=+data.tbChap||0;
+        tbState.lastBook=tbActiveBook;
+        tbState.lastChap=tbActiveChap;
+        saveQuizState();
+        drawTextbooks();
+        host.scrollIntoView({block:'start'});
+        return;
+      }
+      if('tbDone' in data){
+        const cid=data.tbDone;
+        if(tbState.done[cid])delete tbState.done[cid];
+        else tbState.done[cid]=1;
+        saveQuizState();
+        drawTextbooks();
+        return;
+      }
+      if('tbDoneNext' in data){
+        tbState.done[data.tbDoneNext]=1;
+        tbActiveChap=+data.nextChap||0;
+        tbState.lastBook=tbActiveBook;
+        tbState.lastChap=tbActiveChap;
+        saveQuizState();
+        drawTextbooks();
+        host.scrollIntoView({block:'start'});
+        return;
+      }
+      if('tbDoneBook' in data){
+        tbState.done[data.tbDoneBook]=1;
+        tbActiveBook=data.nextBook||'';
+        tbActiveChap=0;
+        tbState.lastBook=tbActiveBook;
+        tbState.lastChap=0;
+        saveQuizState();
+        drawTextbooks();
+        host.scrollIntoView({block:'start'});
         return;
       }
     };
@@ -1227,19 +1594,22 @@ const StudyLab = (() => {
     if(!badge || typeof activeStudyView==='undefined')return;
     if(activeStudyView==='quiz')badge.innerText=(allQuestions.length+classicItems.length+fillItems.length+essayItems.length)+' 题';
     else if(activeStudyView==='wallstreet')badge.innerText=wsItems.length+' 题';
+    else if(activeStudyView==='textbooks')badge.innerText=(tbBooks.length||12)+' 本 · '+(totalTbChapters()||72)+' 章';
   }
 
   async function loadFullQuizBank(){
     try{
-      const [res1,res2,res3,res4,res5]=await Promise.all([
+      const [res1,res2,res3,res4,res5,res6]=await Promise.all([
         fetch('./data/quiz-1000.json?v=20261223v1').catch(()=>null),
         fetch('./data/quiz-333.json?v=20261223v1').catch(()=>null),
         fetch('./data/quiz-fill-100.json?v=20261224v1').catch(()=>null),
         fetch('./data/quiz-essay-60.json?v=20261224v1').catch(()=>null),
-        fetch('./data/wallstreet-100.json?v=20261224v1').catch(()=>null)
+        fetch('./data/wallstreet-100.json?v=20261224v2').catch(()=>null),
+        fetch('./data/textbooks-12.json?v=20261224v1').catch(()=>null)
       ]);
       let quizUpdated=false;
       let wsUpdated=false;
+      let tbUpdated=false;
       if(res1 && res1.ok){
         const bank=await res1.json();
         if(Array.isArray(bank) && bank.length>=allQuestions.length){
@@ -1283,9 +1653,18 @@ const StudyLab = (() => {
           quizUpdated=true;
         }
       }
+      if(res6 && res6.ok){
+        const tdata=await res6.json();
+        if(Array.isArray(tdata) && tdata.length){
+          tbBooks=tdata;
+          tbLoaded=true;
+          tbUpdated=true;
+        }
+      }
       if(quizUpdated)drawQuiz();
       if(wsUpdated)drawWallstreet();
-      if(quizUpdated || wsUpdated)updateStudyBadges();
+      if(tbUpdated)drawTextbooks();
+      if(quizUpdated || wsUpdated || tbUpdated)updateStudyBadges();
     }catch{}
   }
 
@@ -1518,6 +1897,7 @@ const StudyLab = (() => {
     initMath();
     initQuiz();
     initWallstreet();
+    initTextbooks();
     el('paperTopic').innerHTML='<option value="">全部主题</option>'+Object.keys(topicGroups).map(t=>`<option>${t}</option>`).join('');
     if(el('paperYear'))el('paperYear').onchange=renderDirectory;
     el('paperMonth').onchange=el('paperTopic').onchange=renderDirectory;
@@ -1528,7 +1908,7 @@ const StudyLab = (() => {
   }
   function route(){
     const hash=location.hash.slice(1);
-    if(!['quiz','wallstreet','math','champions','papers','notes','arsenal','factors','bookshelf','backtests','thoughts','announcements'].includes(hash))return;
+    if(!['quiz','wallstreet','textbooks','math','champions','papers','notes','arsenal','factors','bookshelf','backtests','thoughts','announcements'].includes(hash))return;
     if(hash==='arsenal' && typeof Playbook==='undefined')return;
     if(hash==='factors' && typeof Factors==='undefined')return;
     if(hash==='bookshelf' && typeof Bookshelf==='undefined')return;
@@ -1540,5 +1920,5 @@ const StudyLab = (() => {
     enterSection('study');
     if(hash==='papers' && typeof hasChampionReturnContext==='function' ? !hasChampionReturnContext() : hash==='papers')el('paperDirectory').open=true;
   }
-  return {init,renderDirectory,route,openPaper,drawRandom100,gradeFill,contract:symbol=>contracts[symbol],lessonCount:lessons.length,get questionCount(){return allQuestions.length+classicItems.length+fillItems.length+essayItems.length},get wallstreetCount(){return wsItems.length}};
+  return {init,renderDirectory,route,openPaper,drawRandom100,gradeFill,contract:symbol=>contracts[symbol],lessonCount:lessons.length,get questionCount(){return allQuestions.length+classicItems.length+fillItems.length+essayItems.length},get wallstreetCount(){return wsItems.length},get textbookCount(){return tbBooks.length},get textbookSummary(){return (tbBooks.length||12)+' 本 · '+(totalTbChapters()||72)+' 章'}};
 })();

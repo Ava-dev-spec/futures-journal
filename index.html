@@ -670,12 +670,12 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/study.css?v=20261224-6">
+  <link rel="stylesheet" href="./assets/study.css?v=20261224-7">
   <link rel="stylesheet" href="./assets/playbook.css?v=20261222-2">
   <link rel="stylesheet" href="./assets/bookshelf.css?v=20261223-7">
   <link rel="stylesheet" href="./assets/library.css?v=20261223-8">
   <link rel="stylesheet" href="./assets/announcements.css?v=20261223-1">
-  <script src="./assets/study.js?v=20261224-8" defer></script>
+  <script src="./assets/study.js?v=20261224-10" defer></script>
   <script src="./assets/bookshelf.js?v=20261223-7" defer></script>
   <script src="./assets/library-sync.js?v=20261223-8" defer></script>
   <script src="./assets/library.js?v=20261223-8" defer></script>
@@ -851,6 +851,10 @@
           <button onclick="switchStudyView('wallstreet')" id="nav-study-wallstreet" class="study-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-200 hover:bg-emerald-950/40 transition-all">
             <i class="fa-solid fa-chess-knight w-5"></i>
             <span>华尔街金融急转弯</span>
+          </button>
+          <button onclick="switchStudyView('textbooks')" id="nav-study-textbooks" class="study-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-200 hover:bg-emerald-950/40 transition-all">
+            <i class="fa-solid fa-book-open-reader w-5"></i>
+            <span>经典教材精讲</span>
           </button>
           <button onclick="switchStudyView('arsenal')" id="nav-study-arsenal" class="study-nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-200 hover:bg-emerald-950/40 transition-all">
             <i class="fa-solid fa-toolbox w-5"></i>
@@ -1534,6 +1538,7 @@
       <section id="view-study-math" class="hidden space-y-5 max-w-5xl mx-auto"></section>
       <section id="view-study-quiz" class="hidden space-y-5 max-w-4xl mx-auto"></section>
       <section id="view-study-wallstreet" class="hidden space-y-5 max-w-4xl mx-auto"></section>
+      <section id="view-study-textbooks" class="hidden space-y-5 max-w-5xl mx-auto"></section>
       <section id="view-study-arsenal" class="hidden space-y-5 max-w-6xl mx-auto"></section>
       <section id="view-study-factors" class="hidden space-y-5 max-w-6xl mx-auto"></section>
       <section id="view-study-bookshelf" class="hidden bk-library max-w-6xl mx-auto"></section>
@@ -2219,7 +2224,7 @@
         if (typeof Playbook !== 'undefined') Playbook.init();
         if (typeof Factors !== 'undefined') Factors.init();
       } else {
-        for (const id of ['nav-study-math','nav-study-quiz','nav-study-wallstreet','nav-study-arsenal','nav-study-factors']) document.getElementById(id).hidden = true;
+        for (const id of ['nav-study-math','nav-study-quiz','nav-study-wallstreet','nav-study-textbooks','nav-study-arsenal','nav-study-factors']) document.getElementById(id).hidden = true;
       }
       if (typeof Playbook === 'undefined') document.getElementById('nav-study-arsenal').hidden = true;
       if (typeof Factors === 'undefined') document.getElementById('nav-study-factors').hidden = true;
@@ -2486,7 +2491,7 @@
 
     // 返回首页三圆按钮页
     function returnToLanding() {
-      if (['#math','#quiz','#wallstreet','#arsenal','#factors','#bookshelf','#backtests','#thoughts','#announcements','#champions','#papers','#notes'].includes(location.hash)) {
+      if (['#math','#quiz','#wallstreet','#textbooks','#arsenal','#factors','#bookshelf','#backtests','#thoughts','#announcements','#champions','#papers','#notes'].includes(location.hash)) {
         history.replaceState(null, '', location.pathname + location.search);
       }
       document.body.classList.remove('study-theme', 'forecast-theme');
@@ -2520,7 +2525,7 @@
       const proBadge = document.getElementById('sidebarProBadge');
 
       // 先隐藏全部视图与侧边栏分组
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-wallstreet', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts', 'study-announcements'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-wallstreet', 'study-textbooks', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts', 'study-announcements'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -2571,7 +2576,7 @@
 
     function switchView(viewName) {
       activeReviewView = viewName;
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-wallstreet', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts', 'study-announcements'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-wallstreet', 'study-textbooks', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts', 'study-announcements'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -2607,7 +2612,7 @@
 
     function switchForecastView(viewName) {
       activeForecastView = viewName;
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-wallstreet', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts', 'study-announcements'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-wallstreet', 'study-textbooks', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts', 'study-announcements'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
@@ -2638,7 +2643,7 @@
       }
       activeStudyView = viewName;
       if (viewName === 'bookshelf' && typeof Bookshelf !== 'undefined') Bookshelf.warm();
-      document.getElementById('studySidebarFilters').hidden = ['math','quiz','wallstreet','champions','arsenal','factors','bookshelf','backtests','thoughts','announcements'].includes(viewName);
+      document.getElementById('studySidebarFilters').hidden = ['math','quiz','wallstreet','textbooks','champions','arsenal','factors','bookshelf','backtests','thoughts','announcements'].includes(viewName);
       if (viewName === 'champions') {
         if (!championPendingRestore) prepareChampionRestore(!!championReturnContext);
       } else {
@@ -2648,9 +2653,9 @@
         document.getElementById('sidebarNav').classList.add('hidden');
         if (viewName !== 'champions') window.scrollTo(0,0);
       }
-      const link = { math:'#math', quiz:'#quiz', wallstreet:'#wallstreet', arsenal:'#arsenal', factors:'#factors', bookshelf:'#bookshelf', backtests:'#backtests', thoughts:'#thoughts', announcements:'#announcements', champions:'#champions', calendar:'#papers', notes:'#notes' }[viewName] || '';
-      const hasStudyHash = ['#math','#quiz','#wallstreet','#arsenal','#factors','#bookshelf','#backtests','#thoughts','#announcements','#champions','#papers','#notes'].includes(location.hash);
-      const enteringLibrary = !location.hash && ['wallstreet','arsenal','factors','bookshelf','backtests','thoughts','announcements','notes'].includes(viewName);
+      const link = { math:'#math', quiz:'#quiz', wallstreet:'#wallstreet', textbooks:'#textbooks', arsenal:'#arsenal', factors:'#factors', bookshelf:'#bookshelf', backtests:'#backtests', thoughts:'#thoughts', announcements:'#announcements', champions:'#champions', calendar:'#papers', notes:'#notes' }[viewName] || '';
+      const hasStudyHash = ['#math','#quiz','#wallstreet','#textbooks','#arsenal','#factors','#bookshelf','#backtests','#thoughts','#announcements','#champions','#papers','#notes'].includes(location.hash);
+      const enteringLibrary = !location.hash && ['wallstreet','textbooks','arsenal','factors','bookshelf','backtests','thoughts','announcements','notes'].includes(viewName);
       if ((hasStudyHash || enteringLibrary || opts.pushHistory) && location.hash !== link) {
         if (opts.pushHistory) {
           history.pushState(null, '', location.pathname + location.search + link);
@@ -2658,11 +2663,11 @@
           history.replaceState(null, '', location.pathname + location.search + link);
         }
       }
-      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-wallstreet', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts', 'study-announcements'].forEach(v => {
+      ['calendar', 'timeline', 'dashboard', 'rules', 'forecast-calendar', 'forecast-list', 'study-calendar', 'study-notes', 'study-tasks', 'study-champions', 'study-math', 'study-quiz', 'study-wallstreet', 'study-textbooks', 'study-arsenal', 'study-factors', 'study-bookshelf', 'study-backtests', 'study-thoughts', 'study-announcements'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
-      ['calendar', 'notes', 'tasks', 'champions', 'math', 'quiz', 'wallstreet', 'arsenal', 'factors', 'bookshelf', 'backtests', 'thoughts', 'announcements'].forEach(v => {
+      ['calendar', 'notes', 'tasks', 'champions', 'math', 'quiz', 'wallstreet', 'textbooks', 'arsenal', 'factors', 'bookshelf', 'backtests', 'thoughts', 'announcements'].forEach(v => {
         const navEl = document.getElementById(`nav-study-${v}`);
         if (navEl) {
           navEl.classList.remove('text-emerald-400', 'bg-emerald-600/15', 'border', 'border-emerald-500/30');
@@ -2682,7 +2687,7 @@
         calendar: '学习日历',
         notes: '全部学习笔记',
         tasks: '待学清单',
-        champions: '实盘冠军分享', math: '交易数学知识', quiz: '交易脑筋急转弯', wallstreet: '华尔街金融急转弯',
+        champions: '实盘冠军分享', math: '交易数学知识', quiz: '交易脑筋急转弯', wallstreet: '华尔街金融急转弯', textbooks: '经典教材精讲',
         arsenal: '策略武器库', factors: '主流量化因子大全',
         bookshelf: '书架', backtests: '量化回测', thoughts: '自己的一些思绪碎碎念', announcements: '每日公告'
       };
@@ -3721,6 +3726,7 @@
         if (activeStudyView === 'math') badge.innerText = StudyLab.lessonCount + ' 节';
         else if (activeStudyView === 'quiz') badge.innerText = StudyLab.questionCount + ' 题';
         else if (activeStudyView === 'wallstreet') badge.innerText = StudyLab.wallstreetCount + ' 题';
+        else if (activeStudyView === 'textbooks') badge.innerText = StudyLab.textbookSummary;
         else if (activeStudyView === 'arsenal') badge.innerText = Playbook.count + ' 套';
         else if (activeStudyView === 'factors') badge.innerText = Factors.count + ' 个';
         else if (activeStudyView === 'bookshelf') badge.innerText = Bookshelf.count + ' 本';
