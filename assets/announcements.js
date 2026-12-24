@@ -68,7 +68,9 @@ const DailyAnnouncements = (() => {
   }
 
   function saveCfg(cfg) {
-    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    try {
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    } catch {}
   }
 
   function loadIndexCache() {
@@ -360,7 +362,9 @@ const DailyAnnouncements = (() => {
       q: parts.join(' and '),
       fields: 'files(id,name,modifiedTime)',
       orderBy: 'modifiedTime desc',
-      pageSize: 10
+      pageSize: 10,
+      supportsAllDrives: true,
+      includeItemsFromAllDrives: true
     }, token);
     return data.files?.[0]?.id || '';
   }
@@ -408,7 +412,9 @@ const DailyAnnouncements = (() => {
         fields: 'nextPageToken,files(id,name,size,modifiedTime,createdTime,mimeType,md5Checksum)',
         orderBy: 'modifiedTime desc',
         pageSize: 100,
-        pageToken
+        pageToken,
+        supportsAllDrives: true,
+        includeItemsFromAllDrives: true
       }, token);
       if (Array.isArray(data.files)) files.push(...data.files);
       pageToken = data.nextPageToken || '';
@@ -453,16 +459,27 @@ const DailyAnnouncements = (() => {
       token = await requestAccessToken(cfg.clientId, '');
     }
 
-    const res = await fetch(`${DRIVE_API}/${encodeURIComponent(file.id)}?alt=media`, {
+    let res = await fetch(`${DRIVE_API}/${encodeURIComponent(file.id)}?alt=media&supportsAllDrives=true`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store'
     });
     if (res.status === 401) {
       clearSessionToken();
-      throw new Error('Google 授权已过期，请点击「立即同步」后重试打开');
+      if (interactive) {
+        token = await requestAccessToken(cfg.clientId, '');
+        res = await fetch(`${DRIVE_API}/${encodeURIComponent(file.id)}?alt=media&supportsAllDrives=true`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store'
+        });
+      }
+      if (res.status === 401) {
+        clearSessionToken();
+        throw new Error('Google 授权已过期，请点击「立即同步」后重试打开');
+      }
     }
     if (!res.ok) throw new Error(`下载 PDF 失败 (${res.status})`);
     const rawBlob = await res.blob();
+    if (!rawBlob || rawBlob.size === 0) throw new Error('下载到的 PDF 文件为空，请稍后重试');
     const pdfBlob = rawBlob.type === 'application/pdf' ? rawBlob : new Blob([rawBlob], { type: 'application/pdf' });
     await writeCachedPdf(file, pdfBlob);
     return pdfBlob;
@@ -525,7 +542,7 @@ const DailyAnnouncements = (() => {
     try {
       const blob = await fetchPdfBlob(file, true);
       if (typeof Bookshelf !== 'undefined' && typeof Bookshelf.openLocal === 'function') {
-        Bookshelf.openLocal({ id: 'announcement-' + file.id, name: file.name }, blob);
+        Bookshelf.openLocal({ id: 'announcement-' + file.id, name: file.name, backLabel: '返回公告' }, blob);
         setStatus(`已加载「${file.name}」（本机已缓存，下次秒开）`, 'ok');
       } else {
         const url = URL.createObjectURL(blob);
@@ -910,7 +927,7 @@ const DailyAnnouncements = (() => {
     document.body.appendChild(dialogEl);
 
     rootEl.onclick = e => {
-      const modeBtn = e.target.closest('[data-mode]');
+      const modeBtn = e.target.closest('.ann-tabs button[data-mode]');
       if (modeBtn) {
         viewMode = modeBtn.dataset.mode;
         render();

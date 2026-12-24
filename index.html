@@ -676,10 +676,10 @@
   <link rel="stylesheet" href="./assets/library.css?v=20261223-8">
   <link rel="stylesheet" href="./assets/announcements.css?v=20261223-1">
   <script src="./assets/study.js?v=20261224-11" defer></script>
-  <script src="./assets/bookshelf.js?v=20261223-7" defer></script>
+  <script src="./assets/bookshelf.js?v=20261224-8" defer></script>
   <script src="./assets/library-sync.js?v=20261223-8" defer></script>
   <script src="./assets/library.js?v=20261223-8" defer></script>
-  <script src="./assets/announcements.js?v=20261223-1" defer></script>
+  <script src="./assets/announcements.js?v=20261224-2" defer></script>
   <script src="./assets/playbook.js?v=20261223-3" defer></script>
   <script src="./assets/factors.js?v=20261222-2" defer></script>
 </head>
@@ -2214,6 +2214,285 @@
     let cloudSyncTimer = null;
     let cloudSyncBusy = false;
 
+    // ==================== 大容量 IndexedDB 持久化层（突破手机端 localStorage 5MB 上限） ====================
+    const JournalDB = (() => {
+      const DB_NAME = 'tradelog_journal_store_v1';
+      const STORE = 'kv';
+      let dbPromise = null;
+      let available = typeof indexedDB !== 'undefined';
+
+      function open() {
+        if (!available) return Promise.reject(new Error('IndexedDB unavailable'));
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              if (!req.result.objectStoreNames.contains(STORE)) {
+                req.result.createObjectStore(STORE);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => {
+              available = false;
+              dbPromise = null;
+              reject(req.error);
+            };
+          } catch (err) {
+            available = false;
+            dbPromise = null;
+            reject(err);
+          }
+        });
+        return dbPromise;
+      }
+
+      async function get(key) {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, 'readonly');
+          const req = tx.objectStore(STORE).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function getAll() {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, 'readonly');
+          const store = tx.objectStore(STORE);
+          const result = {};
+          const req = store.openCursor();
+          req.onsuccess = e => {
+            const cursor = e.target.result;
+            if (cursor) {
+              result[cursor.key] = cursor.value;
+              cursor.continue();
+            } else {
+              resolve(result);
+            }
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function set(key, value) {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(value, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = tx.onabort = () => reject(tx.error);
+        });
+      }
+
+      async function remove(key) {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = tx.onabort = () => reject(tx.error);
+        });
+      }
+
+      async function has(key) {
+        try {
+          const val = await get(key);
+          return val !== undefined && val !== null;
+        } catch {
+          return false;
+        }
+      }
+
+      return { open, get, getAll, set, remove, has, isAvailable: () => available };
+    })();
+
+    const IDB_KEYS_META = 'tradelog_idb_keys_v1';
+    const LS_SOFT_MAX_CHARS = 600000; // 单个 key 超过 ~1.2MB UTF-16 时优先仅存 IndexedDB，避免挤爆手机 5MB localStorage
+    let localUpdatedAtMem = 0;
+    let journalStorageAlertShown = false;
+
+    function getIdbTrackedKeys() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(IDB_KEYS_META) || '[]');
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function markIdbTrackedKey(key, inIdbOnly) {
+      try {
+        const set = getIdbTrackedKeys();
+        if (inIdbOnly) set.add(key);
+        else set.delete(key);
+        localStorage.setItem(IDB_KEYS_META, JSON.stringify([...set]));
+      } catch {}
+    }
+
+    function getLocalUpdatedAt() {
+      const fromLs = parseInt(localStorage.getItem('tradelog_local_updated_at') || '0', 10) || 0;
+      return Math.max(localUpdatedAtMem, fromLs);
+    }
+
+    function setLocalUpdatedAt(ts) {
+      const num = Number(ts) || Date.now();
+      localUpdatedAtMem = num;
+      try {
+        localStorage.setItem('tradelog_local_updated_at', String(num));
+      } catch {}
+      JournalDB.set('tradelog_local_updated_at', num).catch(() => {});
+    }
+
+    function persistJournalKey(key, value) {
+      let json = '';
+      try {
+        json = JSON.stringify(value);
+      } catch {
+        return false;
+      }
+
+      const idbAvailable = JournalDB.isAvailable();
+      let lsSaved = false;
+
+      if (json.length <= LS_SOFT_MAX_CHARS || !idbAvailable) {
+        try {
+          localStorage.setItem(key, json);
+          lsSaved = true;
+          markIdbTrackedKey(key, false);
+        } catch (e) {
+          // 清理旧版占空间的本地同步前快照（已迁移至 IndexedDB）后再重试一次
+          try { localStorage.removeItem('tradelog_pre_sync_backup'); } catch {}
+          if (json.length <= LS_SOFT_MAX_CHARS || !idbAvailable) {
+            try {
+              localStorage.setItem(key, json);
+              lsSaved = true;
+              markIdbTrackedKey(key, false);
+            } catch {}
+          }
+        }
+      }
+
+      if (idbAvailable) {
+        JournalDB.set(key, value).then(() => {
+          if (json.length > LS_SOFT_MAX_CHARS || !lsSaved) {
+            try { localStorage.removeItem(key); } catch {}
+            markIdbTrackedKey(key, true);
+          }
+        }).catch(() => {
+          if (!lsSaved && !journalStorageAlertShown) {
+            journalStorageAlertShown = true;
+            alert('浏览器本地存储空间不足。请先点击左侧「导出备份」保存当前数据，并清理部分旧记录的截图后再试。');
+          }
+        });
+        return true;
+      }
+
+      if (!lsSaved) {
+        if (!journalStorageAlertShown) {
+          journalStorageAlertShown = true;
+          alert('本地存储空间已满（浏览器上限约 5MB）。请先点击左侧「导出备份」保存当前数据，并清理部分旧截图后再试。');
+        }
+        return false;
+      }
+      return true;
+    }
+
+    async function hydrateFromJournalDB() {
+      const keys = [
+        'tradelog_trades',
+        'tradelog_forecasts',
+        'tradelog_study_notes',
+        'tradelog_study_tasks',
+        'tradelog_custom_champions',
+        'tradelog_champion_stars'
+      ];
+      let idbData = null;
+      try {
+        idbData = await JournalDB.getAll();
+      } catch {
+        // IndexedDB 不可用时，保留 localStorage 同步加载的数据，并补齐首次默认种子
+        if (!localStorage.getItem('tradelog_trades')) saveToLocalStorage(true);
+        if (!localStorage.getItem('tradelog_forecasts')) saveForecastData(true);
+        if (!localStorage.getItem('tradelog_study_notes') || !localStorage.getItem('tradelog_study_tasks')) saveStudyData(true);
+        return;
+      }
+
+      // 将旧版存放在 localStorage 的同步前快照迁移进 IndexedDB 并释放 localStorage 空间
+      try {
+        const legacySnap = localStorage.getItem('tradelog_pre_sync_backup');
+        if (legacySnap) {
+          if (!idbData['tradelog_pre_sync_backup']) {
+            await JournalDB.set('tradelog_pre_sync_backup', JSON.parse(legacySnap));
+          }
+          localStorage.removeItem('tradelog_pre_sync_backup');
+        }
+      } catch {
+        try { localStorage.removeItem('tradelog_pre_sync_backup'); } catch {}
+      }
+
+      const lsUpdatedAt = parseInt(localStorage.getItem('tradelog_local_updated_at') || '0', 10) || 0;
+      const idbUpdatedAt = Number(idbData['tradelog_local_updated_at']) || 0;
+      localUpdatedAtMem = Math.max(lsUpdatedAt, idbUpdatedAt);
+      if (localUpdatedAtMem > 0) {
+        if (localUpdatedAtMem !== lsUpdatedAt) {
+          try { localStorage.setItem('tradelog_local_updated_at', String(localUpdatedAtMem)); } catch {}
+        }
+        if (localUpdatedAtMem !== idbUpdatedAt) {
+          JournalDB.set('tradelog_local_updated_at', localUpdatedAtMem).catch(() => {});
+        }
+      }
+
+      const idbTracked = getIdbTrackedKeys();
+      const preferIdb = idbUpdatedAt > 0 && idbUpdatedAt >= lsUpdatedAt;
+      let uiDirty = false;
+
+      const parseLs = (k) => {
+        const raw = localStorage.getItem(k);
+        if (!raw) return { exists: false, rawLen: 0, val: null };
+        try { return { exists: true, rawLen: raw.length, val: JSON.parse(raw) }; }
+        catch { return { exists: false, rawLen: 0, val: null }; }
+      };
+
+      const reconcileArray = async (key, fallback, assignFn) => {
+        const ls = parseLs(key);
+        const hasIdb = Array.isArray(idbData[key]);
+        if (hasIdb && (preferIdb || !ls.exists || idbTracked.has(key))) {
+          assignFn(idbData[key]);
+          uiDirty = true;
+          if (ls.exists && ls.rawLen > LS_SOFT_MAX_CHARS) {
+            try { localStorage.removeItem(key); } catch {}
+            markIdbTrackedKey(key, true);
+          }
+        } else if (ls.exists && Array.isArray(ls.val)) {
+          assignFn(ls.val);
+          await JournalDB.set(key, ls.val).catch(() => {});
+          if (ls.rawLen > LS_SOFT_MAX_CHARS) {
+            try { localStorage.removeItem(key); } catch {}
+            markIdbTrackedKey(key, true);
+          }
+        } else {
+          assignFn(fallback);
+          persistJournalKey(key, fallback);
+        }
+      };
+
+      await reconcileArray('tradelog_trades', INITIAL_TRADES, v => { trades = v; filteredTrades = [...trades]; });
+      await reconcileArray('tradelog_forecasts', INITIAL_FORECASTS, v => { forecasts = v; });
+      await reconcileArray('tradelog_study_notes', INITIAL_STUDY_NOTES, v => { studyNotes = v; });
+      await reconcileArray('tradelog_study_tasks', INITIAL_STUDY_TASKS, v => { studyTasks = v; });
+      await reconcileArray('tradelog_custom_champions', [], v => { customChampions = v; });
+      await reconcileArray('tradelog_champion_stars', [], v => { championStarIds = new Set(v); });
+
+      if (uiDirty) {
+        renderApp();
+        renderForecastModule();
+        renderStudyModule();
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       for (const { value, label = value } of NOTE_CATEGORIES) {
         document.getElementById('studyFilterCategory').add(new Option(label, value));
@@ -2238,17 +2517,19 @@
       renderApp();
       renderForecastModule();
       renderStudyModule();
-      loadRemoteDailyPapers();
-      loadRemoteChampions();
       setupMobileNav();
       setupClipboardAndDrop();
       setupLightboxInteractions();
       setupBackToTopButton();
-      initCloudSync();
       if (typeof StudyLab !== 'undefined') {
         StudyLab.route();
         window.addEventListener('hashchange', StudyLab.route);
       }
+      hydrateFromJournalDB().finally(() => {
+        loadRemoteDailyPapers();
+        loadRemoteChampions();
+        initCloudSync();
+      });
     });
 
     // 加载英语世界实盘验证期货交易员全谱（静态 JSON，不占用浏览器 localStorage 额度）
@@ -2356,7 +2637,6 @@
         }
       } else {
         trades = INITIAL_TRADES;
-        saveToLocalStorage(true);
       }
       filteredTrades = [...trades];
 
@@ -2369,7 +2649,6 @@
         }
       } else {
         forecasts = INITIAL_FORECASTS;
-        saveForecastData(true);
       }
 
       const localNotes = localStorage.getItem('tradelog_study_notes');
@@ -2381,7 +2660,6 @@
         }
       } else {
         studyNotes = INITIAL_STUDY_NOTES;
-        saveStudyData(true);
       }
 
       const localTasks = localStorage.getItem('tradelog_study_tasks');
@@ -2393,7 +2671,6 @@
         }
       } else {
         studyTasks = INITIAL_STUDY_TASKS;
-        saveStudyData(true);
       }
 
       const localCustomChamps = localStorage.getItem('tradelog_custom_champions');
@@ -2420,54 +2697,44 @@
     }
 
     function markLocalDataModified() {
-      localStorage.setItem('tradelog_local_updated_at', String(Date.now()));
+      setLocalUpdatedAt(Date.now());
       scheduleCloudPush();
     }
 
     function saveChampionData(skipCloud = false) {
-      try {
-        localStorage.setItem('tradelog_custom_champions', JSON.stringify(customChampions));
-        localStorage.setItem('tradelog_champion_stars', JSON.stringify(Array.from(championStarIds)));
+      const ok1 = persistJournalKey('tradelog_custom_champions', customChampions);
+      const ok2 = persistJournalKey('tradelog_champion_stars', Array.from(championStarIds));
+      if (ok1 && ok2) {
         if (!skipCloud) markLocalDataModified();
         return true;
-      } catch (e) {
-        alert('本地存储空间已满，请先导出备份。');
-        return false;
       }
+      return false;
     }
 
     function saveToLocalStorage(skipCloud = false) {
-      try {
-        localStorage.setItem('tradelog_trades', JSON.stringify(trades));
+      if (persistJournalKey('tradelog_trades', trades)) {
         if (!skipCloud) markLocalDataModified();
         return true;
-      } catch (e) {
-        alert('本地存储空间已满（浏览器上限约 5MB）。请先点击左侧「导出备份」保存当前数据，并删除部分旧记录的截图后再试。');
-        return false;
       }
+      return false;
     }
 
     function saveForecastData(skipCloud = false) {
-      try {
-        localStorage.setItem('tradelog_forecasts', JSON.stringify(forecasts));
+      if (persistJournalKey('tradelog_forecasts', forecasts)) {
         if (!skipCloud) markLocalDataModified();
         return true;
-      } catch (e) {
-        alert('本地存储空间已满（浏览器上限约 5MB）。请先点击左侧「导出备份」保存当前数据，并清理部分旧截图后再试。');
-        return false;
       }
+      return false;
     }
 
     function saveStudyData(skipCloud = false) {
-      try {
-        localStorage.setItem('tradelog_study_notes', JSON.stringify(studyNotes));
-        localStorage.setItem('tradelog_study_tasks', JSON.stringify(studyTasks));
+      const ok1 = persistJournalKey('tradelog_study_notes', studyNotes);
+      const ok2 = persistJournalKey('tradelog_study_tasks', studyTasks);
+      if (ok1 && ok2) {
         if (!skipCloud) markLocalDataModified();
         return true;
-      } catch (e) {
-        alert('本地存储空间已满（浏览器上限约 5MB）。请先点击左侧「导出备份」保存当前数据，并清理部分旧截图后再试。');
-        return false;
       }
+      return false;
     }
 
     // 进入指定主板块（从首页三圆进入复盘 / 预测 / 学习）
@@ -5413,7 +5680,14 @@
 
     function saveCloudConfig(cfg) {
       const previous=getCloudConfig();
-      localStorage.setItem('tradelog_cloud_config', JSON.stringify(cfg));
+      try {
+        localStorage.setItem('tradelog_cloud_config', JSON.stringify(cfg));
+      } catch {
+        try {
+          localStorage.removeItem('tradelog_pre_sync_backup');
+          localStorage.setItem('tradelog_cloud_config', JSON.stringify(cfg));
+        } catch {}
+      }
       if(typeof LibrarySync!=='undefined'&&cfg.gistId&&previous.gistId!==cfg.gistId)LibrarySync.schedule(0);
     }
 
@@ -5476,8 +5750,14 @@
       const statusBox = document.getElementById('cloudSyncModalStatusBox');
 
       if (btnRestore) {
-        if (localStorage.getItem('tradelog_pre_sync_backup')) btnRestore.classList.remove('hidden');
-        else btnRestore.classList.add('hidden');
+        btnRestore.classList.add('hidden');
+        if (localStorage.getItem('tradelog_pre_sync_backup')) {
+          btnRestore.classList.remove('hidden');
+        } else {
+          JournalDB.has('tradelog_pre_sync_backup').then(exists => {
+            if (exists) btnRestore.classList.remove('hidden');
+          }).catch(() => {});
+        }
       }
 
       if (cfg.token) {
@@ -5520,7 +5800,7 @@
     }
 
     function buildCloudPayload() {
-      const updatedAt = parseInt(localStorage.getItem('tradelog_local_updated_at') || '0', 10) || Date.now();
+      const updatedAt = getLocalUpdatedAt() || Date.now();
       return {
         version: 5,
         updatedAt,
@@ -5534,24 +5814,30 @@
     }
 
     function savePreSyncSnapshot() {
-      try {
-        localStorage.setItem('tradelog_pre_sync_backup', JSON.stringify(buildCloudPayload()));
-      } catch (e) {
-        // 存储接近上限时忽略快照
-      }
+      // 同步前快照统一存入 IndexedDB，不再占用 localStorage 的 5MB 空间
+      JournalDB.set('tradelog_pre_sync_backup', buildCloudPayload()).catch(() => {});
+      try { localStorage.removeItem('tradelog_pre_sync_backup'); } catch {}
     }
 
-    function restorePreSyncSnapshot() {
-      const raw = localStorage.getItem('tradelog_pre_sync_backup');
-      if (!raw) {
+    async function restorePreSyncSnapshot() {
+      let snap = null;
+      try {
+        snap = await JournalDB.get('tradelog_pre_sync_backup');
+      } catch {}
+      if (!snap) {
+        const raw = localStorage.getItem('tradelog_pre_sync_backup');
+        if (raw) {
+          try { snap = JSON.parse(raw); } catch {}
+        }
+      }
+      if (!snap) {
         alert('本机暂无可恢复的同步前快照。');
         return;
       }
       if (!confirm('确定要恢复到上次从云端拉取前的本机数据吗？（恢复后可点击「上传本机」覆盖云端）')) return;
       try {
-        const snap = JSON.parse(raw);
         applyCloudPayload(snap, true);
-        localStorage.setItem('tradelog_local_updated_at', String(Date.now()));
+        setLocalUpdatedAt(Date.now());
         alert(`已恢复同步前本机数据：${trades.length} 笔复盘、${forecasts.length} 篇预测！如需覆盖云端，请点击「上传本机」。`);
       } catch (e) {
         alert('快照解析失败。');
@@ -5573,7 +5859,7 @@
       saveStudyData(true);
       saveChampionData(true);
       if (payload.updatedAt) {
-        localStorage.setItem('tradelog_local_updated_at', String(payload.updatedAt));
+        setLocalUpdatedAt(payload.updatedAt);
       }
       applyFilters();
       renderForecastModule();
@@ -5653,14 +5939,14 @@
       updateCloudSyncUI('syncing', '云端同步中...');
       try {
         const gist = await findExistingCloudGist(cfg.token, cfg.gistId);
-        const localUpdatedAt = parseInt(localStorage.getItem('tradelog_local_updated_at') || '0', 10);
+        const localUpdatedAt = getLocalUpdatedAt();
 
         if (!gist) {
           const payload = buildCloudPayload();
           const created = await writeCloudGist(cfg.token, '', payload);
           const now = Date.now();
           saveCloudConfig({ token: cfg.token, gistId: created.id, lastSyncAt: now });
-          localStorage.setItem('tradelog_local_updated_at', String(payload.updatedAt));
+          setLocalUpdatedAt(payload.updatedAt);
           updateCloudSyncUI('ok', `已自动同步 ${formatSyncClock(now)}`);
           return;
         }
@@ -5683,7 +5969,7 @@
             saveCloudConfig({ token: cfg.token, gistId: gist.id, lastSyncAt: now });
             updateCloudSyncUI('ok', `已拉取云端 ${formatSyncClock(now)}`);
           } else {
-            localStorage.setItem('tradelog_local_updated_at', String(now));
+            setLocalUpdatedAt(now);
             const payload = buildCloudPayload();
             payload.updatedAt = now;
             await writeCloudGist(cfg.token, gist.id, payload);
@@ -5739,7 +6025,7 @@
           if (existing) gistId = existing.id;
         }
         const now = Date.now();
-        localStorage.setItem('tradelog_local_updated_at', String(now));
+        setLocalUpdatedAt(now);
         const payload = buildCloudPayload();
         payload.updatedAt = now;
         const saved = await writeCloudGist(cfg.token, gistId, payload);
