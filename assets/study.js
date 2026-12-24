@@ -1089,12 +1089,71 @@ const StudyLab = (() => {
       const curBookIdx=tbBooks.findIndex(b=>b.id===activeBook.id);
       const nextBook=curBookIdx>=0 && curBookIdx<tbBooks.length-1?tbBooks[curBookIdx+1]:null;
 
+      // 按篇分组目录（兼容 6 章简版和 24 章全书完整版）
+      const hasParts=activeBook.chapters.some(c=>!!c.part);
+      let navHtml='';
+      if(hasParts){
+        const partOrder=[];
+        const partMap=new Map();
+        activeBook.chapters.forEach((c,idx)=>{
+          const pname=c.part||'正文章节';
+          if(!partMap.has(pname)){partMap.set(pname,[]);partOrder.push(pname);}
+          partMap.get(pname).push({c,idx});
+        });
+        const curPart=ch.part||partOrder[0];
+        const curGroup=partMap.get(curPart)||[];
+        navHtml=`<div class="tb-part-bar">
+          <div class="tb-part-cur">当前篇章：<b>${escapeHtml(curPart)}</b>（本篇 ${curGroup.length} 章 · 全书 ${activeBook.chapters.length} 章）</div>
+          <div class="tb-chapter-pills">
+            ${curGroup.map(({c,idx})=>`<button data-tb-chap="${idx}" class="${tbState.done[c.id]?'is-done':''}" aria-current="${idx===chIdx}">第 ${c.num} 章${tbState.done[c.id]?' ✓':''}</button>`).join('')}
+          </div>
+          <details class="tb-syllabus">
+            <summary>📖 展开全书完整目录（${partOrder.length} 大篇 · 共 ${activeBook.chapters.length} 章）</summary>
+            <div class="tb-syllabus-body">
+              ${partOrder.map(pn=>{
+                const items=partMap.get(pn);
+                const pDone=items.filter(({c})=>!!tbState.done[c.id]).length;
+                return `<div class="tb-syl-group">
+                  <div class="tb-syl-head"><b>${escapeHtml(pn)}</b><span>${pDone}/${items.length} 章</span></div>
+                  <div class="tb-syl-list">
+                    ${items.map(({c,idx})=>`<button data-tb-chap="${idx}" class="${tbState.done[c.id]?'is-done':''}" aria-current="${idx===chIdx}"><span>第 ${String(c.num).padStart(2,'0')} 章${tbState.done[c.id]?' ✓':''}</span><em>${escapeHtml(c.title)}</em>${c.hullRef?`<small>${escapeHtml(c.hullRef)}</small>`:''}</button>`).join('')}
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </details>
+        </div>`;
+      }else{
+        navHtml=`<div class="tb-chapter-pills">
+          ${activeBook.chapters.map((c,idx)=>`<button data-tb-chap="${idx}" class="${tbState.done[c.id]?'is-done':''}" aria-current="${idx===chIdx}">第 ${c.num} 章${tbState.done[c.id]?' ✓':''}</button>`).join('')}
+        </div>`;
+      }
+
+      const formulasHtml=Array.isArray(ch.formulas) && ch.formulas.length
+        ?`<div class="tb-block tb-block-formulas">
+          <span class="tb-block-label">🧾 本章核心公式人话词典（${ch.formulas.length} 条）</span>
+          <div class="tb-formula-list">
+            ${ch.formulas.map(f=>`<div class="tb-formula-item"><code>${escapeHtml(f.expr)}</code><span>${escapeHtml(f.plain)}</span></div>`).join('')}
+          </div>
+        </div>`:'';
+
+      const workedHtml=ch.workedExample
+        ?`<div class="tb-block tb-block-worked">
+          <span class="tb-block-label">🧮 完整手算例题（跟着数字算一遍彻底学会）</span>
+          <p>${escapeHtml(ch.workedExample)}</p>
+        </div>`:'';
+
+      const exList=Array.isArray(ch.exercises) && ch.exercises.length
+        ?ch.exercises
+        :[{q:ch.checkQ,a:ch.checkA}];
+
       host.innerHTML=`<section class="glass-card lab-box ws-hero">
         <div class="lab-head">
           <div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:#3f6f5d;margin-bottom:4px">
               <b>${escapeHtml(activeBook.id)}</b> · ${escapeHtml(activeBook.category)} · ${escapeHtml(activeBook.level)} · 本书进度 ${bookDone} / ${activeBook.chapters.length} 章
               ${activeBook.authorityBadge?`<span class="tb-auth-chip tb-auth-${escapeHtml(activeBook.authorityType||'official')}">${escapeHtml(activeBook.authorityBadge)}</span>`:''}
+              ${activeBook.fullEdition||activeBook.chapters.length>=15?`<span class="tb-full-chip">⭐ 全书完整精讲版</span>`:''}
             </div>
             <h3>${escapeHtml(activeBook.title)}</h3>
             <span class="quiz-subline">${escapeHtml(activeBook.originalTitle)}</span>
@@ -1106,15 +1165,16 @@ const StudyLab = (() => {
         </div>
         ${activeBook.authorityNote?`<div class="tb-auth-banner tb-auth-${escapeHtml(activeBook.authorityType||'official')}">${escapeHtml(activeBook.authorityNote)}</div>`:''}
         <progress value="${bookDone}" max="${Math.max(1,activeBook.chapters.length)}"></progress>
-        <div class="tb-chapter-pills">
-          ${activeBook.chapters.map((c,idx)=>`<button data-tb-chap="${idx}" class="${tbState.done[c.id]?'is-done':''}" aria-current="${idx===chIdx}">第 ${c.num} 章${tbState.done[c.id]?' ✓':''}</button>`).join('')}
-        </div>
+        ${navHtml}
       </section>
       <section class="glass-card lab-box">
         <div class="lab-head">
           <div>
-            <small style="color:#047857;font-weight:600">第 ${ch.num} / ${activeBook.chapters.length} 章 · ${escapeHtml(ch.id)}</small>
-            <h3 style="margin-top:2px">${escapeHtml(ch.title)}</h3>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+              <small style="color:#047857;font-weight:700">第 ${ch.num} / ${activeBook.chapters.length} 章 · ${escapeHtml(ch.id)}</small>
+              ${ch.hullRef?`<span class="fill-kind-chip">${escapeHtml(ch.hullRef)}</span>`:''}
+            </div>
+            <h3 style="margin-top:4px">${escapeHtml(ch.title)}</h3>
           </div>
           <button data-tb-done="${escapeHtml(ch.id)}" class="${isDone?'quiz-draw-btn':''}">${isDone?'✓ 已学会本章（点击取消）':'✓ 标记本章已学会'}</button>
         </div>
@@ -1128,25 +1188,31 @@ const StudyLab = (() => {
           <p>${escapeHtml(ch.analogy)}</p>
         </div>
         <div class="tb-block tb-block-core">
-          <span class="tb-block-label">📐 核心原理与公式人话拆解</span>
+          <span class="tb-block-label">📐 核心原理与推导深度人话精讲</span>
           <p>${escapeHtml(ch.coreExplain)}</p>
         </div>
+        ${formulasHtml}
+        ${workedHtml}
         <div class="tb-block tb-block-live">
           <span class="tb-block-label">📈 期货 / 期权实盘怎么用</span>
           <p>${escapeHtml(ch.liveExample)}</p>
         </div>
         <div class="tb-block tb-block-pitfall">
-          <span class="tb-block-label">⚠️ 新手最容易搞混的坑</span>
+          <span class="tb-block-label">⚠️ 新手与考场最容易栽的坑</span>
           <p>${escapeHtml(ch.pitfall)}</p>
         </div>
 
         <div class="tb-check-card">
-          <h5>✅ 10 秒自测：检验你是否真听懂了</h5>
-          <p style="margin:0;color:#144434">${escapeHtml(ch.checkQ)}</p>
-          <details>
-            <summary>展开核对解析与答案</summary>
-            <div class="lab-formula" style="margin-top:8px"><p style="margin:0">${escapeHtml(ch.checkA)}</p></div>
-          </details>
+          <h5>✅ 本章课后自测（共 ${exList.length} 题 · 先自己想再点开核对）</h5>
+          <div class="tb-ex-list">
+            ${exList.map((ex,ei)=>`<div class="tb-ex-item">
+              <p class="tb-ex-q"><b>练习 ${ei+1}：</b>${escapeHtml(ex.q)}</p>
+              <details>
+                <summary>展开解析与标准答案</summary>
+                <div class="lab-formula" style="margin-top:8px"><p style="margin:0;white-space:pre-line">${escapeHtml(ex.a)}</p></div>
+              </details>
+            </div>`).join('')}
+          </div>
         </div>
 
         <div class="essay-draft-wrap">
@@ -1196,7 +1262,9 @@ const StudyLab = (() => {
         if(tbCategory!=='全部' && b.category!==tbCategory)continue;
         if(tbAuth!=='ALL' && b.authorityType!==tbAuth)continue;
         (b.chapters||[]).forEach((c,ci)=>{
-          const hay=`${b.id} ${b.title} ${b.originalTitle} ${b.category} ${b.authorityBadge||''} ${b.authorityNote||''} ${c.id} ${c.title} ${c.oneLiner} ${c.analogy} ${c.coreExplain} ${c.liveExample} ${c.pitfall}`.toLowerCase();
+          const fText=(c.formulas||[]).map(f=>`${f.expr} ${f.plain}`).join(' ');
+          const eText=(c.exercises||[]).map(e=>`${e.q} ${e.a}`).join(' ');
+          const hay=`${b.id} ${b.title} ${b.originalTitle} ${b.category} ${b.authorityBadge||''} ${b.authorityNote||''} ${c.id} ${c.part||''} ${c.hullRef||''} ${c.title} ${c.oneLiner} ${c.analogy} ${c.coreExplain} ${c.workedExample||''} ${fText} ${eText} ${c.liveExample} ${c.pitfall}`.toLowerCase();
           if(hay.includes(term))chapterHits.push({book:b,chap:c,ci});
         });
       }
@@ -1219,7 +1287,7 @@ const StudyLab = (() => {
       <p style="margin-bottom:4px">每本书均明确注释「是否为大学/MFE/CFA 官方教材」与适用边界（例如特别注明 Al Brooks 价格行为学属高人气民间实战派体系、非学院或交易所官方教材），把 12 本经典全部拆成大白话互动课。</p>
       <progress value="${doneChaps}" max="${Math.max(1,totalChaps)}"></progress>
       <div class="classic-controls">
-        <input id="tbSearch" type="search" value="${escapeHtml(tbQuery)}" placeholder="全书 72 章直搜：Black-Scholes、伊藤引理、IV Crush、凯利、Al Brooks、订单流、倒挂、前景理论…" aria-label="搜索经典教材章节">
+        <input id="tbSearch" type="search" value="${escapeHtml(tbQuery)}" placeholder="全书 ${totalChaps||90} 章直搜：Black-Scholes、伊藤引理、CTD、GARCH、CDS、IV Crush、凯利、Al Brooks…" aria-label="搜索经典教材章节">
       </div>
       <div class="lab-tabs">
         <button data-tbauth="ALL" aria-pressed="${tbAuth==='ALL'}">全部性质 ${totalBooks} 本</button>
@@ -1257,7 +1325,10 @@ const StudyLab = (() => {
               <span><b>${escapeHtml(b.id)}</b> · ${escapeHtml(b.category)}</span>
               <span class="fill-kind-chip">${escapeHtml(b.level)}</span>
             </div>
-            ${b.authorityBadge?`<div><span class="tb-auth-chip tb-auth-${escapeHtml(b.authorityType||'official')}">${escapeHtml(b.authorityBadge)}</span></div>`:''}
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+              ${b.authorityBadge?`<span class="tb-auth-chip tb-auth-${escapeHtml(b.authorityType||'official')}">${escapeHtml(b.authorityBadge)}</span>`:''}
+              ${b.fullEdition||bTotal>=15?`<span class="tb-full-chip">⭐ 全书完整版 · ${bTotal} 章</span>`:''}
+            </div>
             <h4>${escapeHtml(b.title)}</h4>
             <p class="tb-book-orig">${escapeHtml(b.originalTitle)}</p>
             <p class="tb-book-tagline">${escapeHtml(b.tagline)}</p>
@@ -1605,7 +1676,7 @@ const StudyLab = (() => {
         fetch('./data/quiz-fill-100.json?v=20261224v1').catch(()=>null),
         fetch('./data/quiz-essay-60.json?v=20261224v1').catch(()=>null),
         fetch('./data/wallstreet-100.json?v=20261224v2').catch(()=>null),
-        fetch('./data/textbooks-12.json?v=20261224v1').catch(()=>null)
+        fetch('./data/textbooks-12.json?v=20261224v2').catch(()=>null)
       ]);
       let quizUpdated=false;
       let wsUpdated=false;
@@ -1658,6 +1729,15 @@ const StudyLab = (() => {
         if(Array.isArray(tdata) && tdata.length){
           tbBooks=tdata;
           tbLoaded=true;
+          // 支持 URL 参数 ?book=B01 直达指定教材
+          try{
+            const qp=new URLSearchParams(location.search||'');
+            const reqBook=qp.get('book');
+            if(reqBook && !tbActiveBook && tbBooks.some(b=>b.id===reqBook)){
+              tbActiveBook=reqBook;
+              tbActiveChap=Math.max(0,+(qp.get('chap')||1)-1);
+            }
+          }catch{}
           tbUpdated=true;
         }
       }
