@@ -962,6 +962,27 @@ body.study-theme .lab-box progress {color-scheme:light}
   font-size: 12.5px;
   color: #1f5c48;
 }
+.tb-part-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.tb-part-tabs button {
+  border: 1px solid #b5decb;
+  border-radius: 999px;
+  padding: 4px 11px;
+  background: #ffffffd6;
+  color: #1c5a44;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tb-part-tabs button[aria-pressed="true"] {
+  background: #057656;
+  border-color: #057656;
+  color: #fff;
+}
 .tb-syllabus {
   margin-top: 10px;
   padding: 9px 12px;

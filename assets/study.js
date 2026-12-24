@@ -1104,6 +1104,15 @@ const StudyLab = (() => {
         const curGroup=partMap.get(curPart)||[];
         navHtml=`<div class="tb-part-bar">
           <div class="tb-part-cur">当前篇章：<b>${escapeHtml(curPart)}</b>（本篇 ${curGroup.length} 章 · 全书 ${activeBook.chapters.length} 章）</div>
+          ${partOrder.length>1?`<div class="tb-part-tabs">
+            ${partOrder.map((pn,pi)=>{
+              const items=partMap.get(pn);
+              const firstIdx=items[0].idx;
+              const pDone=items.filter(({c})=>!!tbState.done[c.id]).length;
+              const shortLabel=pn.split('：')[0]||`第 ${pi+1} 篇`;
+              return `<button data-tb-chap="${firstIdx}" aria-pressed="${pn===curPart}" title="${escapeHtml(pn)}">${escapeHtml(shortLabel)} (${pDone}/${items.length})</button>`;
+            }).join('')}
+          </div>`:''}
           <div class="tb-chapter-pills">
             ${curGroup.map(({c,idx})=>`<button data-tb-chap="${idx}" class="${tbState.done[c.id]?'is-done':''}" aria-current="${idx===chIdx}">第 ${c.num} 章${tbState.done[c.id]?' ✓':''}</button>`).join('')}
           </div>
@@ -1116,7 +1125,7 @@ const StudyLab = (() => {
                 return `<div class="tb-syl-group">
                   <div class="tb-syl-head"><b>${escapeHtml(pn)}</b><span>${pDone}/${items.length} 章</span></div>
                   <div class="tb-syl-list">
-                    ${items.map(({c,idx})=>`<button data-tb-chap="${idx}" class="${tbState.done[c.id]?'is-done':''}" aria-current="${idx===chIdx}"><span>第 ${String(c.num).padStart(2,'0')} 章${tbState.done[c.id]?' ✓':''}</span><em>${escapeHtml(c.title)}</em>${c.hullRef?`<small>${escapeHtml(c.hullRef)}</small>`:''}</button>`).join('')}
+                    ${items.map(({c,idx})=>`<button data-tb-chap="${idx}" class="${tbState.done[c.id]?'is-done':''}" aria-current="${idx===chIdx}"><span>第 ${String(c.num).padStart(2,'0')} 章${tbState.done[c.id]?' ✓':''}</span><em>${escapeHtml(c.title)}</em>${(c.sourceRef||c.hullRef)?`<small>${escapeHtml(c.sourceRef||c.hullRef)}</small>`:''}</button>`).join('')}
                   </div>
                 </div>`;
               }).join('')}
@@ -1172,7 +1181,7 @@ const StudyLab = (() => {
           <div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
               <small style="color:#047857;font-weight:700">第 ${ch.num} / ${activeBook.chapters.length} 章 · ${escapeHtml(ch.id)}</small>
-              ${ch.hullRef?`<span class="fill-kind-chip">${escapeHtml(ch.hullRef)}</span>`:''}
+              ${(ch.sourceRef||ch.hullRef)?`<span class="fill-kind-chip">${escapeHtml(ch.sourceRef||ch.hullRef)}</span>`:''}
             </div>
             <h3 style="margin-top:4px">${escapeHtml(ch.title)}</h3>
           </div>
@@ -1264,7 +1273,7 @@ const StudyLab = (() => {
         (b.chapters||[]).forEach((c,ci)=>{
           const fText=(c.formulas||[]).map(f=>`${f.expr} ${f.plain}`).join(' ');
           const eText=(c.exercises||[]).map(e=>`${e.q} ${e.a}`).join(' ');
-          const hay=`${b.id} ${b.title} ${b.originalTitle} ${b.category} ${b.authorityBadge||''} ${b.authorityNote||''} ${c.id} ${c.part||''} ${c.hullRef||''} ${c.title} ${c.oneLiner} ${c.analogy} ${c.coreExplain} ${c.workedExample||''} ${fText} ${eText} ${c.liveExample} ${c.pitfall}`.toLowerCase();
+          const hay=`${b.id} ${b.title} ${b.originalTitle} ${b.category} ${b.authorityBadge||''} ${b.authorityNote||''} ${c.id} ${c.part||''} ${c.sourceRef||''} ${c.hullRef||''} ${c.title} ${c.oneLiner} ${c.analogy} ${c.coreExplain} ${c.workedExample||''} ${fText} ${eText} ${c.liveExample} ${c.pitfall}`.toLowerCase();
           if(hay.includes(term))chapterHits.push({book:b,chap:c,ci});
         });
       }
@@ -1275,7 +1284,7 @@ const StudyLab = (() => {
     host.innerHTML=`<section class="glass-card lab-box ws-hero">
       <div class="lab-head">
         <div>
-          <h3>📚 华尔街与交易经典教材通俗精讲（${totalBooks||12} 本 · ${totalChaps||72} 章）</h3>
+          <h3>📚 华尔街与交易经典教材通俗精讲（${totalBooks||12} 本 · ${totalChaps||126} 章）</h3>
           <span class="quiz-subline">${tbLoaded?`明确区分「🎓 大学官方教材 / 🏛️ 机构培训标准 / 🔥 实战派名著（非官方）」 · 已学会 ${doneChaps} / ${totalChaps} 章`:'正在加载 12 本经典教材精讲…'}</span>
         </div>
         <div class="quiz-banner-actions">
@@ -1287,7 +1296,7 @@ const StudyLab = (() => {
       <p style="margin-bottom:4px">每本书均明确注释「是否为大学/MFE/CFA 官方教材」与适用边界（例如特别注明 Al Brooks 价格行为学属高人气民间实战派体系、非学院或交易所官方教材），把 12 本经典全部拆成大白话互动课。</p>
       <progress value="${doneChaps}" max="${Math.max(1,totalChaps)}"></progress>
       <div class="classic-controls">
-        <input id="tbSearch" type="search" value="${escapeHtml(tbQuery)}" placeholder="全书 ${totalChaps||90} 章直搜：Black-Scholes、伊藤引理、CTD、GARCH、CDS、IV Crush、凯利、Al Brooks…" aria-label="搜索经典教材章节">
+        <input id="tbSearch" type="search" value="${escapeHtml(tbQuery)}" placeholder="全书 ${totalChaps||126} 章直搜：Black-Scholes、贝叶斯、马尔可夫链、协整、卡尔曼、EWMAC、波动率定仓、凯利、过拟合…" aria-label="搜索经典教材章节">
       </div>
       <div class="lab-tabs">
         <button data-tbauth="ALL" aria-pressed="${tbAuth==='ALL'}">全部性质 ${totalBooks} 本</button>
@@ -1665,7 +1674,7 @@ const StudyLab = (() => {
     if(!badge || typeof activeStudyView==='undefined')return;
     if(activeStudyView==='quiz')badge.innerText=(allQuestions.length+classicItems.length+fillItems.length+essayItems.length)+' 题';
     else if(activeStudyView==='wallstreet')badge.innerText=wsItems.length+' 题';
-    else if(activeStudyView==='textbooks')badge.innerText=(tbBooks.length||12)+' 本 · '+(totalTbChapters()||72)+' 章';
+    else if(activeStudyView==='textbooks')badge.innerText=(tbBooks.length||12)+' 本 · '+(totalTbChapters()||126)+' 章';
   }
 
   async function loadFullQuizBank(){
@@ -1676,7 +1685,7 @@ const StudyLab = (() => {
         fetch('./data/quiz-fill-100.json?v=20261224v1').catch(()=>null),
         fetch('./data/quiz-essay-60.json?v=20261224v1').catch(()=>null),
         fetch('./data/wallstreet-100.json?v=20261224v2').catch(()=>null),
-        fetch('./data/textbooks-12.json?v=20261224v2').catch(()=>null)
+        fetch('./data/textbooks-12.json?v=20261224v3').catch(()=>null)
       ]);
       let quizUpdated=false;
       let wsUpdated=false;
@@ -2000,5 +2009,5 @@ const StudyLab = (() => {
     enterSection('study');
     if(hash==='papers' && typeof hasChampionReturnContext==='function' ? !hasChampionReturnContext() : hash==='papers')el('paperDirectory').open=true;
   }
-  return {init,renderDirectory,route,openPaper,drawRandom100,gradeFill,contract:symbol=>contracts[symbol],lessonCount:lessons.length,get questionCount(){return allQuestions.length+classicItems.length+fillItems.length+essayItems.length},get wallstreetCount(){return wsItems.length},get textbookCount(){return tbBooks.length},get textbookSummary(){return (tbBooks.length||12)+' 本 · '+(totalTbChapters()||72)+' 章'}};
+  return {init,renderDirectory,route,openPaper,drawRandom100,gradeFill,contract:symbol=>contracts[symbol],lessonCount:lessons.length,get questionCount(){return allQuestions.length+classicItems.length+fillItems.length+essayItems.length},get wallstreetCount(){return wsItems.length},get textbookCount(){return tbBooks.length},get textbookSummary(){return (tbBooks.length||12)+' 本 · '+(totalTbChapters()||126)+' 章'}};
 })();
