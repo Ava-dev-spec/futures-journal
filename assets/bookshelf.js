@@ -619,8 +619,10 @@ function controls(r){
   async function open(book,show=false){
     if(active)leave();
     const d=read(book.id);
+    const startPage=Number.isInteger(book.startPage)&&book.startPage>=1?book.startPage:d.page;
+    const startOffset=Number.isInteger(book.startPage)&&book.startPage>=1?0:(d.offset||0);
     const r=active={
-      book,marks:d.marks,pos:{page:d.page,offset:d.offset||0,left:d.left||0},zoom:limit(d.zoom||1,.6,3),
+      book,marks:d.marks,pos:{page:startPage,offset:startOffset,left:d.left||0},zoom:limit(d.zoom||1,.6,3),
       rendered:new Map(),ratios:new Map(),nodes:[],width:0,ready:false,blobUrl:''
     };
     $('bkName').textContent=book.title;
@@ -823,10 +825,10 @@ function init(){
     window.addEventListener('hashchange',()=>{if(active)leave()});
   }
   function openLocal(item,blob){
-    open({id:'attachment-'+item.id,blob,title:item.name,backLabel:item.backLabel||'返回'});
+    open({id:'attachment-'+item.id,blob,title:item.name,backLabel:item.backLabel||'返回',startPage:Number(item.page)||0});
   }
-  async function extractPdfText(blob,maxPages=12,maxChars=3600){
-    if(!blob)return {numPages:0,text:''};
+  async function extractPdfText(blob,maxPages=30,maxChars=60000){
+    if(!blob)return {numPages:0,pages:[],text:''};
     await engine();
     const data=new Uint8Array(await blob.arrayBuffer());
     const task=load({data});
@@ -834,7 +836,7 @@ function init(){
       const doc=await task.promise;
       const numPages=doc.numPages||0;
       const limitPages=Math.min(numPages,Math.max(1,maxPages));
-      const parts=[];
+      const pages=[];
       let totalChars=0;
       for(let p=1;p<=limitPages&&totalChars<maxChars;p++){
         const page=await doc.getPage(p);
@@ -864,19 +866,17 @@ function init(){
             .replace(/[ \t]+\n/g,'\n')
             .replace(/\n{3,}/g,'\n\n')
             .trim();
-          if(cleaned){
-            parts.push(cleaned);
-            totalChars+=cleaned.length;
-          }
+          pages.push({page:p,text:cleaned});
+          totalChars+=cleaned.length;
         }finally{
           page.cleanup();
         }
       }
-      let text=parts.join('\n\n').trim();
+      let text=pages.map(p=>p.text).filter(Boolean).join('\n\n').trim();
       if(text.length>maxChars){
         text=text.slice(0,maxChars).replace(/\s+\S*$/,'')+'…';
       }
-      return {numPages,text};
+      return {numPages,pages,text};
     }finally{
       await task.destroy().catch(()=>{});
     }

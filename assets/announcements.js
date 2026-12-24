@@ -543,6 +543,235 @@ const DailyAnnouncements = (() => {
     }
   }
 
+  const CJK_RADICAL_MAP = {
+    '⺟': '母', '⺠': '民', '⺫': '目', '⺼': '肉', '⻁': '虎', '⻂': '衣', '⻃': '西', '⻄': '西',
+    '⻅': '见', '⻆': '角', '⻉': '贝', '⻊': '足', '⻋': '车', '⻐': '钅', '⻓': '长', '⻔': '门',
+    '⻗': '雨', '⻘': '青', '⻙': '韦', '⻚': '页', '⻛': '风', '⻜': '飞', '⻠': '食', '⻢': '马',
+    '⻣': '骨', '⻤': '鬼', '⻥': '鱼', '⻦': '鸟', '⻧': '卤', '⻨': '麦', '⻩': '黄', '⻪': '齐',
+    '⻫': '齐', '⻬': '齐', '⻭': '齿', '⻮': '齿', '⻯': '龙', '⻰': '龙', '⻲': '龟', '⻳': '龟'
+  };
+  const CJK_RADICAL_RE = new RegExp('[' + Object.keys(CJK_RADICAL_MAP).join('') + ']', 'g');
+
+  function normalizePdfText(raw) {
+    return String(raw || '')
+      .replace(/[\u2F00-\u2FDF\uF900-\uFAFF\uFB00-\uFB06]/g, ch => ch.normalize('NFKC'))
+      .replace(CJK_RADICAL_RE, ch => CJK_RADICAL_MAP[ch] || ch)
+      .replace(/[\u2012\u2013]/g, '-')
+      .replace(/\r\n?/g, '\n');
+  }
+
+  function smartJoinLines(prev, next) {
+    if (!prev) return next;
+    if (!next) return prev;
+    const a = prev[prev.length - 1];
+    const b = next[0];
+    if (/[A-Za-z0-9.,;:!?)\]]/.test(a) && /[A-Za-z0-9(\[]/.test(b)) return prev + ' ' + next;
+    return prev + next;
+  }
+
+  function reflowPdfParagraphs(lines) {
+    const paras = [];
+    let cur = '';
+    const isNewBlock = line =>
+      /^(?:[•·\-]\s|\d+[\.、\)]\s|第[一二三四五六七八九十]+[，,、]|[^\s：:]{2,26}[：:])/.test(line);
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (!cur) { cur = line; continue; }
+      if (/[。！？；]$/.test(cur) || isNewBlock(line)) {
+        paras.push(cur);
+        cur = line;
+      } else {
+        cur = smartJoinLines(cur, line);
+      }
+    }
+    if (cur) paras.push(cur);
+    return paras.join('\n');
+  }
+
+  function parseReferenceSection(lines) {
+    const refs = new Map();
+    const startIdx = lines.findIndex(x => /^(?:[三四五六]、\s*)?(?:原始论文参考链接|参考来源链接|参考文献)/.test(x.line));
+    if (startIdx < 0) return refs;
+    let curNum = 0;
+    let buf = [];
+    const flush = () => {
+      if (!curNum || !buf.length) return;
+      const joined = buf.reduce((acc, s) => {
+        if (!acc) return s;
+        if (/https?:\/\/\S*$/.test(acc) && !/\s/.test(s) && !/^https?:/.test(s)) return acc + s;
+        return acc + ' ' + s;
+      }, '');
+      const urlMatch = joined.match(/https?:\/\/[^\s)）\]】]+/);
+      const url = urlMatch ? urlMatch[0].replace(/[.,;。，；]+$/, '') : '';
+      let englishTitle = '';
+      const m = joined.match(/\(\d{4}\)\.\s*(.+?)\.(?:\s+(?:Preprints\.org|MDPI|arXiv|SSRN|Economies|JRFM|Journal|Working|Documento|Report|http)|\s*$)/i);
+      if (m) {
+        englishTitle = m[1].replace(/\s+/g, ' ').trim();
+      }
+      refs.set(curNum, { fullRef: joined, url, englishTitle });
+    };
+    for (let i = startIdx + 1; i < lines.length; i++) {
+      const line = lines[i].line;
+      const m = line.match(/^(\d{1,2})\.\s+(.+)$/);
+      if (m) {
+        flush();
+        curNum = Number(m[1]);
+        buf = [m[2]];
+      } else if (curNum) {
+        buf.push(line);
+      }
+    }
+    flush();
+    return refs;
+  }
+
+  function extractPreTagChips(preTag) {
+    if (!preTag) return [];
+    const cleaned = preTag
+      .replace(/^(?:全新收录|核心批次|48小时扩展|扩展收录)\s*[·•]?\s*/g, '')
+      .replace(/20\d{2}-\d{2}-\d{2}(?:\/\d{2})?\s*(?:批次)?\s*/g, '')
+      .trim();
+    if (!cleaned) return [];
+    return cleaned
+      .split(/[·•|｜]/)
+      .map(s => s.trim())
+      .filter(s => s.length >= 2 && s.length <= 18 && !/^\d+$/.test(s))
+      .slice(0, 3);
+  }
+
+  function parseResearchOverviewPdf(pages) {
+    if (!Array.isArray(pages) || !pages.length) return [];
+    const allLines = [];
+    for (const p of pages) {
+      const norm = normalizePdfText(p.text);
+      for (const raw of norm.split('\n')) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (/^第\s*\d+\s*页(?:\s*\/\s*共\s*\d+\s*页)?(?:\s*期货交易|\s*英文期货|$)/.test(line)) continue;
+        allLines.push({ page: p.page, line });
+      }
+    }
+    if (!allLines.length) return [];
+
+    const refs = parseReferenceSection(allLines);
+    let endIdx = allLines.findIndex(x => /^(?:[三四五六]、\s*)?(?:本期)?(?:跨论文|原始论文参考链接|参考来源链接|参考文献)/.test(x.line));
+    if (endIdx < 0) endIdx = allLines.length;
+    const bodyLines = allLines.slice(0, endIdx);
+
+    // 模板 A：论文 01：标题 ...
+    let starts = [];
+    for (let i = 0; i < bodyLines.length; i++) {
+      const m = bodyLines[i].line.match(/^论文\s*0?(\d{1,2})\s*[：:]\s*(.*)$/);
+      if (m) {
+        starts.push({ idx: i, num: Number(m[1]), firstTitle: m[2].trim(), page: bodyLines[i].page, format: 'A', preTag: '' });
+      }
+    }
+
+    // 模板 B：二、逐篇精读与实盘转化 -> 1. 标题 ...
+    if (starts.length < 2) {
+      starts = [];
+      const sec2 = bodyLines.findIndex(x => /^二、\s*(?:逐篇精读|精读|论文精读)/.test(x.line));
+      const from = sec2 >= 0 ? sec2 + 1 : 0;
+      for (let i = from; i < bodyLines.length; i++) {
+        const m = bodyLines[i].line.match(/^(\d{1,2})\.\s+(.+)$/);
+        if (!m) continue;
+        const num = Number(m[1]);
+        const lookahead = bodyLines.slice(i + 1, i + 8).map(x => x.line).join('\n');
+        if (/(?:作者|作者与出处|出处|原文)[：:]|论文讲了啥/.test(lookahead)) {
+          const prev = i > from ? bodyLines[i - 1].line : '';
+          const preTag = /(?:批次|扩展|·)/.test(prev) && prev.length < 95 && !/[。！？]$/.test(prev) ? prev : '';
+          starts.push({ idx: i, num, firstTitle: m[2].trim(), page: bodyLines[i].page, format: 'B', preTag });
+        }
+      }
+    }
+
+    const papers = [];
+    for (let s = 0; s < starts.length; s++) {
+      const cur = starts[s];
+      const nextIdx = s + 1 < starts.length ? starts[s + 1].idx : bodyLines.length;
+      let slice = bodyLines.slice(cur.idx + 1, nextIdx).map(x => x.line);
+      if (s + 1 < starts.length && starts[s + 1].preTag && slice.length && slice[slice.length - 1] === starts[s + 1].preTag) {
+        slice = slice.slice(0, -1);
+      }
+
+      const isMetaStart = l => /^(?:作者|作者与出处|来源|出处|原文)[：:]/.test(l);
+      const isSec1 = l => /^(?:[一1]、\s*)?论文讲了啥/.test(l);
+      const isSec2 = l => /^(?:[二2]、\s*)?(?:对手工日内有什么用|对我的手工交易有什么用|实盘落地)/.test(l);
+
+      let title = cur.firstTitle;
+      let englishTitle = '';
+      let i = 0;
+      while (i < slice.length && !isMetaStart(slice[i]) && !isSec1(slice[i]) && !isSec2(slice[i])) {
+        const l = slice[i];
+        const cjkCount = (l.match(/[\u4e00-\u9fff]/g) || []).length;
+        const latinCount = (l.match(/[A-Za-z]/g) || []).length;
+        if (latinCount >= 6 && cjkCount === 0) {
+          englishTitle = englishTitle ? englishTitle + ' ' + l : l;
+        } else {
+          title = smartJoinLines(title, l);
+        }
+        i++;
+      }
+
+      const metaLines = [];
+      while (i < slice.length && !isSec1(slice[i]) && !isSec2(slice[i])) {
+        metaLines.push(slice[i]);
+        i++;
+      }
+
+      const sec1Lines = [];
+      const sec2Lines = [];
+      let mode = 'none';
+      for (; i < slice.length; i++) {
+        const l = slice[i];
+        if (isSec1(l)) { mode = 'sec1'; continue; }
+        if (isSec2(l)) { mode = 'sec2'; continue; }
+        if (mode === 'sec2') sec2Lines.push(l);
+        else sec1Lines.push(l);
+      }
+
+      const metaJoined = metaLines.reduce((acc, l) => {
+        if (!acc) return l;
+        if (/https?:\/\/\S*$/.test(acc) && !/\s/.test(l) && !/^(?:作者|来源|出处|原文)/.test(l)) return acc + l;
+        return acc + ' ' + l;
+      }, '');
+      const urlMatch = metaJoined.match(/https?:\/\/[^\s|｜)）\]】]+/);
+      const ref = refs.get(cur.num) || {};
+      const sourceUrl = (urlMatch ? urlMatch[0].replace(/[.,;。，；]+$/, '') : '') || ref.url || '';
+      const finalEng = englishTitle || ref.englishTitle || '';
+      const authorMatch = metaJoined.match(/作者(?:与出处)?[：:]\s*([^|｜]+)/);
+      const venueMatch = metaJoined.match(/(?:来源|出处)[：:]\s*([^|｜]+)/);
+
+      const tagSet = new Set(extractPreTagChips(cur.preTag));
+      const symPool = `${cur.preTag} ${title} ${sec2Lines.join(' ')}`;
+      for (const sym of ['NQ', 'ES', 'MNQ', 'MES', 'GC', 'SI', 'ZN', 'TY', 'ZB', 'CL', 'NG', 'VIX', 'BTC', 'HG']) {
+        if (tagSet.size >= 4) break;
+        if (new RegExp(`\\b${sym}\\b`).test(symPool)) tagSet.add(sym);
+      }
+
+      const cleanTitle = title.trim();
+      const summary = reflowPdfParagraphs(sec1Lines);
+      const practicalImpact = reflowPdfParagraphs(sec2Lines);
+      if (!cleanTitle || (!summary && !practicalImpact)) continue;
+
+      papers.push({
+        index: cur.num,
+        page: cur.page,
+        title: cleanTitle,
+        englishTitle: finalEng,
+        author: authorMatch ? authorMatch[1].replace(/https?:\/\/\S+/g, '').trim() : '',
+        venue: venueMatch ? venueMatch[1].replace(/https?:\/\/\S+/g, '').trim() : '',
+        sourceUrl,
+        summary,
+        practicalImpact,
+        tags: [...tagSet].slice(0, 4)
+      });
+    }
+
+    return papers;
+  }
+
   function isPaperLaneFile(fileId) {
     return (state.papers || []).some(f => f.id === fileId);
   }
@@ -556,7 +785,8 @@ const DailyAnnouncements = (() => {
       sizeText: formatSize(file.size),
       modifiedTime: file.modifiedTime || '',
       numPages: extra.numPages || 0,
-      extractedText: extra.extractedText || ''
+      extractedText: extra.extractedText || '',
+      papers: Array.isArray(extra.papers) ? extra.papers : null
     };
   }
 
@@ -571,19 +801,26 @@ const DailyAnnouncements = (() => {
   }
 
   async function extractSinglePaperReportToStudy(file, preloadedBlob = null, allowCloudPush = true) {
-    if (!file || !file.id || typeof window.syncAnnouncementReportsToStudyNotes !== 'function') return;
-    if (typeof Bookshelf === 'undefined' || typeof Bookshelf.extractPdfText !== 'function') return;
+    if (!file || !file.id || typeof window.syncAnnouncementReportsToStudyNotes !== 'function') return 0;
+    if (typeof Bookshelf === 'undefined' || typeof Bookshelf.extractPdfText !== 'function') return 0;
     try {
       const blob = preloadedBlob || await fetchPdfBlob(file, false);
-      if (!blob) return;
-      const parsed = await Bookshelf.extractPdfText(blob, 12, 3600);
-      if (parsed && parsed.text) {
-        window.syncAnnouncementReportsToStudyNotes(
-          [toStudyReportEntry(file, { numPages: parsed.numPages, extractedText: parsed.text })],
-          { allowCloudPush }
-        );
-      }
-    } catch {}
+      if (!blob) return 0;
+      const parsed = await Bookshelf.extractPdfText(blob, 30, 60000);
+      if (!parsed || (!parsed.text && !(parsed.pages && parsed.pages.length))) return 0;
+      const splitPapers = parseResearchOverviewPdf(parsed.pages || []);
+      const cleanText = normalizePdfText(parsed.text || '');
+      return window.syncAnnouncementReportsToStudyNotes(
+        [toStudyReportEntry(file, {
+          numPages: parsed.numPages,
+          extractedText: cleanText,
+          papers: splitPapers
+        })],
+        { allowCloudPush }
+      ) || 0;
+    } catch {
+      return 0;
+    }
   }
 
   async function extractPendingPaperReportsToStudyCalendar() {
@@ -594,23 +831,27 @@ const DailyAnnouncements = (() => {
     if (!papers.length) return;
     studySyncRunning = true;
     try {
+      let totalChanged = 0;
       for (const file of papers) {
         const needs = typeof window.needsAnnouncementPdfExtract === 'function'
           ? window.needsAnnouncementPdfExtract(file.id)
           : false;
         if (!needs) continue;
         const cached = await readCachedPdf(file);
-        if (!cached && !hasValidToken()) break;
-        await extractSinglePaperReportToStudy(file, cached, true);
+        if (!cached && !hasValidToken()) continue;
+        totalChanged += await extractSinglePaperReportToStudy(file, cached, true);
       }
       await refreshCachedIds();
+      if (totalChanged > 0 && state.syncedAt) {
+        setStatus(`已同步私人云端硬盘 · 论文简报 ${state.papers.length} 份（已自动拆分单篇入学习日历） · 市场简报 ${state.briefing.length} 份 · ${formatClock(state.syncedAt)}`, 'ok');
+      }
       render();
     } finally {
       studySyncRunning = false;
     }
   }
 
-  async function openPdf(file) {
+  async function openPdf(file, page = 0) {
     if (openingId) return;
     openingId = file.id;
     setStatus(`正在打开「${file.name}」…`, 'syncing');
@@ -618,7 +859,7 @@ const DailyAnnouncements = (() => {
     try {
       const blob = await fetchPdfBlob(file, true);
       if (typeof Bookshelf !== 'undefined' && typeof Bookshelf.openLocal === 'function') {
-        Bookshelf.openLocal({ id: 'announcement-' + file.id, name: file.name, backLabel: '返回' }, blob);
+        Bookshelf.openLocal({ id: 'announcement-' + file.id, name: file.name, backLabel: '返回', page: Number(page) || 0 }, blob);
         setStatus(`已加载「${file.name}」（本机已缓存，下次秒开）`, 'ok');
       } else {
         const url = URL.createObjectURL(blob);
@@ -1054,10 +1295,10 @@ const DailyAnnouncements = (() => {
     return null;
   }
 
-  async function openByFileId(fileId, fallbackName = '') {
+  async function openByFileId(fileId, fallbackName = '', page = 0) {
     const file = findFileById(fileId, fallbackName);
     if (!file) throw new Error('未找到对应的公告 PDF 记录');
-    return openPdf(file);
+    return openPdf(file, page);
   }
 
   async function downloadByFileId(fileId, fallbackName = '') {
