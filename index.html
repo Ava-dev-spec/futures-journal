@@ -676,10 +676,10 @@
   <link rel="stylesheet" href="./assets/library.css?v=20261223-8">
   <link rel="stylesheet" href="./assets/announcements.css?v=20261223-1">
   <script src="./assets/study.js?v=20261224-11" defer></script>
-  <script src="./assets/bookshelf.js?v=20261224-8" defer></script>
+  <script src="./assets/bookshelf.js?v=20261224-9" defer></script>
   <script src="./assets/library-sync.js?v=20261223-8" defer></script>
   <script src="./assets/library.js?v=20261223-8" defer></script>
-  <script src="./assets/announcements.js?v=20261224-2" defer></script>
+  <script src="./assets/announcements.js?v=20261224-3" defer></script>
   <script src="./assets/playbook.js?v=20261223-3" defer></script>
   <script src="./assets/factors.js?v=20261222-2" defer></script>
 </head>
@@ -2526,6 +2526,9 @@
         window.addEventListener('hashchange', StudyLab.route);
       }
       hydrateFromJournalDB().finally(() => {
+        if (typeof DailyAnnouncements !== 'undefined' && typeof DailyAnnouncements.syncToStudyCalendar === 'function') {
+          DailyAnnouncements.syncToStudyCalendar();
+        }
         loadRemoteDailyPapers();
         loadRemoteChampions();
         initCloudSync();
@@ -3920,6 +3923,7 @@
 
     // 保留旧分类的存储值，侧栏、表单、卡片和快捷筛选共用一份主题表。
     const NOTE_CATEGORIES = [
+      { value: '期货交易研究综述', label: '期货交易研究综述' },
       { value: '期权墙与GEX', label: '期权与 GEX', match: /期权|0DTE|GEX|Gamma|隐含波动率|跨式|波动率曲面|\boptions?\b/i },
       { value: '订单流与盘口', match: /订单流|盘口|订单簿|限价单|挂单|扫单|逐笔成交|价格冲击|滑点|成交量分布|做市|高频|执行成本|\b(order flow|order book|limit order|slippage|VWAP|DOM|market impact)\b/i },
       { value: '宏观与美联储', match: /宏观|美联储|央行|非农|通胀|议息|货币政策|就业数据|国债|利率|外汇|\b(FOMC|CPI|PCE|Fed|monetary policy|treasury)\b/i },
@@ -4178,7 +4182,53 @@
         : '';
 
       const hasStructuredPaper = Boolean(n.practicalImpact || n.summary || n.actionItems);
+      const annActionBarHtml = n.announcementFileId ? `
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border" style="background: #edf8f2; border-color: #bfe4d1;">
+          <div class="text-xs font-medium flex items-center gap-2" style="color: #0b5d44;">
+            <i class="fa-solid fa-file-pdf text-emerald-600"></i>
+            <span>${escapeHtml(n.announcementFileName || '期货交易研究综述.pdf')}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-file-id="${escapeHtml(n.announcementFileId)}" data-file-name="${escapeHtml(n.announcementFileName || '')}" onclick="openAnnouncementPdfFromNote(this.dataset.fileId, this.dataset.fileName)" class="px-3 py-1 rounded-lg text-xs font-semibold text-white transition" style="background: #077659;">
+              <i class="fa-solid fa-book-open mr-1"></i>页内阅读完整 PDF
+            </button>
+            <button type="button" data-file-id="${escapeHtml(n.announcementFileId)}" data-file-name="${escapeHtml(n.announcementFileName || '')}" onclick="downloadAnnouncementPdfFromNote(this.dataset.fileId, this.dataset.fileName)" class="px-2.5 py-1 rounded-lg text-xs font-medium border transition" style="background: #fff; border-color: #b7decb; color: #125842;">
+              <i class="fa-solid fa-download mr-1"></i>下载 PDF
+            </button>
+          </div>
+        </div>
+      ` : '';
+
+      const renderSummaryBlock = (text) => {
+        const str = String(text || '');
+        if (n.announcementFileId && str.length > 720) {
+          const preview = str.slice(0, 700).trimEnd() + '…';
+          const rest = str.slice(700);
+          return `
+            <div class="study-note-body text-xs leading-relaxed whitespace-pre-line p-3.5 rounded-xl border">
+              <div class="text-[11px] font-bold mb-1.5 flex items-center gap-1.5" style="color: #047857;">
+                <i class="fa-solid fa-file-lines"></i> 期货交易研究综述 · 报告正文摘录
+              </div>
+              <div>${escapeHtml(preview)}</div>
+              <details class="mt-2.5">
+                <summary class="cursor-pointer text-[11px] font-semibold" style="color: #077659;">展开查看完整提取正文</summary>
+                <div class="mt-2 pt-2 border-t border-emerald-200/70 whitespace-pre-line">${escapeHtml(str)}</div>
+              </details>
+            </div>
+          `;
+        }
+        return `
+          <div class="study-note-body text-xs leading-relaxed whitespace-pre-line p-3.5 rounded-xl border">
+            <div class="text-[11px] font-bold mb-1.5 flex items-center gap-1.5" style="color: #047857;">
+              <i class="fa-solid fa-file-lines"></i> ${n.announcementFileId ? '期货交易研究综述 · 报告正文摘录' : '论文主要内容与核心结论'}
+            </div>
+            <div>${escapeHtml(str)}</div>
+          </div>
+        `;
+      };
+
       const bodyHtml = hasStructuredPaper ? `
+        ${annActionBarHtml}
         <div class="space-y-3 paper-body">
           ${n.practicalImpact ? `
             <div class="p-3.5 rounded-xl border" style="background: #dcf6e8; border-color: #82d7b0;">
@@ -4188,14 +4238,7 @@
               <div class="text-xs leading-relaxed whitespace-pre-line" style="color: #134836;">${escapeHtml(n.practicalImpact)}</div>
             </div>
           ` : ''}
-          ${n.summary ? `
-            <div class="study-note-body text-xs leading-relaxed whitespace-pre-line p-3.5 rounded-xl border">
-              <div class="text-[11px] font-bold mb-1.5 flex items-center gap-1.5" style="color: #047857;">
-                <i class="fa-solid fa-file-lines"></i> 论文主要内容与核心结论
-              </div>
-              <div>${escapeHtml(n.summary)}</div>
-            </div>
-          ` : ''}
+          ${n.summary ? renderSummaryBlock(n.summary) : ''}
           ${n.actionItems ? `
             <div class="p-3.5 rounded-xl border" style="background: #f4fbf7; border-color: #bde2cd;">
               <div class="text-[11px] font-bold mb-1.5 flex items-center gap-1.5" style="color: #047857;">
@@ -4205,7 +4248,7 @@
             </div>
           ` : ''}
         </div>
-      ` : `<div class="study-note-body text-xs leading-relaxed whitespace-pre-line p-3.5 rounded-lg border">${escapeHtml(n.content)}</div>`;
+      ` : `${annActionBarHtml}<div class="study-note-body text-xs leading-relaxed whitespace-pre-line p-3.5 rounded-lg border">${escapeHtml(n.content)}</div>`;
 
       return `
         <div class="study-note-card p-5 rounded-xl group" data-note="${escapeHtml(n.id)}">
@@ -4376,12 +4419,18 @@
         images: [...tempNoteImages]
       };
 
-      if (newNote.category === '论文研读') newNote.manualCategory = true;
+      if (newNote.category === '论文研读' || newNote.category === '期货交易研究综述') newNote.manualCategory = true;
       const prevNotes = [...studyNotes];
       const idx = studyNotes.findIndex(n => n.id === id);
       if (idx >= 0) {
         const original = studyNotes[idx];
         if (original.collection) newNote.collection = original.collection;
+        if (original.announcementFileId) {
+          newNote.announcementFileId = original.announcementFileId;
+          newNote.announcementFileName = original.announcementFileName || '';
+          newNote.announcementModifiedTime = original.announcementModifiedTime || '';
+          newNote.pdfExtracted = Boolean(original.pdfExtracted);
+        }
         // 只改分类或状态时保留论文的分段、原文信息和自动同步标记。
         if (newNote.content === noteEditorText(original).trim() &&
             newNote.title === original.title && newNote.source === (original.source || '') &&
@@ -4389,6 +4438,7 @@
           newNote.content = original.content || '';
           studyNotes[idx] = { ...original, ...newNote };
         } else {
+          if (original.announcementFileId) newNote.userEdited = true;
           studyNotes[idx] = newNote;
         }
       } else {
@@ -4447,11 +4497,167 @@
 
     function deleteStudyNote(id) {
       if (confirm('确定要删除这条学习笔记吗？')) {
+        const target = studyNotes.find(n => n.id === id);
+        if (target && target.announcementFileId) {
+          markAnnouncementNoteDismissed(target.announcementFileId);
+        }
         studyNotes = studyNotes.filter(n => n.id !== id);
         saveStudyData();
         renderStudyModule();
       }
     }
+
+    // ==================== 每日公告「期货交易研究综述」自动入库学习日历与全部笔记 ====================
+    const DISMISSED_ANN_NOTES_KEY = 'tradelog_dismissed_ann_notes_v1';
+
+    function getDismissedAnnouncementIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(DISMISSED_ANN_NOTES_KEY) || '[]');
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function markAnnouncementNoteDismissed(fileId) {
+      if (!fileId) return;
+      try {
+        const set = getDismissedAnnouncementIds();
+        set.add(fileId);
+        localStorage.setItem(DISMISSED_ANN_NOTES_KEY, JSON.stringify([...set]));
+      } catch {}
+    }
+
+    function needsAnnouncementPdfExtract(fileId) {
+      if (!fileId) return false;
+      if (getDismissedAnnouncementIds().has(fileId)) return false;
+      const existing = studyNotes.find(n => n.id === `ann-paper-${fileId}` || n.announcementFileId === fileId);
+      if (!existing) return true;
+      if (existing.userEdited) return false;
+      return !existing.pdfExtracted;
+    }
+
+    function syncAnnouncementReportsToStudyNotes(entries, opts = {}) {
+      if (!Array.isArray(entries) || entries.length === 0) return 0;
+      const dismissed = getDismissedAnnouncementIds();
+      const byId = new Map(studyNotes.map(n => [n.id, n]));
+      const byFileId = new Map();
+      studyNotes.forEach(n => {
+        if (n.announcementFileId) byFileId.set(n.announcementFileId, n);
+      });
+
+      let changed = false;
+      let addedCount = 0;
+
+      for (const entry of entries) {
+        if (!entry || !entry.fileId || !entry.reportDate || dismissed.has(entry.fileId)) continue;
+        const noteId = `ann-paper-${entry.fileId}`;
+        const existing = byId.get(noteId) || byFileId.get(entry.fileId) || null;
+        const dateLabel = entry.dateLabel || entry.reportDate;
+        const metaLine = [
+          entry.fileName,
+          entry.sizeText,
+          entry.numPages ? `共 ${entry.numPages} 页` : ''
+        ].filter(Boolean).join(' · ');
+        const defaultPlaceholder = '已自动同步自「每日公告 · 期货交易研究综述」。点击上方「页内阅读完整 PDF」可查看完整图文排版（首次同步或打开后会自动提取正文摘要到此卡片）。';
+        const defaultTags = ['期货交易研究综述', 'Gemini每日报告', '每日公告PDF'];
+
+        if (!existing) {
+          const hasText = Boolean(entry.extractedText && entry.extractedText.trim());
+          const created = {
+            id: noteId,
+            date: entry.reportDate,
+            title: `期货交易研究综述（${dateLabel}）`,
+            originalTitle: metaLine,
+            category: '期货交易研究综述',
+            manualCategory: true,
+            status: 'LEARNING',
+            tags: defaultTags,
+            source: '每日公告 · 私人 Google 云端硬盘',
+            venue: 'Gemini 自动化任务「生成期货交易论文简报PDF」',
+            dateBasis: '报告日',
+            evidence: '期货交易研究综述 PDF',
+            summary: hasText ? entry.extractedText.trim() : defaultPlaceholder,
+            content: '',
+            images: [],
+            autoSynced: true,
+            announcementFileId: entry.fileId,
+            announcementFileName: entry.fileName || '',
+            announcementModifiedTime: entry.modifiedTime || '',
+            pdfExtracted: hasText
+          };
+          studyNotes.unshift(created);
+          byId.set(noteId, created);
+          byFileId.set(entry.fileId, created);
+          changed = true;
+          addedCount++;
+        } else if (!existing.userEdited) {
+          let itemDirty = false;
+          if (!existing.announcementFileId) {
+            existing.announcementFileId = entry.fileId;
+            itemDirty = true;
+          }
+          if (entry.fileName && existing.announcementFileName !== entry.fileName) {
+            existing.announcementFileName = entry.fileName;
+            itemDirty = true;
+          }
+          if (metaLine && existing.originalTitle !== metaLine) {
+            existing.originalTitle = metaLine;
+            itemDirty = true;
+          }
+          if (entry.reportDate && existing.date !== entry.reportDate) {
+            existing.date = entry.reportDate;
+            itemDirty = true;
+          }
+          if (entry.extractedText && entry.extractedText.trim() && (!existing.pdfExtracted || entry.modifiedTime !== existing.announcementModifiedTime)) {
+            existing.summary = entry.extractedText.trim();
+            existing.pdfExtracted = true;
+            existing.announcementModifiedTime = entry.modifiedTime || existing.announcementModifiedTime || '';
+            itemDirty = true;
+          }
+          if (!Array.isArray(existing.tags) || !existing.tags.includes('期货交易研究综述')) {
+            const mergedTags = Array.from(new Set([...defaultTags, ...(Array.isArray(existing.tags) ? existing.tags : [])]));
+            existing.tags = mergedTags;
+            itemDirty = true;
+          }
+          if (itemDirty) changed = true;
+        }
+      }
+
+      if (changed) {
+        studyNotes.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        saveStudyData(!opts.allowCloudPush);
+        renderStudyModule();
+      }
+      return addedCount;
+    }
+
+    async function openAnnouncementPdfFromNote(fileId, fileName = '') {
+      if (typeof DailyAnnouncements === 'undefined' || typeof DailyAnnouncements.openByFileId !== 'function') {
+        alert('每日公告模块尚未就绪，请刷新页面后重试。');
+        return;
+      }
+      try {
+        await DailyAnnouncements.openByFileId(fileId, fileName);
+      } catch (err) {
+        alert(err?.message || '无法打开该 PDF，请先进入左侧「每日公告」点击「立即同步」完成 Google 授权后再试。');
+      }
+    }
+
+    async function downloadAnnouncementPdfFromNote(fileId, fileName = '') {
+      if (typeof DailyAnnouncements === 'undefined' || typeof DailyAnnouncements.downloadByFileId !== 'function') {
+        alert('每日公告模块尚未就绪，请刷新页面后重试。');
+        return;
+      }
+      try {
+        await DailyAnnouncements.downloadByFileId(fileId, fileName);
+      } catch (err) {
+        alert(err?.message || '无法下载该 PDF，请先进入左侧「每日公告」点击「立即同步」完成 Google 授权后再试。');
+      }
+    }
+
+    window.syncAnnouncementReportsToStudyNotes = syncAnnouncementReportsToStudyNotes;
+    window.needsAnnouncementPdfExtract = needsAnnouncementPdfExtract;
 
     function cycleNoteStatus(id) {
       const order = ['LEARNING', 'MASTERED', 'STARRED'];
@@ -5864,6 +6070,9 @@
       applyFilters();
       renderForecastModule();
       renderStudyModule();
+      if (typeof DailyAnnouncements !== 'undefined' && typeof DailyAnnouncements.syncToStudyCalendar === 'function') {
+        DailyAnnouncements.syncToStudyCalendar();
+      }
       loadRemoteDailyPapers();
       return true;
     }

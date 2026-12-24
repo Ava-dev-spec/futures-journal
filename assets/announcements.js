@@ -41,6 +41,7 @@ const DailyAnnouncements = (() => {
   let gisPromise = null;
   let busy = false;
   let openingId = '';
+  let studySyncRunning = false;
   let viewMode = 'both'; // 'both' | 'papers' | 'briefing'
   let searchQuery = '';
   let statusText = '';
@@ -520,17 +521,92 @@ const DailyAnnouncements = (() => {
       saveIndexCache();
       await refreshCachedIds();
       updateHeaderBadge();
+      const addedStudyCount = pushPapersMetadataToStudyCalendar(true);
 
       if (warnings.length) {
         setStatus(warnings[0], 'error');
       } else {
-        setStatus(`已同步私人云端硬盘 · 论文简报 ${state.papers.length} 份 · 市场简报 ${state.briefing.length} 份 · ${formatClock(state.syncedAt)}`, 'ok');
+        const studyHint = state.papers.length
+          ? (addedStudyCount > 0 ? `（新增 ${addedStudyCount} 份已入学习日历）` : '（已同步至学习日历）')
+          : '';
+        setStatus(`已同步私人云端硬盘 · 论文简报 ${state.papers.length} 份${studyHint} · 市场简报 ${state.briefing.length} 份 · ${formatClock(state.syncedAt)}`, 'ok');
+      }
+
+      if (state.papers.length) {
+        extractPendingPaperReportsToStudyCalendar();
       }
     } catch (err) {
       setStatus(err?.message || '同步失败，请检查网络与 OAuth 配置', 'error');
     } finally {
       busy = false;
       render();
+    }
+  }
+
+  function isPaperLaneFile(fileId) {
+    return (state.papers || []).some(f => f.id === fileId);
+  }
+
+  function toStudyReportEntry(file, extra = {}) {
+    return {
+      fileId: file.id,
+      fileName: file.name,
+      reportDate: file.reportDate || extractReportDate(file.name, file.modifiedTime).sortKey,
+      dateLabel: file.dateLabel || file.reportDate || extractReportDate(file.name, file.modifiedTime).label,
+      sizeText: formatSize(file.size),
+      modifiedTime: file.modifiedTime || '',
+      numPages: extra.numPages || 0,
+      extractedText: extra.extractedText || ''
+    };
+  }
+
+  function pushPapersMetadataToStudyCalendar(allowCloudPush = false) {
+    if (typeof window.syncAnnouncementReportsToStudyNotes !== 'function') return 0;
+    const papers = (state.papers || []).filter(f => f && f.id && f.reportDate && f.reportDate !== '0000-00-00');
+    if (!papers.length) return 0;
+    return window.syncAnnouncementReportsToStudyNotes(
+      papers.map(f => toStudyReportEntry(f)),
+      { allowCloudPush }
+    ) || 0;
+  }
+
+  async function extractSinglePaperReportToStudy(file, preloadedBlob = null, allowCloudPush = true) {
+    if (!file || !file.id || typeof window.syncAnnouncementReportsToStudyNotes !== 'function') return;
+    if (typeof Bookshelf === 'undefined' || typeof Bookshelf.extractPdfText !== 'function') return;
+    try {
+      const blob = preloadedBlob || await fetchPdfBlob(file, false);
+      if (!blob) return;
+      const parsed = await Bookshelf.extractPdfText(blob, 12, 3600);
+      if (parsed && parsed.text) {
+        window.syncAnnouncementReportsToStudyNotes(
+          [toStudyReportEntry(file, { numPages: parsed.numPages, extractedText: parsed.text })],
+          { allowCloudPush }
+        );
+      }
+    } catch {}
+  }
+
+  async function extractPendingPaperReportsToStudyCalendar() {
+    if (studySyncRunning) return;
+    if (typeof window.syncAnnouncementReportsToStudyNotes !== 'function') return;
+    if (typeof Bookshelf === 'undefined' || typeof Bookshelf.extractPdfText !== 'function') return;
+    const papers = (state.papers || []).slice(0, 15);
+    if (!papers.length) return;
+    studySyncRunning = true;
+    try {
+      for (const file of papers) {
+        const needs = typeof window.needsAnnouncementPdfExtract === 'function'
+          ? window.needsAnnouncementPdfExtract(file.id)
+          : false;
+        if (!needs) continue;
+        const cached = await readCachedPdf(file);
+        if (!cached && !hasValidToken()) break;
+        await extractSinglePaperReportToStudy(file, cached, true);
+      }
+      await refreshCachedIds();
+      render();
+    } finally {
+      studySyncRunning = false;
     }
   }
 
@@ -542,7 +618,7 @@ const DailyAnnouncements = (() => {
     try {
       const blob = await fetchPdfBlob(file, true);
       if (typeof Bookshelf !== 'undefined' && typeof Bookshelf.openLocal === 'function') {
-        Bookshelf.openLocal({ id: 'announcement-' + file.id, name: file.name, backLabel: '返回公告' }, blob);
+        Bookshelf.openLocal({ id: 'announcement-' + file.id, name: file.name, backLabel: '返回' }, blob);
         setStatus(`已加载「${file.name}」（本机已缓存，下次秒开）`, 'ok');
       } else {
         const url = URL.createObjectURL(blob);
@@ -550,8 +626,12 @@ const DailyAnnouncements = (() => {
         setTimeout(() => URL.revokeObjectURL(url), 60000);
         setStatus(`已在新窗口打开「${file.name}」`, 'ok');
       }
+      if (isPaperLaneFile(file.id) && typeof window.needsAnnouncementPdfExtract === 'function' && window.needsAnnouncementPdfExtract(file.id)) {
+        extractSinglePaperReportToStudy(file, blob, true);
+      }
     } catch (err) {
       setStatus(err?.message || `无法打开「${file.name}」`, 'error');
+      throw err;
     } finally {
       openingId = '';
       render();
@@ -574,6 +654,7 @@ const DailyAnnouncements = (() => {
       setStatus(`已开始下载「${file.name}」`, 'ok');
     } catch (err) {
       setStatus(err?.message || `下载「${file.name}」失败`, 'error');
+      throw err;
     } finally {
       openingId = '';
       render();
@@ -768,7 +849,7 @@ const DailyAnnouncements = (() => {
 
       <p class="ann-foot-note">
         ${icon('lock')}
-        <span>原始 PDF 仅存你本人私人 Google 云端硬盘与当前浏览器本地缓存；公开网页与 GitHub 仓库不含任何私人文件或凭据。</span>
+        <span>原始 PDF 仅存你本人私人 Google 云端硬盘与当前浏览器本地缓存；公开网页与 GitHub 仓库不含任何私人文件或凭据。左侧「期货交易研究综述」同步后会自动归档到「学习日历」对应日期与「全部笔记 → 期货交易研究综述」标签下。</span>
       </p>
     `;
 
@@ -948,13 +1029,46 @@ const DailyAnnouncements = (() => {
         const card = btn.closest('[data-file-id]');
         const file = card ? findFile(card.dataset.lane, card.dataset.fileId) : null;
         if (!file) return;
-        if (action === 'open') openPdf(file);
-        else downloadPdf(file);
+        if (action === 'open') openPdf(file).catch(() => {});
+        else downloadPdf(file).catch(() => {});
       }
     };
 
     refreshCachedIds().then(() => render());
     render();
+  }
+
+  function findFileById(fileId, fallbackName = '') {
+    for (const lane of LANES) {
+      const hit = (state[lane.key] || []).find(f => f.id === fileId);
+      if (hit) return hit;
+    }
+    if (fileId) {
+      return {
+        id: fileId,
+        name: fallbackName || '期货交易研究综述.pdf',
+        size: 0,
+        modifiedTime: ''
+      };
+    }
+    return null;
+  }
+
+  async function openByFileId(fileId, fallbackName = '') {
+    const file = findFileById(fileId, fallbackName);
+    if (!file) throw new Error('未找到对应的公告 PDF 记录');
+    return openPdf(file);
+  }
+
+  async function downloadByFileId(fileId, fallbackName = '') {
+    const file = findFileById(fileId, fallbackName);
+    if (!file) throw new Error('未找到对应的公告 PDF 记录');
+    return downloadPdf(file);
+  }
+
+  function syncToStudyCalendar() {
+    pushPapersMetadataToStudyCalendar(false);
+    extractPendingPaperReportsToStudyCalendar();
   }
 
   function refresh() {
@@ -965,6 +1079,9 @@ const DailyAnnouncements = (() => {
     init,
     refresh,
     syncNow,
+    openByFileId,
+    downloadByFileId,
+    syncToStudyCalendar,
     get count() {
       return totalCount();
     }
