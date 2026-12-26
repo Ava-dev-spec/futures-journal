@@ -670,7 +670,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/study.css?v=20261224-9">
+  <link rel="stylesheet" href="./assets/study.css?v=20261226-10">
   <link rel="stylesheet" href="./assets/playbook.css?v=20261222-2">
   <link rel="stylesheet" href="./assets/bookshelf.css?v=20261223-7">
   <link rel="stylesheet" href="./assets/library.css?v=20261223-8">
@@ -2539,7 +2539,7 @@
     // 加载英语世界实盘验证期货交易员全谱（静态 JSON，不占用浏览器 localStorage 额度）
     async function loadRemoteChampions() {
       try {
-        const res = await fetch('./data/champions-133.json?v=20261223v4');
+        const res = await fetch('./data/champions-133.json?v=20261226v5');
         if (!res.ok) throw new Error('交易员档案加载失败');
         const payload = await res.json();
         if (payload && Array.isArray(payload.traders)) {
@@ -5512,7 +5512,8 @@
       const allTraders = getAllChampions();
       const headingEl = document.getElementById('championArchiveHeading');
       if (headingEl && allTraders.length > 0) {
-        headingEl.innerText = `${allTraders.length} 份档案 · ${allTraders.filter(q => q.recordUrl).length} 份有完赛记录`;
+        const publicShareCount = allTraders.filter(q => q.disclosureStatus === 'public').length;
+        headingEl.innerText = `${allTraders.length} 份档案 · ${allTraders.filter(q => q.recordUrl).length} 份完赛记录 · ${publicShareCount} 份已拆解公开分享`;
       }
       const catStyleMap = {
         '盘口直觉与日内短线狙击派': { bg: '#e0f2fe', color: '#0369a1', border: '#7dd3fc', icon: 'fa-bolt', short: '盘口日内短线' },
@@ -5639,7 +5640,9 @@
         if (filter ? !filter[1](q) : championCategoryFilter !== 'ALL' && q.category !== championCategoryFilter) return false;
         if (championStarOnly && !q.starred) return false;
         if (keyword) {
-          const hay = `${q.num || ''} ${q.part || ''} ${q.author || ''} ${q.role || ''} ${q.category || ''} ${q.market || ''} ${q.verification || ''} ${q.method || ''} ${q.takeaway || ''} ${q.quote || ''} ${q.topic || ''} ${q.paperTitle || ''}`.toLowerCase();
+          const sd = q.shareDetails || {};
+          const extraSrcText = Array.isArray(q.extraSources) ? q.extraSources.map(s => s.label || '').join(' ') : '';
+          const hay = `${q.num || ''} ${q.part || ''} ${q.author || ''} ${q.role || ''} ${q.category || ''} ${q.market || ''} ${q.verification || ''} ${q.method || ''} ${q.medium || ''} ${q.takeaway || ''} ${q.quote || ''} ${q.topic || ''} ${q.paperTitle || ''} ${q.statusLabel || ''} ${sd.background || ''} ${(sd.styleTags || []).join(' ')} ${sd.coreStrategy || ''} ${(sd.executionRules || []).join(' ')} ${sd.riskManagement || ''} ${sd.keyInsight || ''} ${extraSrcText}`.toLowerCase();
           if (!hay.includes(keyword)) return false;
         }
         return true;
@@ -5680,9 +5683,102 @@
         hidePagination();
       }
 
+      const buildChampionStatusBadge = q => {
+        if (!q.disclosureStatus) return '';
+        if (q.disclosureStatus === 'public') {
+          return '<span class="champ-status-badge is-public"><i class="fa-solid fa-circle-check"></i>公开分享已拆解</span>';
+        }
+        if (q.disclosureStatus === 'partial') {
+          return '<span class="champ-status-badge is-partial"><i class="fa-solid fa-circle-half-stroke"></i>部分披露 · 细则未公开</span>';
+        }
+        return '<span class="champ-status-badge is-none"><i class="fa-solid fa-circle-info"></i>未查到本人公开分享</span>';
+      };
+
+      const buildChampionShareDetailsHtml = q => {
+        const sd = q.shareDetails;
+        if (!sd) return '';
+        const status = q.disclosureStatus || 'public';
+        const isPublic = status === 'public';
+        const isPartial = status === 'partial';
+        const panelClass = isPublic ? 'is-public' : (isPartial ? 'is-partial' : 'is-none');
+        const panelIcon = isPublic ? 'fa-book-open' : (isPartial ? 'fa-circle-half-stroke' : 'fa-clipboard-check');
+        const panelTitle = isPublic
+          ? '实盘公开分享深度拆解'
+          : (isPartial ? '公开资料核查与披露边界' : '公开披露核查 · 赛事背景说明');
+        const coreLabel = isPublic
+          ? '核心策略与交易逻辑'
+          : (isPartial ? '已核实公开披露与边界' : '公开分享核查结论');
+        const rulesLabel = isPublic ? '具体入场、过滤与执行细则' : '核查要点与赛制背景';
+        const riskLabel = isPublic ? '风控与资金管理' : '风控披露情况与客观背景';
+        const tagsHtml = Array.isArray(sd.styleTags) && sd.styleTags.length > 0
+          ? `<div class="champ-style-tags">${sd.styleTags.map(t => `<span class="champ-style-tag">${escapeHtml(t)}</span>`).join('')}</div>`
+          : '';
+        const rulesHtml = Array.isArray(sd.executionRules) && sd.executionRules.length > 0
+          ? `
+            <div class="champ-share-block">
+              <div class="champ-share-label"><i class="fa-solid fa-list-check"></i>${rulesLabel}</div>
+              <ul class="champ-rules-list">
+                ${sd.executionRules.map(rule => `<li>${escapeHtml(rule)}</li>`).join('')}
+              </ul>
+            </div>
+          `
+          : '';
+        const sourcesHtml = Array.isArray(q.extraSources) && q.extraSources.length > 0
+          ? `
+            <div class="champ-share-sources">
+              <span class="champ-sources-label"><i class="fa-solid fa-link"></i>一手核查与延伸出处：</span>
+              <div class="champ-sources-links">
+                ${q.extraSources.map(src => `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(src.url)}">${escapeHtml(src.label)} ↗</a>`).join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        return `
+          <div class="champ-share-panel ${panelClass}">
+            <div class="champ-share-head">
+              <div class="champ-share-title-row">
+                <span class="champ-share-title"><i class="fa-solid ${panelIcon}"></i>${panelTitle}</span>
+                ${q.statusLabel ? `<span class="champ-share-sub">${escapeHtml(q.statusLabel)}</span>` : ''}
+              </div>
+              ${tagsHtml}
+            </div>
+            <div class="champ-share-body">
+              ${sd.background ? `
+                <div class="champ-share-block">
+                  <div class="champ-share-label"><i class="fa-solid fa-id-card"></i>人物 / 机构背景</div>
+                  <p>${escapeHtml(sd.background)}</p>
+                </div>
+              ` : ''}
+              ${sd.coreStrategy ? `
+                <div class="champ-share-block">
+                  <div class="champ-share-label"><i class="fa-solid fa-compass"></i>${coreLabel}</div>
+                  <p>${escapeHtml(sd.coreStrategy)}</p>
+                </div>
+              ` : ''}
+              ${rulesHtml}
+              ${sd.riskManagement ? `
+                <div class="champ-share-block">
+                  <div class="champ-share-label"><i class="fa-solid fa-shield-halved"></i>${riskLabel}</div>
+                  <p>${escapeHtml(sd.riskManagement)}</p>
+                </div>
+              ` : ''}
+              ${sd.keyInsight ? `
+                <blockquote class="champ-share-insight">
+                  <i class="fa-solid fa-quote-left"></i>
+                  <span>${escapeHtml(sd.keyInsight)}</span>
+                </blockquote>
+              ` : ''}
+              ${sourcesHtml}
+            </div>
+          </div>
+        `;
+      };
+
       listEl.innerHTML = pageItems.map(q => {
         const legacy = !q.isCustom && !q.recordUrl;
         const cs = catStyleMap[q.category] || catStyleMap['自收录英文高手'];
+        const primaryExtraSource = (!q.methodUrl && Array.isArray(q.extraSources) && q.extraSources.length > 0) ? q.extraSources[0] : null;
         return `
           <div class="study-note-card p-4 sm:p-5 rounded-xl group" data-champion-id="${escapeHtml(q.id)}">
             <div class="flex flex-wrap items-start justify-between gap-2 border-b border-emerald-500/20 pb-3 mb-3">
@@ -5693,6 +5789,7 @@
                     <i class="fa-solid ${cs.icon} text-[10px]"></i>${escapeHtml(cs.short || q.category || '交易员')}
                   </span>
                   ${legacy ? '<span class="paper-meta">旧版资料 · 待核对</span>' : q.role ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded border" style="background: #f1f5f9; color: #334155; border-color: #cbd5e1;">${escapeHtml(q.role)}</span>` : ''}
+                  ${buildChampionStatusBadge(q)}
                 </div>
                 <h4 class="font-bold text-base leading-snug" style="color: #0f3d2d;">${escapeHtml(q.author)}</h4>
                 ${q.market ? `<p class="text-[11px]" style="color: #3b6b59;"><i class="fa-solid fa-crosshairs mr-1 text-emerald-600/80"></i><span class="font-semibold">核心战场：</span>${escapeHtml(q.market)}</p>` : ''}
@@ -5717,13 +5814,18 @@
               <div class="paper-meta">${escapeHtml(q.verification)}</div>
               <div class="record-links">
                 <a target="_blank" rel="noopener noreferrer" href="${escapeHtml(q.recordUrl)}">主办方历史榜 ↗</a>
-                ${q.methodUrl ? `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(q.methodUrl)}">${escapeHtml(q.medium)} ↗</a>` : '仅核对名次，未据此推断交易方法'}
+                ${q.methodUrl
+                  ? `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(q.methodUrl)}">${escapeHtml(q.medium)} ↗</a>`
+                  : (primaryExtraSource
+                    ? `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(primaryExtraSource.url)}">${escapeHtml(primaryExtraSource.label)} ↗</a><span class="champ-link-note">已查到背景/官网，策略细则未公开</span>`
+                    : '<span class="champ-link-note">仅核对名次，未查到本人公开访谈或策略细则</span>')}
               </div>
               <div class="record-box">
                 <h4 class="font-bold mb-2">${escapeHtml(q.topic)}</h4>
                 ${q.method ? `<p><b>公开材料摘要　</b>${escapeHtml(q.method)}</p>` : ''}
                 <p><b>本站复盘练习　</b>${escapeHtml(q.takeaway)}</p>
               </div>
+              ${buildChampionShareDetailsHtml(q)}
               <div class="record-links"><button data-paper="${escapeHtml(q.paper)}" data-champion-id="${escapeHtml(q.id)}" onclick="openChampionRelatedPaper(this.dataset.paper, this.dataset.championId)">关联研读 · ${escapeHtml(q.paperTitle)} →</button></div>
             ` : `
             ${legacy ? '<details class="archive-old"><summary>查看原有笔记 · 经历、成绩及引语尚未逐项核实</summary>' : ''}

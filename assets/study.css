@@ -1112,3 +1112,241 @@ body.study-theme .lab-box progress {color-scheme:light}
   font-size: 13.5px;
   line-height: 1.65;
 }
+
+/* 实盘冠军公开分享深度拆解面板 */
+.champ-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  line-height: 1.45;
+}
+.champ-status-badge.is-public {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+.champ-status-badge.is-partial {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+.champ-status-badge.is-none {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+.champ-link-note {
+  font-size: 12px;
+  color: #4b7060;
+}
+.champ-share-panel {
+  margin-top: 10px;
+  border-radius: 11px;
+  border: 1px solid #bfe4d1;
+  border-left-width: 4px;
+  background: #ffffffeb;
+  padding: 13px 15px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #184235;
+}
+.champ-share-panel.is-public {
+  border-color: #a9dec4;
+  border-left-color: #059669;
+  background: linear-gradient(180deg, #f6fdf9 0%, #ffffff 100%);
+}
+.champ-share-panel.is-partial {
+  border-color: #f3d796;
+  border-left-color: #d97706;
+  background: linear-gradient(180deg, #fffdf5 0%, #ffffff 100%);
+}
+.champ-share-panel.is-none {
+  border-color: #d3e1dc;
+  border-left-color: #64748b;
+  background: linear-gradient(180deg, #f8fbfa 0%, #ffffff 100%);
+}
+.champ-share-head {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed #cde5d9;
+}
+.champ-share-panel.is-partial .champ-share-head {
+  border-bottom-color: #f2dfb3;
+}
+.champ-share-panel.is-none .champ-share-head {
+  border-bottom-color: #d9e4e0;
+}
+.champ-share-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.champ-share-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #065f46;
+}
+.champ-share-panel.is-partial .champ-share-title {
+  color: #92400e;
+}
+.champ-share-panel.is-none .champ-share-title {
+  color: #334155;
+}
+.champ-share-sub {
+  font-size: 11.5px;
+  color: #477160;
+}
+.champ-share-panel.is-partial .champ-share-sub {
+  color: #8a5a19;
+}
+.champ-share-panel.is-none .champ-share-sub {
+  color: #52646f;
+}
+.champ-style-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.champ-style-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e6f7ee;
+  color: #076045;
+  border: 1px solid #bce4cf;
+}
+.champ-share-panel.is-partial .champ-style-tag {
+  background: #fef6df;
+  color: #8a4f0e;
+  border-color: #f3d796;
+}
+.champ-share-panel.is-none .champ-style-tag {
+  background: #eef3f5;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+.champ-share-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.champ-share-block p {
+  margin: 0;
+  color: #1f4d3e;
+}
+.champ-share-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #046c4e;
+  margin-bottom: 3px;
+}
+.champ-share-panel.is-partial .champ-share-label {
+  color: #9a540c;
+}
+.champ-share-panel.is-none .champ-share-label {
+  color: #3f5563;
+}
+.champ-rules-list {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #1f4d3e;
+}
+.champ-rules-list li {
+  line-height: 1.75;
+}
+.champ-share-insight {
+  margin: 2px 0 0;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #ecf9f2;
+  border: 1px solid #b5e2cb;
+  color: #0c4835;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.7;
+}
+.champ-share-insight i {
+  color: #10b981;
+  margin-top: 4px;
+  flex: none;
+}
+.champ-share-sources {
+  margin-top: 2px;
+  padding-top: 9px;
+  border-top: 1px dashed #cde5d9;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.champ-share-panel.is-partial .champ-share-sources {
+  border-top-color: #f2dfb3;
+}
+.champ-sources-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3a6856;
+}
+.champ-sources-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.champ-sources-links a {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #066347;
+  background: #effbf5;
+  border: 1px solid #bae3ce;
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.champ-sources-links a:hover {
+  background: #daf4e6;
+  border-color: #6bcba1;
+}
+.champ-share-panel.is-partial .champ-sources-links a {
+  color: #8a4f0e;
+  background: #fff9e6;
+  border-color: #f2d48f;
+}
+.champ-share-panel.is-partial .champ-sources-links a:hover {
+  background: #fef0c7;
+  border-color: #eab308;
+}
+@media(max-width:700px) {
+  .champ-share-panel {
+    padding: 11px 12px;
+    font-size: 13px;
+  }
+}
