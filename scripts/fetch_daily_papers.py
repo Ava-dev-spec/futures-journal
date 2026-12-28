@@ -379,7 +379,7 @@ def main() -> int:
     merged = added + existing
     # 年度专题不随每日更新滚出存档。
     archive_count = sum(bool(row.get("collection")) for row in merged)
-    remaining = max(0, 500 - archive_count)
+    remaining = 500  # 每日论文单独保留最近 500 篇，年度归档不占名额
     daily = sorted(
         (row for row in merged if not row.get("collection")),
         key=lambda x: (x.get("date", ""), x.get("id", "")), reverse=True,
