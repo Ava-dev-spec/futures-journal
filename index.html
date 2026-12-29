@@ -2539,7 +2539,7 @@
     // 加载英语世界实盘验证期货交易员全谱（静态 JSON，不占用浏览器 localStorage 额度）
     async function loadRemoteChampions() {
       try {
-        const res = await fetch('./data/champions-133.json?v=20261226v5');
+        const res = await fetch('./data/champions-133.json?v=20261229v6');
         if (!res.ok) throw new Error('交易员档案加载失败');
         const payload = await res.json();
         if (payload && Array.isArray(payload.traders)) {

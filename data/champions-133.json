@@ -4063,6 +4063,2171 @@
       }
     },
     {
+      "id": "champ-238",
+      "num": "#238",
+      "part": "PART 03",
+      "category": "罗宾斯与国际锦标赛冠军派",
+      "author": "René Wolfram 雷内·沃尔夫拉姆",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯期货交易世界杯 2013 年度第 3 名 (+52.7%，真金实盘完赛纪录)",
+      "topic": "为什么把入场时间、跳空过滤与时间止损写成机械条款，比盘中临场预测更抗压？",
+      "takeaway": "把你的日内突破策略加上一条硬过滤：凡是开盘直接跳空到前日核心区间之外的交易日一律跳过，并对照统计胜率与滑点是否明显改善。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-300-020-L01",
+      "paperTitle": "开盘区间突破（ORB）在纳指期货上真的有效吗？10年预注册证伪测试",
+      "method": "在欧洲受监管期货券商 WH SelfInvest 公开了多套可在 CME 期货上直接复现的规则型日内策略，包括 S&P 500 Break-out（仅在次日开盘位于昨日美盘区间内部时交易区间外 1 点突破）与 Pound Shorter（基于英镑期货特定交易日早盘走弱的固定时间开仓与 13:00 时间止损）。",
+      "methodUrl": "https://www.whselfinvest.com/en-nl/trading-platform/free-trading-strategies/tradingsystem/62-rene-wolfram-sp-500-break-out",
+      "medium": "券商官方策略文档",
+      "disclosureStatus": "public",
+      "statusLabel": "券商平台公开可复现规则与英文策略说明书",
+      "extraSources": [
+        {
+          "label": "WH SelfInvest：Pound Shorter 规则全文",
+          "url": "https://www.whselfinvest.com/en-lu/trading-platform/free-trading-strategies/tradingsystem/61-rene-wolfram-pound-short-sell"
+        },
+        {
+          "label": "WH SelfInvest：Vola-Break-Out 多周期介绍",
+          "url": "https://www.whselfinvest.com/en-nl/trading-platform/store/trading-strategies/daytrading-rene-wolfram-trading-strategy-wolvol-indicator-volatility"
+        }
+      ],
+      "shareDetails": {
+        "background": "德国职业期货与外汇交易员，也是首位登上罗宾斯年度真金期货世界杯领奖台的德国选手（2013 年期货组第 3 名，净收益 +52.7%）。他在 CME 领取奖杯后长期专注自研机械化日内与波段系统。",
+        "coreStrategy": "核心方法围绕“统计时段效应 + 波动率区间突破”展开，不依赖主观画线预测。他在 WH SelfInvest 免费公开了两套完整参数规则：S&P 500 Break-out 追踪前一日核心美盘区间的次日突破，Pound Shorter 则捕捉 CME 英镑期货在特定工作日上午的统计弱势窗口。",
+        "executionRules": [
+          "S&P 500 Break-out：以昨日 15:20–22:00（中欧时间）的高低点界定核心区间，仅当今日开盘落在昨日区间内部时才允许触发信号；直接跳空在区间外则整日弃做。",
+          "价格上破昨日区间高点 1 个点做多，下破区间低点 1 个点做空，每日最多只做 1 笔，避免盘中反复来回打脸。",
+          "Pound Shorter（CME GBP/USD 期货）：仅在周一、周二、周五 07:45 市价做空，单日最多 1 笔、每周最多 3 笔，全程可半自动或全自动执行。",
+          "Vola-Break-Out 套件覆盖 1/5/15/60 分钟四个周期及 DAX、S&P 500、Nasdaq、黄金、EUR/USD 等高流动性期货品种。"
+        ],
+        "riskManagement": "每笔开仓同步挂出硬止损与止盈/时间出场。例如 Pound Shorter 在入场瞬间自动设置 80 tick 固定止损，若至 13:00 未触及止损则由时间止损无条件市价平仓，杜绝盘中主观扛单。",
+        "keyInsight": "把“什么日子不做”（如跳空出区间日、非统计优势工作日）写进代码，往往比优化入场指标本身更能压缩回撤。",
+        "styleTags": [
+          "区间突破",
+          "时间止损",
+          "机械化日内"
+        ]
+      }
+    },
+    {
+      "id": "champ-239",
+      "num": "#239",
+      "part": "PART 06",
+      "category": "审计 CTA 与系统化管理期货",
+      "author": "Marek Chrastina 马雷克·赫拉斯蒂纳",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯全球杯期货 2020–2021 第 3 名 (+182.4%) · 世界杯期货 2021 第 3 名 (+164.4%) · 全球杯期货 2021–2022 第 5 名 (+58.3%)",
+      "topic": "连续三届罗宾斯期货前五的量化组合，如何在上线前筛掉“回测漂亮、实盘即崩”的过拟合策略？",
+      "takeaway": "把你当前主力期货策略做三项拷问：打乱交易顺序后的蒙特卡洛最大回撤是多少、随机丢弃 10% 交易是否依然盈利、换一个相近品种或周期是否彻底失效。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-2026-12-17-2612_29770",
+      "paperTitle": "回测说限价成交了，队列真的排到你了吗？",
+      "method": "斯洛伐克系统化期货基金经理（Quantum Global / Quantum Financial），连续三次在罗宾斯年度及全球杯期货真金赛进入前五。其公开访谈强调“先稳健性压力测试、再多品种低相关组合、严禁单策略赌博”，并为 StrategyQuant 贡献了专门的蒙特卡洛稳健性检验流程。",
+      "methodUrl": "https://strategyquant.com/blog/an-interview-with-marek-chrastina-the-multipe-times-top-3-finalist-in-the-world-cup-trading-championship/",
+      "medium": "量化平台英文专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有英文量化访谈与五项蒙特卡洛稳健性测试文章",
+      "extraSources": [
+        {
+          "label": "StrategyQuant：Marek 提出的 5 项蒙特卡洛稳健性检验",
+          "url": "https://strategyquant.com/blog/new-robustness-tests-on-the-strategyquant-codebase-5-monte-carlo-methods-to-bulletproof-your-trading-strategies/"
+        },
+        {
+          "label": "Quantum Financial 官方团队介绍",
+          "url": "https://quantumfinancial.org/about/"
+        }
+      ],
+      "shareDetails": {
+        "background": "拥有超过 15 年美国期货市场经验的系统化交易员与组合管理人，在 CFTC/NFA 注册经纪商执行实盘算法组合。2020–2022 年间连续三度登上罗宾斯全球杯与世界杯期货真金榜单前五。",
+        "coreStrategy": "完全自动化的多品种、多策略期货投资组合，不追求单策略 100% 胜率，而是通过严格的开发流水线与压力测试，将大量逻辑简单、彼此低相关的子策略组合成平滑的组合收益曲线。",
+        "executionRules": [
+          "坚持标准化的策略开发与样本外验证流水线，绝不因为急于上线而在研发标准、筛选门槛或执行环节妥协。",
+          "使用自主完善的多重蒙特卡洛（Monte Carlo）稳健性压力测试检验策略对参数微调、滑点变化与交易序列打乱的耐受度。",
+          "新策略通过全部历史压力测试后不直接重仓公开，而是先用自有资金低调实盘孵化观察表现衰减情况。",
+          "所有开仓、平仓与止损完全交由自动化程序执行，100% 剔除临盘手工干预。"
+        ],
+        "riskManagement": "风险管理被放在组合设计第一步：用跨品种、跨周期的策略分散对冲单一市场风格切换，对每个子策略设定透明的预期回撤上限，并强调“实盘预期收益必须贴近真实统计而非回测最优值”。",
+        "keyInsight": "单套策略迟早会遇到不友好的市场阶段，真正让账户穿越三年实盘赛的不是某条神指标，而是严苛的防过拟合检验与低相关组合分散。",
+        "styleTags": [
+          "蒙特卡洛检验",
+          "多策略期货组合",
+          "全自动量化"
+        ]
+      }
+    },
+    {
+      "id": "champ-240",
+      "num": "#240",
+      "part": "PART 06",
+      "category": "审计 CTA 与系统化管理期货",
+      "author": "Daniele Sambataro 丹尼尔·桑巴塔罗",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯期货交易世界杯 2023 年度第 4 名 (+132.9%) · World Cup Advisor 实盘领航账户 (46.24 个月 +149.6%)",
+      "topic": "拥有 250 套候选期货系统时，如何用动态轮动把它们精炼成一个能应对高波动的实盘组合？",
+      "takeaway": "统计你近半年不同子策略的滚动盈亏曲线：明确哪些策略适合趋势扩张期、哪些适合震荡回归期，并提前写下切换规则，避免在回撤谷底才情绪化停用策略。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-2026-12-15-2612_23520",
+      "paperTitle": "指标卡在门槛附近，如何少切换几次策略？",
+      "method": "罗宾斯 2023 年期货世界杯第 4 名，并在 Robbins 旗下 World Cup Advisor 长期运营透明实盘项目 Momentum Selection（46 个月净收益 +149.6%，同期最大月度回撤 -51.9%）。其官方研讨会核心展示如何从约 250 套趋势跟踪与均值回归子策略池中动态筛选出当前最具动量的实盘组合。",
+      "methodUrl": "https://www.youtube.com/watch?v=jv5em2lkQ5g",
+      "medium": "官方网络研讨会",
+      "disclosureStatus": "public",
+      "statusLabel": "有 World Cup Advisor 官方英文研讨会与实盘账单",
+      "extraSources": [
+        {
+          "label": "World Cup Advisor：Daniele 250 策略动态筛选研讨会",
+          "url": "https://worldcupadvisor.com/view-daniele-sambataro-webinar/"
+        },
+        {
+          "label": "World Cup Advisor 官方实时实盘绩效展示",
+          "url": "https://www.worldcupadvisor.com/a-winning-team/"
+        }
+      ],
+      "shareDetails": {
+        "background": "欧洲系统化期货交易员，2023 年在罗宾斯期货世界杯取得 +132.9% 的第 4 名成绩，并入选官方 World Cup Advisor 领航交易员名单，允许客户在受监管期货账户中实时跟单。",
+        "coreStrategy": "其核心框架名为 Momentum Selection（动量遴选系统），将系统化趋势跟踪与均值回归策略同时纳入约 250 套策略的底层研究库，通过动态组合筛选机制把最契合当前市场结构的子系统配置进实盘账户。",
+        "executionRules": [
+          "并行构建趋势跟踪（Trend-following）与均值回归（Mean Reversion）两类互补逻辑的策略库，不押注单一市场节奏。",
+          "围绕约 250 套候选系统建立定期评估与动态权重/开关机制，仅保留通过动量与结构筛选的子集进入实盘执行。",
+          "全程在真实期货保证金账户内以净值扣除手续费与订阅费后的口径跟踪表现，避免纸上回测幻觉。"
+        ],
+        "riskManagement": "官方 WCA 账单如实披露了约 1 万美元起点的较高波动特征（46 个月 +149.6%，期间峰谷最大回撤达 -51.9%），直观警示小资金期货高杠杆组合必须预先评估自身对 40%–50% 级回撤的资金承受度。",
+        "keyInsight": "多策略轮动可以提升适应不同市况的能力，但只要账户杠杆偏高，大回撤仍是必然代价——看真实实盘账单时必须把净收益与最大回撤放在同一行审视。",
+        "styleTags": [
+          "动态策略池",
+          "趋势+回归混合",
+          "实盘领航账单"
+        ]
+      }
+    },
+    {
+      "id": "champ-241",
+      "num": "#241",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Marci Silfrain 玛西·西尔弗兰",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯期货交易世界杯 2025 年度第 2 名 (+206.4%，盘中最高一度触及 +319%)",
+      "topic": "只用趋势线、布林带和等距测量（Measured Move），如何在经历连续 20 笔亏损预设下拿稳趋势？",
+      "takeaway": "挑 30 张历史期货趋势回调图，按她的三步法手动画出回调趋势线与等距目标位，统计价格触及等距目标与跌破趋势线失效的真实比率，再决定是否纳入你的波段工具箱。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-300-001-L10",
+      "paperTitle": "纳指100期货的日内流动性关键位：护盘、扫损收回与扫损延续",
+      "method": "2025 年罗宾斯期货世界杯真金实盘亚军（+206.4%），早年曾亏损 25 万美元后彻底简化系统。她在 2026 年多档英文播客中公开了自己的纯图表 Measured Move 期货波段框架：高周期（日线/周线）定结构、低周期（5–10 分钟）卡入场，并用“做好连亏 20 笔的心理与仓位预案”守住纪律。",
+      "methodUrl": "https://www.youtube.com/watch?v=Dt9vzMmf__o",
+      "medium": "英文播客访谈",
+      "disclosureStatus": "public",
+      "statusLabel": "有 2026 年多档英文播客拆解与 Measured Move 规则",
+      "extraSources": [
+        {
+          "label": "Chart Fanatics / SuperTrader：Measured Move 策略拆解",
+          "url": "https://supertrader.me/traders/marci-silfrain/"
+        },
+        {
+          "label": "英文深度播客：从亏损 25 万美元到罗宾斯期货亚军",
+          "url": "https://music.youtube.com/podcast/eiAe4i-epxQ"
+        }
+      ],
+      "shareDetails": {
+        "background": "美国独立期货波段交易员（SEC Form D 备案 Losers Fund LP 高管），早年曾经历约 25 万美元的大额亏损，随后弃繁从简并在 2025 年罗宾斯年度期货世界杯以 +206.4% 斩获全球第 2 名。",
+        "coreStrategy": "认为订单流、形态与趋势线本质都在反映买卖失衡，因此只保留最简洁的三件套：趋势线、K 线价格行为与布林带，在主趋势内部反复交易单一的 Measured Move（等距推动）结构。",
+        "executionRules": [
+          "大周期定方向：优先在日线与周线图确认清晰主趋势，不逆着高周期结构抢反弹。",
+          "画回调趋势线：在一波强势推进后的回调段，上升趋势沿回调低点连线、下降趋势沿回调高点连线，界定结构边界。",
+          "等距测量目标（Measured Move）：测量回调结构内极值 K 线到趋势线的垂直/波幅距离，自极值点顺趋势等距投射作为核心盈利目标。",
+          "布林带辨拉伸、小周期卡入场：用布林带中轨识别均值、外轨判断短期是否过度拉伸，再切换至 5–10 分钟图精细选择入场时机；收盘有效跌破/突破趋势线即判定失效离场。"
+        ],
+        "riskManagement": "在访谈中反复强调“按连续亏损 20 笔的极端情况设计单笔仓位与心理预期”，以防连败触发报复性加仓；不卖喊单群或信号，强调大量看图训练与机械执行失效离场线。",
+        "keyInsight": "策略复杂度与实盘收益率之间没有正相关——把一个结构清晰、失效点明确的简单模型执行到极致，并给连亏留足安全垫，反而能在年度大赛跑进前二。",
+        "styleTags": [
+          "等距测量波段",
+          "趋势线+布林带",
+          "连亏风控预案"
+        ]
+      }
+    },
+    {
+      "id": "champ-242",
+      "num": "#242",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "John Bannan 约翰·班南",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯期货交易世界杯 2022 年度第 3 名 (+201.3%) · World Cup Advisor 官方领航交易员",
+      "topic": "在 2022 年股债双杀的高波动期货市场中，如何用流程化方案克服恐惧而不被震荡洗出局？",
+      "takeaway": "回顾你过去在高波动行情中“看对方向却因恐惧过早平仓或不敢下单”的 5 笔交易，检查根源究竟是信号模糊，还是单笔止损金额超过了你能平静承受的上限。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-300-271-08_0175",
+      "paperTitle": "“安全第一”组合优化中的未知尾部恐惧（JBEF）",
+      "method": "2022 年罗宾斯期货世界杯第 3 名（净收益 +201.3%，当年标普 500 全年下跌近 20%），并作为官方获奖领航员登上 World Cup Advisor，主讲英文网络研讨会《Strategies to Overcome Fear in Volatile Markets》（在高波动市场中克服恐惧的实战策略）。",
+      "methodUrl": "https://www.worldcupadvisor.com/bannan-webinar-replay/",
+      "medium": "官方网络研讨会",
+      "disclosureStatus": "public",
+      "statusLabel": "有 World Cup Advisor 官方英文专题研讨会回放",
+      "extraSources": [
+        {
+          "label": "World Cup Advisor：获奖交易员团队官方页",
+          "url": "https://www.worldcupadvisor.com/a-winning-team/"
+        }
+      ],
+      "shareDetails": {
+        "background": "2022 年罗宾斯期货世界杯第 3 名得主（+201.3%），在 2022 年美联储激进加息引发全球资产剧烈波动的环境下实现超两倍真金回报，随后入选 Robbins 官方 World Cup Advisor 团队。",
+        "coreStrategy": "其公开官方研讨会核心聚焦“高波动环境下的交易心理学与执行结构”，强调交易员在剧烈波动中之所以失控，往往源于缺乏预先量化的应对剧本，导致恐惧接管临盘决策（具体专有入场参数未对外免费公开代码）。",
+        "executionRules": [
+          "将高波动期视为独立的市场状态而非异常噪音，在盘前预先写好波动放大时的仓位与执行预案。",
+          "用客观触发条件取代主观情绪判断，避免在行情剧烈拉扯时临时改单、犹豫踏空或恐慌砍在地板。",
+          "依托 Robbins 官方真金领航体系记录连续实盘轨迹，接受透明的净值与回撤检验。"
+        ],
+        "riskManagement": "在高波动周期里，克服恐惧的核心不是“壮胆硬扛”，而是把单笔最大亏损预先压缩到账户可轻松消化的水平，让自己在剧烈双向扫盘时依然能严格按计划执行。",
+        "keyInsight": "恐惧本质上是“仓位大于认知”或“计划缺失”的副产品；当你在 2022 这类高波动年份把最坏情境提前算清，情绪干扰自然大幅下降。",
+        "styleTags": [
+          "高波动应对",
+          "情绪与执行",
+          "熊市年份突围"
+        ]
+      }
+    },
+    {
+      "id": "champ-243",
+      "num": "#243",
+      "part": "PART 03",
+      "category": "罗宾斯与国际锦标赛冠军派",
+      "author": "Princely Mathew 普林斯利·马修",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯期货交易世界杯 2015 年度第 2 名 (+175.6%，真金实盘完赛纪录)",
+      "topic": "为什么仅看指数 K 线容易被假突破骗线，而结合市场内部广度（Market Internals）能提前看到动能衰减？",
+      "takeaway": "下次股指期货创出阶段新高或新低时，先别急着追单，同步核对市场广度（上涨/下跌家数与成交量广度）是否同步确认；记录广度背离后 5 个交易日的胜率。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-2026-12-09-2612_14486",
+      "paperTitle": "复盘时看得懂的走势，盘中能提前认出来吗？",
+      "method": "2003 年起交易、2012 年从 IT 行业转为全职期货交易员，2015 年获得罗宾斯期货世界杯亚军（+175.6%）。他在 ElliottWaveTrader 长期主持 The Smart Money 专栏，公开展示如何用市场内部广度指标叠加波浪结构研判美股指期货、矿业板块（GDX）与原油（USO）的方向转折。",
+      "methodUrl": "https://elliottwavetrader.net/analyst/Princely-Mathew",
+      "medium": "英文分析专栏",
+      "disclosureStatus": "public",
+      "statusLabel": "公开分析专栏与市场内部广度（Market Internals）框架",
+      "extraSources": [
+        {
+          "label": "罗宾斯官方历史榜单核验页",
+          "url": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings"
+        }
+      ],
+      "shareDetails": {
+        "background": "前 IT 行业资深从业者，自 2003 年开始兼职交易并于 2012 年转为全职，2015 年以 +175.6% 的年度真金收益斩获罗宾斯期货世界杯第 2 名，现为 ElliottWaveTrader 资深分析师。",
+        "coreStrategy": "将专有“市场内部广度指标（Market Internals）”与波浪周期结构相结合，聚焦美股指数期货、金矿板块与原油市场，重点捕捉市场内部资金确认与主升趋势重置后的关键转折点。",
+        "executionRules": [
+          "价格上涨必须得到市场内部广度（Internals）同步抬升的确认；若价格创新高但内部广度走弱，仅视为预警信号并收紧防守，不盲目追高。",
+          "将周期低点（Major Cycle Low）与关键支撑区测试作为核心观察窗口，等待内部广度先发出“重置完成”信号再布局下一段趋势。",
+          "把注意力集中在少数高流动性宏观标的（美股指期货、矿业股/金属、原油），深耕其波动韵律而非四处换品种。"
+        ],
+        "riskManagement": "强调区分“警示信号（Warning Signs）”与“正式卖出/反转信号”，在未出现系统确认信号前避免情绪化猜顶，同时利用关键支撑区作为明确风控锚点。",
+        "keyInsight": "指数价格有时会由少数权重拉升掩盖内部失血，把市场广度作为第二双眼睛，可以过滤掉大量缺乏资金共识的虚假突破。",
+        "styleTags": [
+          "市场广度指标",
+          "股指与原油期货",
+          "周期转折研判"
+        ]
+      }
+    },
+    {
+      "id": "champ-244",
+      "num": "#244",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Cristian Franchi 克里斯蒂安·弗兰基",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯外汇交易世界杯 2021 年度第 5 名 (+151.6%，同期在当年全球杯盘中亦曾居前二)",
+      "topic": "全自动算法外汇交易员在实盘世界杯中，如何寻找“别人没注意到的非拥挤优势”？",
+      "takeaway": "把你最常使用的一个主观入场形态用“如果…则…”的纯机械语句写出来，回测过去 100 次出现后的盈亏分布，确认它是真实统计优势还是幸存者印象。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-2026-12-15-2612_23520",
+      "paperTitle": "指标卡在门槛附近，如何少切换几次策略？",
+      "method": "2021 年罗宾斯外汇世界杯第 5 名（+151.6%）。他在 Trading Nut 第 152 期 55 分钟英文专访中分享了构建自动下单算法的核心思路：哪怕主观交易员也可以借鉴算法思维，系统化检验自己的统计优势、避开大众拥挤信号，并以纪律化方式应对年度大赛周期。",
+      "methodUrl": "https://tradingnut.com/cristian-franchi/",
+      "medium": "英文播客访谈",
+      "disclosureStatus": "public",
+      "statusLabel": "有 Trading Nut 第 152 期 55 分钟完整英文播客专访",
+      "extraSources": [
+        {
+          "label": "罗宾斯官方历史榜单核验页",
+          "url": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings"
+        }
+      ],
+      "shareDetails": {
+        "background": "欧洲算法外汇与衍生品交易员，2021 年同时参与罗宾斯外汇世界杯与全球杯真金赛并双线取得超 100% 收益表现，最终以 +151.6% 锁定 2021 年罗宾斯外汇世界杯第 5 名。",
+        "coreStrategy": "使用自研交易算法全自动执行下单，核心理念是把交易拆解为可验证、可重复的统计优势（Edge），优先挖掘市场中尚未被散户教材过度拥挤的价格行为模式。",
+        "executionRules": [
+          "所有进出场由算法程序自动触发执行，彻底剥离盯盘时的恐惧、贪婪与临时犹豫。",
+          "先在历史数据中验证统计优势的稳定性，再让多套策略共同承担年度收益目标，不把胜负寄托在单次行情赌博。",
+          "明确区分“竞赛账户的高风险博弈”与常规稳健资金管理，围绕赛制周期匹配合适的仓位节奏。"
+        ],
+        "riskManagement": "通过算法自动执行止损与头寸上限，防止人工在高杠杆外汇市场中出现拖延止损或情绪加仓；同时提醒观众正视外汇实盘高收益背后的高波动属性。",
+        "keyInsight": "哪怕你不写代码，也必须像算法交易员一样思考：凡是无法被清晰定义和统计验证的“盘感”，在实盘压力下都很容易变形。",
+        "styleTags": [
+          "外汇算法交易",
+          "统计优势挖掘",
+          "全自动执行"
+        ]
+      }
+    },
+    {
+      "id": "champ-245",
+      "num": "#245",
+      "part": "PART 06",
+      "category": "审计 CTA 与系统化管理期货",
+      "author": "Raul Glavan 劳尔·格拉万",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯外汇交易世界杯 2021 年度第 3 名 (+190.9%，2020 年中期亦曾领跑榜单)",
+      "topic": "为什么拥有机器学习与 NLP 模型的量化外汇选手，反而明确痛斥零售 100 倍杠杆是“自杀陷阱”？",
+      "takeaway": "立刻算出你当前账户的真实名义杠杆倍数（持仓总名义价值 ÷ 账户净值）：如果反向波动 1%–2% 就会让你触及爆仓或心态崩盘，先降杠杆再谈模型优化。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-300-209-12_3469",
+      "paperTitle": "基于深度学习的动态多因子择时",
+      "method": "德国量化外汇交易员，2021 年罗宾斯外汇世界杯第 3 名（+190.9%）。他在 Rise of AI 完整英文专访中坦诚拆解了自己的 Python 自动化系统：结合 LSTM 序列模型、情绪抓取与多资产组合管理，同时直言零售外汇动辄 100:1 杠杆只需反向波动 1% 就会爆仓，因此他在实盘比赛中刻意坚持低有效杠杆的方向性交易。",
+      "methodUrl": "https://www.youtube.com/watch?v=2nToj5uJ5MI",
+      "medium": "英文视频专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 Rise of AI 完整英文视频专访（详述模型架构与低杠杆风控）",
+      "extraSources": [
+        {
+          "label": "Rise of AI 官方访谈专题介绍",
+          "url": "https://riseof.ai/virtual-chats/"
+        },
+        {
+          "label": "InvestinGoal 外汇实盘高手档案",
+          "url": "https://investingoal.com/best-forex-traders/"
+        }
+      ],
+      "shareDetails": {
+        "background": "德国量化与 AI 交易员，18 岁起参与市场交易并曾经历惨痛大额亏损，后自研 Python 自动化外汇模型，2020 年中期一度领跑罗宾斯外汇榜，并于 2021 年以 +190.9% 完赛夺得罗宾斯外汇世界杯第 3 名。",
+        "coreStrategy": "基于 Python 构建方向性自动化多资产系统，在 Rise of AI 访谈中讨论了使用 LSTM（长短期记忆神经网络）处理时间序列、辅以 NLP/情绪数据抓取，并将多品种扩展至原手动交易覆盖面的 10 倍，以组合分散替代单笔重仓。",
+        "executionRules": [
+          "因比赛规则不允许使用期权对冲，完全采用纯方向性自动化交易策略，依靠程序 24 小时跨资产捕捉趋势与统计信号。",
+          "在建模架构中对比并选用适合金融时序特征的神经网络（如 LSTM），并结合舆情/文本情绪抓取与资金管理模块协同运行。",
+          "持续淘汰失效的子策略并迭代新策略，不迷信单一模型能够永久印钞。"
+        ],
+        "riskManagement": "在专访中极力反对零售外汇普遍滥用的 100:1 极高杠杆（直言“反向 1% 就直接出局，完全疯了”），坚持在实盘比赛中采用相对克制的有效杠杆，并用跨品种组合管理分散单货币对黑天鹅风险。",
+        "keyInsight": "真正跑出实盘名次的量化交易员，靠的从来不是“AI 预测神准 + 百倍梭哈”，而是用自动化覆盖更广的低相关市场，并用克制的杠杆活过必然到来的亏损期。",
+        "styleTags": [
+          "Python量化/AI",
+          "低有效杠杆",
+          "方向性外汇组合"
+        ]
+      }
+    },
+    {
+      "id": "champ-246",
+      "num": "#246",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Sergey Shirko 谢尔盖·希尔科",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯外汇交易世界杯 2020 年度第 3 名 (+61.8%) · 2021 年度第 4 名 (+183.5%)",
+      "topic": "不用任何 EA 算法，纯手动交易员如何通过观察“期货持仓量（Open Interest）与市场微观结构”在外汇赛场连续两年进前四？",
+      "takeaway": "如果你做外汇或现货黄金/原油，试着在每周复盘中加入对应 CME 期货合约的持仓量（OI）变化：价格突破伴随持仓量扩张与萎缩，后续延续性完全不同。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-2026-12-18-2612_30973",
+      "paperTitle": "看到多笔同向成交，能数出几家机构在买入吗？",
+      "method": "拉脱维亚职业手动外汇交易员，连续两届打入罗宾斯外汇世界杯前四（2020 年第 3 名 +61.8%、2021 年第 4 名 +183.5%）。他完全不使用自动化算法，而是专注高波动品种的多日波段动量（通常持仓至多 5 天），核心依据是分析对应的外汇期货持仓量（Open Interest）与市场微观结构（推崇 Larry Harris 的《Trading and Exchanges》）。",
+      "methodUrl": "https://investingoal.com/best-forex-traders/",
+      "medium": "英文人物专访档案",
+      "disclosureStatus": "public",
+      "statusLabel": "连续两届罗宾斯外汇前四，公开主观动量与期货持仓量框架",
+      "extraSources": [
+        {
+          "label": "罗宾斯官方历史榜单核验页",
+          "url": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings"
+        }
+      ],
+      "shareDetails": {
+        "background": "来自拉脱维亚的独立职业外汇交易员，在 2020 与 2021 连续两年罗宾斯外汇世界杯真金赛中稳定进入前四（分别录得 +61.8% 与 +183.5%），证明纯手动交易在算法林立的外汇赛场依然具备持续竞争力。",
+        "coreStrategy": "纯手动主观动量波段风格，偏爱高波动行情，通过穿透现货外汇报价、直接追踪对应芝加哥期货市场的持仓量（Open Interest）和微观流动性结构来判断机构真金流向。",
+        "executionRules": [
+          "完全不使用自动交易脚本或黑箱 EA，所有决策与下单由人工结合市场环境手动完成。",
+          "将 CME 货币期货的未平仓合约（Open Interest）增减与现货价格动量交叉印证，识别新增资金驱动的真趋势。",
+          "典型持仓周期为短波段至多约 5 个交易日，专门博弈高波动阶段的顺势动能，不死扛无波动横盘。"
+        ],
+        "riskManagement": "把市场微观结构经典著作《Trading and Exchanges》（Larry Harris 著）作为必读基石，重视流动性、点差成本与波动率环境；将单笔持仓控制在数日窗口内，避免长周期隔夜宏观突变累积不可控敞口。",
+        "keyInsight": "现货外汇没有集中成交量，但期货市场有真实的未平仓合约数据——跨市场借用期货持仓量来验证外汇动量，是手动交易员极具含金量的专业视角。",
+        "styleTags": [
+          "纯手动外汇",
+          "期货持仓量分析",
+          "5日动量波段"
+        ]
+      }
+    },
+    {
+      "id": "champ-247",
+      "num": "#247",
+      "part": "PART 03",
+      "category": "罗宾斯与国际锦标赛冠军派",
+      "author": "Larry Jacobs 拉里·雅各布斯",
+      "role": "其他组别冠军",
+      "verification": "罗宾斯股票交易世界杯 2001 年度第 1 名 (+3.0%，互联网泡沫熊市唯一正收益夺冠)",
+      "topic": "为什么在 2001 年大熊市里，仅仅赚到 +3.0% 就能击败全场拿下罗宾斯股票世界杯总冠军？",
+      "takeaway": "下次身处明显下跌趋势或大熊市年份，把你的年度 KPI 从“翻倍”改成“回撤不超 5% 并守住正收益”——正如 2001 年榜单所示，熊市少亏就是最大的超额收益。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-2026-12-08-2612_13072",
+      "paperTitle": "年底赚得一样，中间哪条路你能拿得住？",
+      "method": "老牌英文交易杂志《Traders World》创始人兼主编，2001 年科技股泡沫破裂熊市中凭借 +3.0% 的净正收益夺得罗宾斯股票交易世界杯第 1 名。著有《You Can Beat the Market》《Patterns and Ellipses》等英文专著，同时长期采访并出版了多位罗宾斯冠军访谈录，策略上强调熊市防守、期权垂直信用价差（如 Bear Call / Bull Put Credit Spread）与形态周期分析。",
+      "methodUrl": "https://www.goodreads.com/author/list/1730732.Larry_Jacobs",
+      "medium": "公开英文专著",
+      "disclosureStatus": "public",
+      "statusLabel": "《Traders World》创始人，著有多部形态、周期与期权价差英文专著",
+      "extraSources": [
+        {
+          "label": "Complete Trader's Edge：罗宾斯股票组官方历史冠军核验",
+          "url": "https://completetradersedge.com/world-cup-trading-championships/"
+        }
+      ],
+      "shareDetails": {
+        "background": "美国资深交易员、《Traders World》杂志主编及多产财经作者。2001 年全球股市因互联网泡沫破裂深度下挫时，他在罗宾斯股票交易世界杯以 +3.0% 的实盘净收益力压群雄夺冠。",
+        "coreStrategy": "一方面在熊市极端环境中极致防守、保住本金；另一方面在公开著作中系统整理了形态几何、江恩周期以及风险限定的期权信用价差策略（如看跌期权牛市价差与看涨期权熊市价差），追求“即使方向未大涨也能通过时间价值与结构容错获利”。",
+        "executionRules": [
+          "在大盘处于熊市或震荡下行期时，坚决放弃盲目抄底，将“不出现大回撤”置于追逐暴利之上。",
+          "在期权交易著作中重点运用风险封顶的同月垂直价差（如卖出较高行权价 Put 并同步买入较低行权价 Put，或 Bear Call Credit Spread），避免裸卖期权的无限尾部风险。",
+          "广泛访谈并拆解不同流派的罗宾斯真金获奖选手，把多种独立工具纳入研究库而非盲信单一圣杯。"
+        ],
+        "riskManagement": "2001 年 +3.0% 夺冠本身就是最硬核的风控教科书：当市场缺乏单边多头贝塔时，绝大多数激进重仓选手陷入深度亏损，唯有把本金保护摆在第一位的交易员才能笑到最后。",
+        "keyInsight": "冠军并不总是靠三位数暴涨赢出来的——在熊市里保住 100% 本金再多赚 3%，足以让你跑赢市场上 99% 的激进赌徒。",
+        "styleTags": [
+          "熊市防守冠军",
+          "期权信用价差",
+          "形态与周期研究"
+        ]
+      }
+    },
+    {
+      "id": "champ-248",
+      "num": "#248",
+      "part": "PART 06",
+      "category": "审计 CTA 与系统化管理期货",
+      "author": "Marco Vironda Gambin 马尔科·维隆达·甘宾",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯期货交易世界杯 2022 年度第 4 名 (+172.1%) · 入选 World Cup Advisor",
+      "topic": "拿到 +172.1% 世界杯第 4 名后，为什么作者本人却公开写文章警示“千万别拿比赛杠杆去管养老钱”？",
+      "takeaway": "把你的实盘资金明确划分为“稳健核心账户”与“小额高波动实验账户”：绝不要因为看到某次短周期高收益曲线，就把核心资产的杠杆拉到竞赛级别。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-2026-12-08-2612_13072",
+      "paperTitle": "年底赚得一样，中间哪条路你能拿得住？",
+      "method": "意大利资深自动化期货交易员（SIAT 职业技术分析协会成员、超 13 年机械化实盘经验），2022 年在罗宾斯期货世界杯取得 +172.1% 排名第 4 并于同年 9 月加入 World Cup Advisor。他在个人博客完整复盘了 MultiCharts 专有策略组合的实盘运转，并罕见诚实地剖析了“大赛高回报背后必须承担的激进风险”与常规稳健组合（BiasProof Portfolio）的区别。",
+      "methodUrl": "https://www.marcovirondagambin.it/world-cup-trading-championship-2022/",
+      "medium": "个人实盘复盘日志",
+      "disclosureStatus": "public",
+      "statusLabel": "公开 2022 世界杯完整实盘复盘与 MultiCharts 多策略组合日志",
+      "extraSources": [
+        {
+          "label": "个人背景与 SIAT 职业技术分析师简介",
+          "url": "https://www.marcovirondagambin.it/chi-siamo/"
+        }
+      ],
+      "shareDetails": {
+        "background": "超过 13 年全自动机械化交易经验的欧洲系统交易员，长期使用 MultiCharts 开发并实盘运行短中线期货及股票系统组合，2022 年罗宾斯期货世界杯第 4 名（+172.1%），后成为 World Cup Advisor 成员。",
+        "coreStrategy": "坚持把自动化交易当作正规企业来经营（“Trading Automatico come Business”），使用 MultiCharts 同时运行多套专有短线与中线规则系统，并通过多品种低相关组合平滑单系统回撤，同时公开区分“锦标赛高攻组合”与“日常稳健家庭资产组合”。",
+        "executionRules": [
+          "在 MultiCharts 上完全机械化执行自主研发的多套专有策略，严禁主观临盘改单。",
+          "将组合管理与策略间相关性控制作为核心，同时部署短周期与中周期规则捕捉不同波段。",
+          "每年公开记录真实组合（如 BiasProof Portfolio）的年度实盘盈亏，对照评估回撤与风险收益比是否偏离设计初衷。"
+        ],
+        "riskManagement": "在 2022 赛后复盘中直指行业痛点：大赛排名只看收益率不看夏普或回撤，因此参赛账户的资金管理远比正常资产管理激进；普通交易员必须先搞清“高回报必然伴随高爆仓/大回撤概率”，再设计适合自己的仓位。",
+        "keyInsight": "最值得信赖的实盘高手往往会主动给你泼冷水——看懂“比赛账户”和“生活资金账户”在仓位杠杆上的本质区别，能帮你躲开无数营销陷阱。",
+        "styleTags": [
+          "MultiCharts系统",
+          "诚实赛后复盘",
+          "赛制杠杆警示"
+        ]
+      }
+    },
+    {
+      "id": "champ-249",
+      "num": "#249",
+      "part": "PART 03",
+      "category": "罗宾斯与国际锦标赛冠军派",
+      "author": "Takumaru Sakakibara 榊原拓丸",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯外汇世界杯 2014 第 2 名 (+122.6%) · 2015 第 3 名 (+91.3%) · 期货世界杯 2017 第 2 名 (+199.9%)",
+      "topic": "从 -52% 的开局深回撤里爬出来并最终拿下三座罗宾斯亚/季军奖杯，真实大赛的净值路径究竟有多残酷？",
+      "takeaway": "当你看到任何“年化 100%+”的冠军宣传时，先去查它的最大月度回撤（例如榊原拓丸 2014 年 4–5 月即经历了 -52% 峰谷回撤），问自己：换成你扛到腰斩时还能执行下一笔信号吗？",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-2026-12-08-2612_13072",
+      "paperTitle": "年底赚得一样，中间哪条路你能拿得住？",
+      "method": "少数同时在罗宾斯外汇组与期货组多次登上领奖台的实战派选手（2014 外汇第 2 名 +122.6%、2015 外汇第 3 名 +91.3%、2017 期货第 2 名 +199.9%）。Larry Jacobs 为其出版英文访谈专著《Takumaru Forex Trading》，公开了他使用的部分基础技术指标与真实开局回撤记录，但明确声明其核心组合用法属本人私有未公开。",
+      "disclosureStatus": "partial",
+      "statusLabel": "有英文访谈专著（ISBN 9781518739330），核心入场配方保留未公开",
+      "extraSources": [
+        {
+          "label": "Books-A-Million：《Takumaru Forex Trading》专著简介",
+          "url": "https://www.booksamillion.com/p/Takumaru-Forex-Trading/Larry-Jacobs/9781518739330"
+        },
+        {
+          "label": "AbeBooks 书目与 -52% 最大回撤官方披露摘要",
+          "url": "https://www.abebooks.com/9781518739330/Takumaru-Forex-Trading-Sakakibara-second-1518739334/plp"
+        }
+      ],
+      "shareDetails": {
+        "background": "日本跨市场真金实盘高手，曾赴芝加哥 CME 总部领取罗宾斯奖杯，罕见地在外汇（2014 第 2、2015 第 3）与期货（2017 第 2）两大不同赛场三度闯入年度前三。",
+        "coreStrategy": "英文访谈专著《Takumaru Forex Trading》（第一章为本人访谈）介绍了他在比赛期间关注的部分技术指标工具与交易思路，但作者在前言中如实划定边界：具体把 1 万美元做到 +122.6% 的完整触发逻辑与参数属于个人专有机密，并未向公众披露。",
+        "executionRules": [
+          "核查边界：公开书目仅确认其使用特定技术指标辅助外汇与期货交易，未披露可逐条照搬的开源入场规则。",
+          "跨市场实证：2014–2017 年先后在外汇与期货两个不同杠杆与清算机制的真金赛道连续拿奖，说明其交易框架具备较强的跨资产适应性。",
+          "官方合规披露显示其 2014 年 4 月 24 日参赛起至 5 月 31 日短短月余内即遭遇 -52% 的累计月度峰谷回撤，但最终全年逆转收官 +122.6%。"
+        ],
+        "riskManagement": "未公开具体止损模型；但其 -52% 的真实竞赛回撤数据极具客观教育意义——在高杠杆 $10,000 竞赛账户中，三位数回报往往伴随腰斩级波动，绝不可误当作低风险理财收益曲线来效仿。",
+        "keyInsight": "尊重公开边界、绝不脑补未公开密技：哪怕单凭官方披露的“-52% 到 +122.6%”这一组真实数据，也足够让我们认清实盘大赛波动的真实代价。",
+        "styleTags": [
+          "外汇+期货三登榜",
+          "开局深回撤逆转",
+          "细则私有边界"
+        ]
+      }
+    },
+    {
+      "id": "champ-250",
+      "num": "#250",
+      "part": "PART 03",
+      "category": "罗宾斯与国际锦标赛冠军派",
+      "author": "N. Craig Haugaard 克雷格·豪加德",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯期货交易世界杯 2014 年度第 3 名 (+300.9%，$10,000 起步真金实盘纪录)",
+      "topic": "为什么同一批公开技术指标，在普通交易员手里平平无奇，在实盘前选手手里却能跑出 +300.9%？",
+      "takeaway": "停止无止境寻找“从未见过的神秘指标”；挑 2 个最常见的基础指标，花一个月专注研究它们在不同波动率阶段失效与生效的上下文条件。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-2026-12-11-2612_19340",
+      "paperTitle": "方向看对了，自己下单能把利润吃掉吗？",
+      "method": "2014 年罗宾斯期货交易世界杯季军（+300.9%，$10,000 起始账户）。Larry Jacobs 在英文书《Craig Trading》中收录了对他的专访并逐一解释了他在访谈中提及的基础指标，但同时明确注明：他具体如何组合工具、控制时机与仓位以跑出 300.9% 的核心细则并未公开。",
+      "disclosureStatus": "partial",
+      "statusLabel": "有英文访谈专著（《Craig Trading》，ISBN 9781511944106），核心规则保留未公开",
+      "extraSources": [
+        {
+          "label": "Barnes & Noble：《Craig Trading》专著简介",
+          "url": "https://www.barnesandnoble.com/w/?ean=9781511944106"
+        }
+      ],
+      "shareDetails": {
+        "background": "美国真金期货交易员，2014 年以 1 万美元参赛账户在罗宾斯年度期货世界杯斩获 +300.9% 的净收益并位列全球第 3 名。",
+        "coreStrategy": "公开访谈专著《Craig Trading》披露了他在 2014 赛季所依赖的一批常规技术指标工具的原理，但明确指出其精确的买卖触发组合与仓位算法属于个人隐私，未对外界公开。",
+        "executionRules": [
+          "核查边界：已证实的公开材料包含专访提及的指标类别，但不存在可一键复制的开源信号代码。",
+          "大赛结构背景：2014 赛季以 $10,000 标准门槛账户起步实现三倍净收益，反映出期货保证金杠杆与顺势加仓的放大效应。",
+          "客观启示：书目简介特别强调“知道用了哪些工具”与“真正像他那样执行并风控”之间存在巨大鸿沟。"
+        ],
+        "riskManagement": "未公开单笔止损比例或最大回撤明细。参考罗宾斯同量级 $10,000 账户规则，要在单一年度跑出 300% 以上净收益，必须承担显著高于机构 CTA 的保证金波动风险。",
+        "keyInsight": "市面上绝大多数所谓“冠军指标源码”都是事后附会；诚实标注哪些已经披露、哪些属于私有执行艺术，才能把精力花在打磨自己的执行纪律上。",
+        "styleTags": [
+          "罗宾斯300%+季军",
+          "常规指标深用",
+          "私有规则边界"
+        ]
+      }
+    },
+    {
+      "id": "champ-251",
+      "num": "#251",
+      "part": "PART 03",
+      "category": "罗宾斯与国际锦标赛冠军派",
+      "author": "Brady Preston 布雷迪·普雷斯顿",
+      "role": "其他完赛名次",
+      "verification": "罗宾斯期货交易世界杯 2009 第 3 名 (+25.3%) · 2010 第 2 名 (+193.2%，连续两年登台)",
+      "topic": "为什么顶级期货实战派每天只花少数时间盯盘下单，却把绝大部分时间投入盘后研究与数据验证？",
+      "takeaway": "统计你本周花在“盘中盯 K 线焦虑”与“盘后统计验证规则”的时间比例；尝试把盘中盯盘时间砍半，把省下的时间全部用来做历史样本统计。",
+      "recordUrl": "https://www.worldcupchampionships.com/world-cup-trading-championship-historical-standings",
+      "paper": "paper-300-071-04_0560",
+      "paperTitle": "原油期货远期溢价的高频动态：日内流动性与波动率的作用",
+      "method": "加拿大商品期货基金经理与拉里·威廉姆斯（Larry Williams）名人堂成员。14 岁卖掉摩托车买玉米期权起步，2009 年首次参加罗宾斯期货世界杯即获第 3 名，2010 年再以 +193.2% 夺得第 2 名。其公开档案显示他极少沉迷盘中高频盯盘，而是将绝大部分精力投入盘后深度研究与系统验证，但具体模型细则未对外公开。",
+      "disclosureStatus": "partial",
+      "statusLabel": "拉里·威廉姆斯名人堂成员，公开人物档案但未公布完整入场规则",
+      "extraSources": [
+        {
+          "label": "Oahu Education：Brady Preston 官方人物介绍",
+          "url": "https://oahueducation.com/brady-preston"
+        },
+        {
+          "label": "Larry Williams Hall of Fame 名人堂档案",
+          "url": "https://www.ireallytrade.com/halloffame/"
+        }
+      ],
+      "shareDetails": {
+        "background": "加拿大安大略省金融商科出身的职业交易员与基金经理，师承拉里·威廉姆斯体系并入选其名人堂。2009 年首次参赛即获罗宾斯期货世界杯第 3 名，2010 年以 +193.2% 斩获第 2 名，连续两年真金实盘登上领奖台。",
+        "coreStrategy": "公开传记指出其核心工作模式为“少量时间执行交易 + 大量时间深度研究与向资深导师取经”，扎根商品与金融期货周期及威廉姆斯式资金管理思路，但未对外公开具体入场公式。",
+        "executionRules": [
+          "核查边界：公开渠道确认其连续两年罗宾斯真金前三成绩与研究驱动的工作流，未披露逐条可抄写的具体策略代码。",
+          "连续性检验：2009 年震荡市守住正收益拿季军、2010 年大行情放大至 +193.2% 夺亚军，体现出攻守节奏随市况调整的能力。",
+          "时间分配原则：主动远离大都市交易圈噪音（长居休伦湖畔小镇居家交易），把核心时间花在研究市场规律而非高频刷单。"
+        ],
+        "riskManagement": "未公开具体止损与回撤细则；官方免责声明同样提示，参赛账户表现不必然等同于交易员管理的其他账户，需结合资金规模差异理性看待。",
+        "keyInsight": "盘中点鼠标赚到的钱，其实都是在盘后枯燥的研究与数据验证里提前赚好的。",
+        "styleTags": [
+          "连续两年登台",
+          "研究驱动期货",
+          "威廉姆斯谱系"
+        ]
+      }
+    },
+    {
+      "id": "champ-252",
+      "num": "#252",
+      "part": "PART 05",
+      "category": "金融怪杰与全球宏观巨匠",
+      "author": "Robert Prechter Jr., CMT 罗伯特·普莱切特",
+      "role": "其他组别冠军",
+      "verification": "全美交易锦标赛 (USIC 前身) 1984 实盘期权组第 1 名 (+444.4%，4 个月真金监控账户纪录)",
+      "topic": "当预测市场节奏与实盘风控发生冲突时，波浪理论大师如何在 4 个月真金期权赛里跑出 +444.4%？",
+      "takeaway": "下次看波浪或宏观结构时，务必为每一个首选浪型写下“唯一价格失效位”：一旦价格突破失效位就立刻认错出局，绝不为了维护预测面子反复改浪硬扛。",
+      "recordUrl": "https://completetradersedge.com/us-investing-championship/",
+      "paper": "paper-300-272-12_0126",
+      "paperTitle": "战争威胁与地缘不确定性下的行为金融反应（JBEF）",
+      "method": "前美国市场技术分析师协会（CMT Association / MTA）主席、Elliott Wave International 创始人，也是全美交易锦标赛（USIC 初代）官方至今引用的经典纪录保持者——1984 年在 4 个月真金监控期权账户中斩获 +444.4% 夺冠。著有《艾略特波浪原理》等逾 14 部英文专著，核心是从群体心理与社会情绪波动（Socionomics）而非新闻头条中辨识市场大级别转折。",
+      "methodUrl": "https://www.elliottwave.com/investors/the-elliott-wave-theorist/",
+      "medium": "权威专著与官网档案",
+      "disclosureStatus": "public",
+      "statusLabel": "官方认证纪录，公开艾略特波浪与社会情绪学（Socionomics）完整著作体系",
+      "extraSources": [
+        {
+          "label": "Complete Trader's Edge：1984 年 USIC 官方期权纪录核验",
+          "url": "https://completetradersedge.com/us-investing-championship/"
+        }
+      ],
+      "shareDetails": {
+        "background": "耶鲁大学毕业，前美林证券技术分析师，自 1979 年起持续撰写《The Elliott Wave Theorist》逾 45 年。1984 年在全美交易锦标赛 4 个月真金监控期权组创下 +444.4% 的历史标杆纪录。",
+        "coreStrategy": "以艾略特波浪理论（Wave Principle）与社会情绪学（Socionomics）为核心框架，认为金融市场并非被动响应新闻，而是群体乐观/悲观情绪呈分形波浪演进的先行指标，并据此在 1984 赛季通过期权高杠杆捕捉关键趋势段。",
+        "executionRules": [
+          "坚持单一核心方法论贯穿全赛程，不因短期噪音或媒体共识动摇既定浪型分析框架。",
+          "利用波浪理论的硬性几何规则（如推动浪与调整浪边界）界定明确的风险失效点，而非模糊的“感觉见顶”。",
+          "重点寻找高风险收益比的第 3 浪主升/主跌段及情绪极端拐点，配合期权放大非对称回报。"
+        ],
+        "riskManagement": "在后来的交易反思与业界讨论中（如 Financial Mentor 对预测大师的剖析），普莱切特的案例同时带来双重警醒：1984 年高胜率大胜与后来长期宏观偏空预测证明——“再天才的宏观预测也终有看错周期的时候，唯有把失效点止损与头寸控制放在预测之前，才能把分析框架转化为长期盈利”。",
+        "keyInsight": "把艾略特波浪当成“寻找非对称盈亏比与明确失效点”的地图工具，而不是用来赌对未来的水晶球。",
+        "styleTags": [
+          "1984期权冠军",
+          "艾略特波浪",
+          "群体心理周期"
+        ]
+      }
+    },
+    {
+      "id": "champ-253",
+      "num": "#253",
+      "part": "PART 03",
+      "category": "罗宾斯与国际锦标赛冠军派",
+      "author": "Leif Soreide 莱夫·索雷德",
+      "role": "其他组别冠军",
+      "verification": "全美投资锦标赛 (USIC) 2019 年度 $20,000+ 股票组第 1 名 (+60.9%)",
+      "topic": "为什么“大盘没趋势时坚决降仓到 25% 以下，一年只重仓抓 2–3 个顺风窗口”就足够拿下年度总冠军？",
+      "takeaway": "给你的交易系统加上一套三色大盘开关（红灯≤25% 仓位、黄灯试仓、绿灯才允许满仓）：在红灯期只允许复盘和极小仓试错，禁止重仓抄底。",
+      "recordUrl": "https://completetradersedge.com/us-investing-championship/",
+      "paper": "paper-2026-12-09-2612_14486",
+      "paperTitle": "复盘时看得懂的走势，盘中能提前认出来吗？",
+      "method": "2019 年全美投资锦标赛重启后的首届股票组总冠军（+60.9%），自 1997 年高中开户交易至今。他在 TraderLion 29 问英文长访谈中详细拆解了夺冠秘诀：用红/黄/绿（RED/YELLOW/GREEN）大盘信号动态开关仓位，震荡市小仓护本、等窗口打开后快速在 +15%–20% 兑现突破利润并滚动复利。",
+      "methodUrl": "https://traderlion.com/profile/leif-soreide/leif-soreide-qa/",
+      "medium": "英文深度问答",
+      "disclosureStatus": "public",
+      "statusLabel": "有 TraderLion 29 问完整英文问答与红黄绿大盘仓位开关细则",
+      "extraSources": [
+        {
+          "label": "TraderLion 官方导师档案",
+          "url": "https://traderlion.com/profile/leif-soreide/"
+        }
+      ],
+      "shareDetails": {
+        "background": "自 1997 年起入市的老牌美股动量交易员，2019 年在全美投资锦标赛（USIC）重启首年以 +60.9% 夺得 $20,000+ 股票组第 1 名，现运营 Champion Team Trading 并担任 TraderLion 讲师。",
+        "coreStrategy": "承袭欧奈尔 CANSLIM 与米勒维尼阶段分析谱系，主攻第二阶段上升趋势中的日线杯柄形态（Cup-and-Handle）与高紧旗形（High Tight Flag）突破，但成败关键在于严格按大盘红/黄/绿信号决定“何时出手、何时按兵不动”。",
+        "executionRules": [
+          "红黄绿市场开关：市场处于红灯（RED）时总仓位严格压在 25% 或以下；必须看到个股真实走出赚钱效应才升级到黄灯（YELLOW）与绿灯（GREEN）。",
+          "快进快出锁利润：2019 年夺冠的关键转折是在 10–12 月行情窗口打开时，突破股快速拉升 +15% 至 +20% 即果断兑现轮动，而非盲目幻想每只都翻倍。",
+          "坚持单一风格不乱跳：在自己策略不适应的震荡季坚决减仓观望，绝不因手痒切换到价值股或陌生策略导致两头挨打。",
+          "重点聚焦科技成长主线；当科技领涨股缺席时主动缩小整体敞口。"
+        ],
+        "riskManagement": "把一年清晰划分为“保本防守期”和“每年仅 2–3 次的高胜率进攻窗口”：震荡市的任务只有保住本金和心态，把全部子弹留到突破成功率骤升的顺风阶段再重拳出击。",
+        "keyInsight": "你不可能靠同一套策略全年每个月都赚大钱；承认一年只有 2–3 个黄金窗口、其余时间管住手保住筹码，才是实盘冠军的核心觉悟。",
+        "styleTags": [
+          "红黄绿大盘开关",
+          "高紧旗形突破",
+          "15-20%快止盈"
+        ]
+      }
+    },
+    {
+      "id": "champ-254",
+      "num": "#254",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Travis Wilkerson 特拉维斯·威尔克森",
+      "role": "其他组别冠军",
+      "verification": "全美投资锦标赛 (USIC) 2019 增强成长组第 1 名 (+31.6%) · 2020 增强成长组 (+34.5%)",
+      "topic": "上班族每天只花 10 分钟，如何用“保护性看跌期权 + 长期指数 LEAPs”跑出连续两年实盘稳健正收益？",
+      "takeaway": "评估你当前用期权时的习惯：是在赌末日彩票还是在做结构性风险替换？尝试计算把 10% 仓位换成 2 年期指数 LEAPs 并给底仓配保护性 Put 后的最大亏损底线。",
+      "recordUrl": "https://completetradersedge.com/us-investing-championship/",
+      "paper": "paper-2026-12-22-2612_30542",
+      "paperTitle": "期权对冲调得越勤，风险就越小吗？",
+      "method": "美国退役军人、2019 年 USIC 增强成长组（允许期权/期货）第 1 名（+31.6%）且 2020 年继续录得 +34.5% 审计盈利。其英文专著《Options Trading Made Simple》公开了风控优先的期权组合思路：用保护性看跌期权（Protective Puts）给股票仓位买灾难保险，并用 10%–20% 资金配置 2–3 年期标普 500 深度长期看涨期权（LEAPs，称为“Buffett Call”）稳步放大长期复利。",
+      "methodUrl": "https://www.shortform.com/summary/options-trading-made-simple-summary-travis-wilkerson",
+      "medium": "公开英文专著",
+      "disclosureStatus": "public",
+      "statusLabel": "公开英文期权专著《Options Trading Made Simple》及风控模板",
+      "extraSources": [
+        {
+          "label": "USIC 2020 官方终榜核验（连续两年盈利）",
+          "url": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings"
+        }
+      ],
+      "shareDetails": {
+        "background": "美国陆军退伍军人兼期权交易员，2019 年在全美投资锦标赛增强成长组以 +31.6% 夺冠，2020 年继续稳定录得 +34.5% 的审计正收益，著有面向非职业交易者的期权入门与实战专著《Options Trading Made Simple》。",
+        "coreStrategy": "不追求短期赌末日期权的暴涨暴跌，而是把期权当作“本金保险 + 低盯盘杠杆工具”，通过长期指数 LEAPs 搭上美股长期向上趋势，同时利用保护性看跌期权锁死极端黑天鹅下行风险。",
+        "executionRules": [
+          "保护性 Put 筑底：像给房产和汽车买保险一样，为股票多头配置明确行权价的看跌期权，在崩盘时自动对冲现货损失。",
+          "“Buffett Call”长期 LEAPs 策略：将组合中 10%–20% 资金配置在 2–3 年到期的 SPY/SPX 长期看涨期权上，顺应指数长期慢牛趋势而避开短期时间价值剧烈衰减。",
+          "使用结构化的评估模板（DMA Template）在开仓前逐项核查标的趋势、到期日与最坏亏损情景，把每日操作时间压缩到极简流程。"
+        ],
+        "riskManagement": "把“防止本金永久性受损”设为第一铁律，坚决拒绝短线高杠杆裸买虚值末日期权；以保护性 Put 和明确仓位上限（如 LEAPs 限额 10%–20%）控制组合极端回撤。",
+        "keyInsight": "期权天生不是赌场筹码——用长期 LEAPs 替代高保证金融资、用保护性 Put 锁死最坏亏损，普通人也能在极低盯盘强度下跑出冠军级稳健收益。",
+        "styleTags": [
+          "保护性Put保险",
+          "指数长期LEAPs",
+          "低盯盘期权系统"
+        ]
+      }
+    },
+    {
+      "id": "champ-255",
+      "num": "#255",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "George Tkaczuk 乔治·特卡丘克",
+      "role": "其他组别冠军",
+      "verification": "全美投资锦标赛 (MMVR $1M+ 百万美元股票组) 2020 第 1 名 (+119.1%) · 2024 (+97.7%) · 2025 第 4 名 (+86.3%)",
+      "topic": "管理百万美元以上资金时，如何戒掉“利润坐过山车（Roundtrip）”并在六年里反复保持稳健高回报？",
+      "takeaway": "清查你近半年所有“浮盈超过 15% 最终却打成平手甚至亏损”的过山车交易，为你自己立一条硬规则：浮盈达标后必须分批止盈或上移跟踪止损。",
+      "recordUrl": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings",
+      "paper": "paper-2026-12-11-2612_19340",
+      "paperTitle": "方向看对了，自己下单能把利润吃掉吗？",
+      "method": "前职业排球运动员与医学博士，现任芝加哥 RCM Wealth Advisors 基金经理。2020 年以 +119.1% 打破当时百万美元股票组纪录夺冠，并在 2024（+97.7%）与 2025（+86.3%，第 4 名）持续交出高水准审计业绩。他在 IBD 与 Market Chat 多次专访中强调：早期最大顽疾是盈利大幅回吐（Roundtrip），真正蜕变源于严格的止损铁律、震荡市耐心降频与只集中配置真领涨股。",
+      "methodUrl": "https://www.youtube.com/watch?v=DIv7-FbG-3Q",
+      "medium": "权威财经播客",
+      "disclosureStatus": "public",
+      "statusLabel": "多次受邀 IBD 与 Market Chat 英文专访，六年持续登榜百万美元组",
+      "extraSources": [
+        {
+          "label": "Investing with IBD 2026 专访：止损纪律与心理管理",
+          "url": "https://www.youtube.com/watch?v=AOMuGFKLhyQ"
+        },
+        {
+          "label": "RCM Wealth Advisors 官方冠军公告与 2025 终榜",
+          "url": "https://www.rcmwa.com/blog-02/george-tkaczuk-us-investing-championship-2020-money-manager-division"
+        }
+      ],
+      "shareDetails": {
+        "background": "芝加哥 RCM Wealth Advisors 组合经理，兼具医学博士学位与前职业排球运动员背景。2020 年夺得 USIC 百万美元资金管理人股票组第 1 名（+119.1%），且在 2024–2025 年继续于百万美元大资金组交出 +97.7% 与 +86.3% 的稳定审计表现。",
+        "coreStrategy": "以机构级 CANSLIM 趋势与领涨股筛选为骨架，专为百万美元以上大资金设计的低冲击、高流动性成长股波段配置方案，在关键市场转折节点渐进加仓，并在震荡市（Market Chop）中主动降频保利润。",
+        "executionRules": [
+          "克服“坐过山车（Roundtrip）”痼疾：当领涨股加速远离均线或出现派发迹象时果断锁定部分利润，拒绝眼睁睁看着大额浮盈吐回亏损。",
+          "将资金高度集中在当季基本面与技术面双共振的真领涨股，不为分散而买入二三线跟风股。",
+          "在震荡拉锯市况中刻意降低出手频率与单笔仓位，等指数与领涨股共同走强后再于关键节点阶梯式加仓。"
+        ],
+        "riskManagement": "大资金环境下坚决执行早截断亏损、永不向下摊平；用标准化流程替代盘中情绪反应，把运动员式的长期一致性纪律落实到每天的复盘与止损动作中。",
+        "keyInsight": "小账户靠一把梭哈也许能赌出一年高收益，但百万美元以上资金想六年常驻排行榜，拼的永远是不坐过山车、早砍错单和震荡期管住手的职业一致性。",
+        "styleTags": [
+          "百万美元组冠军",
+          "杜绝浮盈回吐",
+          "大资金阶梯加仓"
+        ]
+      }
+    },
+    {
+      "id": "champ-256",
+      "num": "#256",
+      "part": "PART 02",
+      "category": "电子盘订单流与波动率做市派",
+      "author": "Maziyar Yousefizad 马齐亚尔·尤塞菲扎德",
+      "role": "其他组别冠军",
+      "verification": "全美投资锦标赛 (MMVR $1M+ 百万美元增强成长组) 2022 熊市第 1 名 (+44.4%) · 2023 卫冕第 1 名 (+91.7%)",
+      "topic": "为什么在 2022 年标普大跌 -19.4% 的熊市与 2023 年大牛市里，同一套百万美元算法期权基金都能蝉联总冠军？",
+      "takeaway": "对比单边做多成长股与全天候衍生品策略在 2022 年的表现差异：如果你的系统只能在牛市赚钱，务必准备一套熊市空仓开关或衍生品对冲预案。",
+      "recordUrl": "https://www.businesswire.com/news/home/20230125005300/en/United-States-Investing-Championship-2022-Final-Standings",
+      "paper": "paper-2026-12-15-2612_25552",
+      "paperTitle": "几档期权一起跳，是整片变贵还是只动了一角？",
+      "method": "前银行市场风险分析师，2015 年创立佛罗里达州衍生品对冲基金 Derivatix Capital Management（管理 Derivatix First Option Fund, LP，SEC Form D 备案）。他在百万美元以上增强成长组实现罕见的跨牛熊两连冠：2022 熊市 +44.4% 夺冠、2023 牛市 +91.7% 卫冕。机构公开档案确认其核心为“金融衍生品市场风险管理 + 算法期权交易”，但专有算法细节不对外公开。",
+      "disclosureStatus": "partial",
+      "statusLabel": "对冲基金经理（Derivatix Capital），公开算法期权风控定位但策略源码未公开",
+      "extraSources": [
+        {
+          "label": "Preqin：Derivatix Capital Management 对冲基金档案",
+          "url": "https://www.preqin.com/data/profile/fund-manager/derivatix-capital-management/343390"
+        },
+        {
+          "label": "Complete Trader's Edge：2022–2023 双冠官方核验",
+          "url": "https://completetradersedge.com/us-investing-championship/"
+        }
+      ],
+      "shareDetails": {
+        "background": "具有银行衍生品风险分析背景的对冲基金创始人，于 2015 年成立 Derivatix Capital Management 并管理 Derivatix First Option Fund, LP。在 USIC 百万美元增强成长组连续斩获 2022（+44.4%）与 2023（+91.7%）两届第 1 名。",
+        "coreStrategy": "机构档案（Preqin 与 SEC Form D）披露其专注于金融衍生品与市场风险管理，通过全算法期权策略获取收益；鉴于对冲基金专有知识产权保护，具体期权定价、希腊字母对冲与信号逻辑并未向公众开源。",
+        "executionRules": [
+          "核查边界：官方账单与对冲基金公开档案证实其为算法期权对冲基金连续两届百万美元组冠军，但未披露公开交易规则手册。",
+          "跨周期实证：2022 年全市场仅约 8% 参赛者报盈且标普下跌 19.4%，其依然逆势取得 +44.4%；次年市场大涨又录得 +91.7%，展现罕见的非单边贝塔适应力。",
+          "机构背景加持：源自银行风险管理岗位的系统工程思维，将风险定价放在收益追逐之前。"
+        ],
+        "riskManagement": "未公开内部风控参数；但其在 2022 暴跌年稳健获利、2023 趋势年放大盈利的审计实绩，印证了基于衍生品波动率结构与严格风险限额的全天候框架价值。",
+        "keyInsight": "连续穿越熊牛两个极端年份夺得百万美元组冠军，比单一年份搏出 1000% 更具制度含金量——真正的专业衍生品优势不依赖赌对大盘牛熊。",
+        "styleTags": [
+          "百万组熊牛两连冠",
+          "算法期权基金",
+          "机构风险定价"
+        ]
+      }
+    },
+    {
+      "id": "champ-257",
+      "num": "#257",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Sean Goodsell 肖恩·古德塞尔",
+      "role": "其他组别冠军",
+      "verification": "全美投资锦标赛 (MMVR $1M+) 2019 第 1 名 (+10.1%) · 2022 熊市 $1M+ 股票组第 2 名 (+5.9%) 及 $20k+ 组 (+22.6%)",
+      "topic": "在 2022 年标普大跌近 20%、九成以上参赛选手亏损的年份，能稳稳收出 +5.9% 与 +22.6% 靠的是什么底层取舍？",
+      "takeaway": "拿自己 2022 或最近一次大幅下跌周期的账单做对照：当大盘跌 20% 时，你的目标不是“抄底翻倍”，而是建立能让你保本甚至微赚的防御机制。",
+      "recordUrl": "https://www.businesswire.com/news/home/20230125005300/en/United-States-Investing-Championship-2022-Final-Standings",
+      "paper": "paper-2026-12-12-2612_20291",
+      "paperTitle": "对冲后回撤小了，为什么最后留下的钱也少了？",
+      "method": "2019 年全美投资锦标赛百万美元组总冠军（+10.1%），更难得的是在 2022 年大熊市里双账户均录得正收益：百万美元股票组第 2 名（+5.9%）、$20k+ 股票组（+22.6%）。属于低调务实的稳健防御型实盘资金管理人，未在社交媒体营销课程，具体交易规则未公开。",
+      "disclosureStatus": "partial",
+      "statusLabel": "官方两度上榜百万美元组（含 2022 熊市亚军），具体策略细则未公开",
+      "extraSources": [
+        {
+          "label": "Complete Trader's Edge：2019 与 2022 百万美元组终榜核验",
+          "url": "https://completetradersedge.com/us-investing-championship/"
+        }
+      ],
+      "shareDetails": {
+        "background": "全美投资锦标赛百万美元资金管理人组（MMVR）早期冠军与熊市常青树：2019 年以 +10.1% 拿下百万美元组第 1 名，2022 年熊市再度以 +5.9% 位居百万美元组第 2 名，同时其小额组账户录得 +22.6%。",
+        "coreStrategy": "未公开发表详细访谈或教学视频，属于典型的“只交实盘账单、不混自媒体圈”的低调选手。从其 2019 与 2022 两个年份的收益率分布可客观看出，其组合风格偏向低波动本金保护与熊市绝对收益防御。",
+        "executionRules": [
+          "核查边界：经 Business Wire 及官方档案双重核实其 2019 冠军与 2022 熊市亚军实绩，策略细节与具体标的未公开。",
+          "熊市分母背景：2022 年 USIC 326 名参赛者中截至 10 月末仅约 8% 报告正收益，能够在百万美元大账户与普通账户双双收红极具含金量。",
+          "客观参照：百万美元级账户追求风险调整后的资本保全，其 +5.9% 至 +10.1% 的绝对收益区间与小账户高杠杆博弈完全属于不同维度。"
+        ],
+        "riskManagement": "未公开内部风控条款，但其在标普下跌 19.4% 的年份实现绝对正收益，直观证明大资金账户的防御仓位管理与风险敞口上限控制远比追逐单年暴利重要。",
+        "keyInsight": "互联网上声量最大的未必是最稳的实盘赢家；真正的大资金管理人往往极度低调，只在熊市潮水退去时用正收益账单证明实力。",
+        "styleTags": [
+          "百万美元组冠军",
+          "熊市绝对收益",
+          "低波动防御"
+        ]
+      }
+    },
+    {
+      "id": "champ-258",
+      "num": "#258",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Salvador Palma 萨尔瓦多·帕尔马",
+      "role": "其他组别冠军",
+      "verification": "全美投资锦标赛 (USIC) 2021 年度 $20,000+ 增强成长组第 1 名 (+186.3%，化名 Shortvol)",
+      "topic": "以“做空波动率（Shortvol）”为名夺得期权/期货组年度冠军，背后有哪些必须正视的收益结构与尾部风险？",
+      "takeaway": "如果你在期货或期权市场尝试卖出波动率/收时间价值策略，务必把 2018 年 Volmageddon 与 2020 年 3 月极端波动日拿来做压力测试，算清黑天鹅下的最大保证金缺口。",
+      "recordUrl": "https://www.businesswire.com/news/home/20220124005241/en/2021-United-States-Investing-Championship-Winners-Minervini-Smashes-Record",
+      "paper": "paper-2026-12-15-10-2139-ssrn-7785419",
+      "paperTitle": "早上现货很静，期权却在防下午突然跳价",
+      "method": "前机构研究分析背景，以“Shortvol”之名参加 2021 年全美投资锦标赛增强成长组（允许期权与期货），在 338 名国际选手中以 +186.3% 夺得该组别第 1 名。其具体模型参数与持仓规则未在公开访谈中披露，但从其专业背景与组别属性看，属于衍生品与波动率定价方向实战选手。",
+      "disclosureStatus": "partial",
+      "statusLabel": "官方终榜核实为波动率/衍生品组冠军，详细执行规则未公开",
+      "extraSources": [
+        {
+          "label": "Complete Trader's Edge：2021 USIC 各组别冠军核验",
+          "url": "https://completetradersedge.com/us-investing-championship/"
+        }
+      ],
+      "shareDetails": {
+        "background": "具有资产管理机构研究经历的拉美/国际衍生品交易员，2021 年在全美投资锦标赛（USIC）$20,000+ 增强成长组以 +186.3% 斩获第 1 名。",
+        "coreStrategy": "官方 2021 终榜核实其以期权/期货增强成长组别完赛夺冠（别名 Shortvol），反映其偏向波动率与衍生品交易视角，但本人未向公开媒体释放完整策略源码或具体希腊字母对冲条款。",
+        "executionRules": [
+          "核查边界：已通过 Business Wire 2021 终榜公告与官方档案核实 +186.3% 冠军纪录，完整交易细则未公开。",
+          "赛制区分：增强成长组允许使用多头期权与期货合约，与纯股票组的杠杆和波动特征有本质区别，复盘时必须按组别分开对比。",
+          "客观研究方向：波动率交易在 2021 年高散户情绪、高隐含波动率溢价的环境中存在丰富定价偏差机会。"
+        ],
+        "riskManagement": "未公开内部风控参数；客观而言，任何与波动率卖方或高杠杆衍生品相关的策略都面临负偏度尾部风险，必须通过买方保护翼或严格保证金上限防止单次极端事件吞噬全年盈利。",
+        "keyInsight": "看到衍生品组冠军时，永远先问两件事：该年度的波动率环境是什么样的？如果遇到单日 VIX 翻倍的黑天鹅，我的仓位会不会被强平？",
+        "styleTags": [
+          "增强成长组冠军",
+          "波动率衍生品",
+          "细则未公开"
+        ]
+      }
+    },
+    {
+      "id": "champ-259",
+      "num": "#259",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Frank Zorrilla 弗兰克·佐里拉",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2025 年度 $20,000+ 股票组审计正收益 (+26.1%) · SEC 注册投顾 Zor Capital 创始人",
+      "topic": "为什么拥有 25 年华尔街经验的职业经理人说“固定止盈目标全都是拍脑袋编出来的数字”？",
+      "takeaway": "检查你最近 10 笔卖飞的交易：是不是因为提前写死了一个主观目标价而过早下车？试着把固定目标价改成“依据市场环境与趋势结构动态移动止损”。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025",
+      "paper": "paper-2026-12-11-2612_19340",
+      "paperTitle": "方向看对了，自己下单能把利润吃掉吗？",
+      "method": "纽约 SEC 注册投资顾问公司 Zor Capital LLC 创始人兼 CIO，20 岁考取 Series 7 牌照入行华尔街，2011 年独立创业，并在 2025 年 USIC 股票组交出 +26.1% 审计正收益。他在 Smarter Trading 1 小时深度播客中公开拆解了“大盘底仓 + 1–10 天战术波段”框架，提醒交易员不要教条套用书本上的成交量或 VIX 指标，而要根据当下市场宽度与走势起点动态管理盈亏比。",
+      "methodUrl": "https://www.thetraderisk.com/frank-zorrilla-tactically-swing-trading-stocks-for-1-to-10-day-moves/",
+      "medium": "英文播客访谈",
+      "disclosureStatus": "public",
+      "statusLabel": "有 Smarter Trading 完整 1 小时英文播客与 SEC 注册投资顾问背景",
+      "extraSources": [
+        {
+          "label": "YouTube 专访：1–10 天战术波段交易拆解",
+          "url": "https://www.youtube.com/watch?v=KFeVdhne5b4"
+        },
+        {
+          "label": "SEC IAPD 官方注册投资顾问查询档案",
+          "url": "https://adviserinfo.sec.gov/individual/summary/3055227"
+        }
+      ],
+      "shareDetails": {
+        "background": "1997 年入行华尔街、曾任 13 年全权经纪人，2011 年在纽约创立 SEC 注册投资顾问机构 Zor Capital LLC，2025 年以真金实盘账户参与全美投资锦标赛股票组录得 +26.1% 审计正收益。",
+        "coreStrategy": "采用“核心指数底仓（如 SPY）+ 1 至 10 天战术短波段轮动”的双层结构，结合技术走势、基本面与情绪宽度，强调识别“一波行情真正从哪里起步（往往起于图形还显得有点丑的时候）”。",
+        "executionRules": [
+          "保留核心大盘敞口作为资产锚，围绕核心仓位做 1–10 天的战术动量波段，避免因过度踏空而产生追高焦虑。",
+          "拒绝机械照搬老教科书里的成交量或 VIX 反转规则——他明确指出“老方法随市场结构演化会失效，总找理由看空只会让你错过主升浪”。",
+          "不迷信预先写死的固定止盈价（直言“盈利目标都是编出来的数字”），而是根据当下市场广度与价格行为动态评估风险收益比。",
+          "在行情走势还略显丑陋、大众尚未一致看多时敏锐追踪启动位置，而非等到加速末端才追单。"
+        ],
+        "riskManagement": "强调低迷期（Trading Slumps）的情境感知与降速控制，在系统与当前市场节奏错配时立刻缩减战术波段规模，不让连续小亏损演变为信心崩塌。",
+        "keyInsight": "市场规则会随年代演进，真正值钱的不是死背某条“放量突破”或“VIX 见顶”口诀，而是看清当下资金行为并动态管理每笔交易的风险收益比。",
+        "styleTags": [
+          "1-10天战术波段",
+          "动态盈亏比",
+          "华尔街注册投顾"
+        ]
+      }
+    },
+    {
+      "id": "champ-260",
+      "num": "#260",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Sean Ryan 肖恩·瑞安",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2019–2025 连续 7 年审计全胜 (累计复利 +6,232%：2019 第 2 名 +51.8% · 2022 熊市第 3 名 +132.0%)",
+      "topic": "从未拿过单年第一，为何单笔胜率仅 27% 却能凭“当日收阴即平仓 + 1% 固定风险”连赢 7 年复利 +6,232%？",
+      "takeaway": "立刻测试肖恩·瑞安最具威力的两条铁律：（1）如果新开突破单收盘低于你的买入价，收盘前立刻砍掉绝不持仓过夜；（2）加仓手数必须严格递减（如 30%→10%→5%）。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025",
+      "paper": "paper-2026-12-06-2612_09851",
+      "paperTitle": "十笔小单省一跳，一笔大单多付两跳，总账怎样？",
+      "method": "三届传奇冠军 David Ryan 之子，现代 USIC 唯一连续 7 年（2019–2025）全勤参赛且年年盈利的常青树（含 2022 大熊市逆势 +132.0% 夺第 3 名，7 年官方复合收益 +6,232%）。他在 TraderLion 专访中完全公开了纯价格行为波段法：不用选股软件、每周人工翻完 NYSE/Nasdaq 图表，跳过首次突破改买二次启动，单笔严控 1% 总资金风险、绝不留“首日亏损单”过夜。",
+      "methodUrl": "https://openmarketjournal.com/learn/giants/sean-ryan",
+      "medium": "英文深度访谈与规则拆解",
+      "disclosureStatus": "public",
+      "statusLabel": "有 TraderLion 完整访谈、577 笔交易统计与逐条公开规则拆解",
+      "extraSources": [
+        {
+          "label": "USIC 2025 终榜核验（连续第 7 年盈利 +88.8%）",
+          "url": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025"
+        },
+        {
+          "label": "Complete Trader's Edge：7 年 +6,232% 官方复利记录剖析",
+          "url": "https://completetradersedge.com/us-investing-championship/"
+        }
+      ],
+      "shareDetails": {
+        "background": "三届 USIC 传奇冠军大卫·瑞安之子，早年也曾遭遇账户亏损 80% 的惨痛打击，痛定思痛写下铁血止损规则。2019–2025 连续 7 年在 USIC 股票组交出 +51.8%、+128.0%、+18.0%、+132.0%、+151.4%、+40.8%、+88.8% 的全胜审计记录。",
+        "coreStrategy": "纯价格行为波段系统，不使用任何自动选股器或基本面 EPS 过滤，完全靠每周按市值顺序手工翻阅全市场图表，放弃杂乱的首次突破、专注买在“首次拉升后横向整固完毕的二次启动枢轴点”。",
+        "executionRules": [
+          "全市场手工翻图：每周按市值人工翻阅 NYSE 与 Nasdaq 全部股票图表，避免死板筛选器把尚未出利润的大妖股提前滤掉。",
+          "四大可重复触发点：多头做枢轴突破（Pivot Breakout）与下破收回洗盘（Undercut & Reclaim），空头做镜像的假突破与破位下跌，且常跳过第一波只吃结构更紧凑的第二波。",
+          "首日红盘铁律（Cut Day-One Losers on Close）：凡是开仓当天冲高回落、收盘价低于成本价的新仓，收盘直接平仓，绝不带着亏损新单睡觉；若次日重新站回枢轴可果断再入。",
+          "倒金字塔递减加仓：仅在股价再度横向歇脚并先抬高止损后才加仓，且每次加仓手数严格小于初仓（如 30% 初仓 → 10% 加仓 → 5% 二次加仓）。"
+        ],
+        "riskManagement": "单笔固定风险 1% 账户净值：仓位大小严格由“1% ÷ 止损幅度”反算（止损放在 K 线实体低点而非极端影线，通常 3%–5%）；盈利约 +10% 后止损推至保本。公开的 577 笔实盘日志显示按单笔算胜率仅约 27%，但因敢于在同一只标的反复试错 4–5 次直至抓住主升，按“个股标的”算胜率达 45% 并造就七年复利奇迹。",
+        "keyInsight": "持续性远胜单年烟花：连赢 7 年不需要 70% 胜率，甚至不需要拿一次单年冠军——只要把单笔亏损钉死在 1%、绝不留首日亏损单过夜，低胜率照样滚出 +6,232%。",
+        "styleTags": [
+          "连续7年全胜",
+          "首日收阴即砍",
+          "1%固定风险反算"
+        ]
+      }
+    },
+    {
+      "id": "champ-261",
+      "num": "#261",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Tomas Claro 托马斯·克拉罗",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2020 年度 $20,000+ 股票组第 2 名 (+497.0%)",
+      "topic": "两次听信朋友小道消息加高杠杆破产后，前投行国际交易主管如何用多周期混合打法逆袭成 USIC 亚军？",
+      "takeaway": "立下铁律彻底屏蔽一切“朋友推荐的内幕代码”与暴富杠杆赌博；每周只记录自己独立验证过逻辑的标的，并区分哪些适合日内快打、哪些适合多日持有。",
+      "recordUrl": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings",
+      "paper": "paper-300-263-08_0059",
+      "paperTitle": "失灵的认知刹车？过度自信与自控力如何共同塑造投资选择（JBEF）",
+      "method": "智利出生，曾在 Grupo Security、Credicorp Capital 与 Banco BICE 任职 12 年（含 5 年国际交易主管），后赴芝加哥大学布斯商学院攻读 MBA 并全职交易，2020 年夺得 USIC 股票组亚军（+497.0%）。他在 Business Insider 专访中复盘了自己早年靠内幕小道消息重仓杠杆两度破产的教训，后来通过研读《金融怪杰》把机构盘口理解转化为灵活结合剥头皮、日内与波段的多周期打法。",
+      "methodUrl": "https://www.businessinsider.com/investing-strategy-advice-championship-tomas-claro-shares-secret-to-returns-2020-9",
+      "medium": "权威财经专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 Business Insider 深度英文专访，揭秘两度破产后的混合周期转型",
+      "extraSources": [
+        {
+          "label": "USIC 2020 官方终榜公告（+497.0% 亚军）",
+          "url": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings"
+        }
+      ],
+      "shareDetails": {
+        "background": "拥有 12 年智利大型金融机构股票交易与销售履历（曾任 5 年国际交易部主管）及芝加哥大学布斯商学院 MBA 学位。2020 年在全美投资锦标赛 $20,000+ 股票组以 +497.0% 夺得第 2 名。",
+        "coreStrategy": "彻底抛弃早期“听消息、高杠杆、五分钟暴富”的赌徒心态，以《金融怪杰》的风控与顺势哲学为骨架，结合多年机构盘面微观机制理解，依据当下波动率灵活混合剥头皮、日内交易与多日波段三种节奏。",
+        "executionRules": [
+          "拒绝单一死板周期：根据个股当日流动性、催化强度与大盘环境，动态决定采用日内快打还是转为数日波段持有。",
+          "彻底隔绝社交小道消息与“朋友代码”，所有开仓必须有独立的价格结构与风险边界依据。",
+          "利用多年机构台面经验辨别真实主力资金流动与市场非理性情绪，顺势切入高动能标的。"
+        ],
+        "riskManagement": "早年两度爆仓换来的核心铁律是“先活下来再谈复合收益”：严格防范过度杠杆，绝不在没有退路的单笔押注上孤注一掷，用小止损控制错误成本以换取多周期复利加速。",
+        "keyInsight": "哪怕拥有 12 年机构履历和顶级商学院 MBA，只要沾上“听消息 + 重仓暴富”依然会破产；真正让实力变现的转折点是回归独立规则与铁血风控。",
+        "styleTags": [
+          "多周期混合打法",
+          "前机构交易主管",
+          "两度破产重生"
+        ]
+      }
+    },
+    {
+      "id": "champ-262",
+      "num": "#262",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Ryan Pierpont 瑞安·皮尔庞特",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2020 股票组第 3 名 (+448.4%) · 2021 股票组卫冕第 3 名 (+201.0%)",
+      "topic": "全职上班族如何仅凭“买得紧凑、卖得宽容（Buy Tight, Sell Loose）”和空仓定力，连续两年杀进全美前三？",
+      "takeaway": "别用主观猜测判断大盘能不能做——直接数一数你今晚自选列表里符合 A+ 紧凑形态的标的有几只：如果一只都凑不齐，就立刻执行“空仓观望权”。",
+      "recordUrl": "https://www.businesswire.com/news/home/20220124005241/en/2021-United-States-Investing-Championship-Winners-Minervini-Smashes-Record",
+      "paper": "paper-300-263-08_0059",
+      "paperTitle": "失灵的认知刹车？过度自信与自控力如何共同塑造投资选择（JBEF）",
+      "method": "加州企业软件公司全职财务规划师，连续两届夺得 USIC $20,000+ 股票组第 3 名（2020 年 +448.4%、2021 年 +201.0%）。他在 Business Insider 专访中分享了早年期权大亏后发誓永不碰期权、专攻冷门中小盘成长股紧凑形态突破的历程：集中持仓不超过 7 只、每笔主吃 10%–50% 波段，并用自选观察名单的厚薄直接决定是否全仓空仓离场。",
+      "methodUrl": "https://www.businessinsider.com/trading-strategy-us-investing-championship-contender-outperformance-alpha-ryan-pierpoint-2021-8",
+      "medium": "权威财经专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 Business Insider 深度英文专访，连续两年站稳 USIC 股票组前三",
+      "extraSources": [
+        {
+          "label": "USIC 2020 官方终榜公告（+448.4% 第 3 名）",
+          "url": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings"
+        }
+      ],
+      "shareDetails": {
+        "background": "毕业于圣克拉拉大学，曾在 ServiceNow 从事全职财务规划工作，利用下班与周末钻研历史大牛股图谱，在 2020（+448.4%）与 2021（+201.0%）连续两年夺得 USIC 股票组第 3 名。",
+        "coreStrategy": "核心口诀为“Buy Tight, Sell Loose”（在价格极致收窄安静时介入，在行情放量发散时分批兑现），专盯大机构因流动性限制难以迅速建仓的冷门高弹性中小盘成长股，反复复利 10%–50% 的 1 周至 1 个月波段。",
+        "executionRules": [
+          "极度挑剔与“空仓定力（Sit-out Power）”：用自选股名单中合格形态的数量直接衡量市场健康度——当合格图形寥寥无几时果断全部退回现金，全年真正理想的窗口有时只有 2–3 次。",
+          "聚焦紧凑安静的价格收缩区：等待假突破洗掉浮筹、振幅收窄到极致的静默点，在爆发瞬间以极近止损位切入。",
+          "集中管理与留底仓改进：常规同时持仓上限约 7 只；在复盘曾 3 周翻倍后又暴涨数倍的标的（如 FLGT）后，改进为保留一小部分盈利底仓博取超预期主升浪。",
+          "每天睡前坚持翻阅数十年前的历史大牛股形态，认为技术与基本面仅占成功 10%–20%，其余 80%–90% 是对人性心理学与自身过度交易弱点的克制。"
+        ],
+        "riskManagement": "早年在期权市场惨遭重创后彻底立誓不再触碰衍生品杠杆，专注纯股票端控制风险；坦承“过度交易”是自己最大弱点，因此用“问自己到底是要刺激还是要赚钱”强迫自己在无行情期空仓。",
+        "keyInsight": "自选股名单就是最诚实的大盘温度计——当你的观察池找不到干净的紧凑形态时，强行交易不是勤奋，而是给市场送钱。",
+        "styleTags": [
+          "连续两年全美前三",
+          "买紧卖松波段",
+          "自选池空仓开关"
+        ]
+      }
+    },
+    {
+      "id": "champ-263",
+      "num": "#263",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Matthew \"Matt\" Caruso, CFA, CMT 马特·卡鲁索",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2020 年度 $20,000+ 股票组第 4 名 (+346.0%)",
+      "topic": "前投行做市商兼大学教授如何用“40%+ 营收增速 + 迷你线圈（Mini Coil）”提前埋伏大周期成长龙头？",
+      "takeaway": "把你的持仓按强弱排个队：把资金从走弱或横盘不动的“滞涨拖油瓶”果断抽出来，集中加仓到走势已经证明自己的领涨龙头上。",
+      "recordUrl": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings",
+      "paper": "paper-2026-12-09-2612_14486",
+      "paperTitle": "复盘时看得懂的走势，盘中能提前认出来吗？",
+      "method": "蒙特利尔职业交易员，持 CFA 与 CMT 双认证，2008–2012 年任加拿大国家银行金融（National Bank Financial）做市商，并曾在康考迪亚大学担任兼职交易教授，2020 年获 USIC 股票组第 4 名（+346.0%）。他公开拆解了自己融合基本面与价格收缩的体系：专抓季度/年度营收增速 40%+ 的高相对强度成长股与次新 IPO，在极窄“迷你线圈（Mini Coil）”低风险点介入，盈利验证后金字塔加仓、滞涨立刻砍掉。",
+      "methodUrl": "https://deepvue.com/screener/matt-caruso-screens/",
+      "medium": "英文策略专访与筛选规则",
+      "disclosureStatus": "public",
+      "statusLabel": "CFA/CMT 双证前机构做市商，公开营收选股与迷你线圈（Mini Coil）方法",
+      "extraSources": [
+        {
+          "label": "Trading Engineered：Matt Caruso 完整策略访谈笔记",
+          "url": "https://tradingengineered.substack.com/p/how-to-trade-stocks-with-matt-caruso"
+        }
+      ],
+      "shareDetails": {
+        "background": "拥有 CFA（特许金融分析师）与 CMT（特许市场技术分析师）双重资质，前 National Bank Financial 机构交易员及做市商，2014 年起独立操盘，2020 年在 USIC 股票组斩获 +346.0% 位列第 4。",
+        "coreStrategy": "介于中线波段与长线持仓（数周至数月）之间的基本面+技术面复合系统，高度看重爆炸性营收扩张（作为未来盈利的先行指标）、次新股 IPO 早期基地，以及连续数日振幅极度收窄的“Mini Coil（迷你线圈）”爆发前夕。",
+        "executionRules": [
+          "基本面硬筛选：优先聚焦季度环比或同比增长 40% 以上的高营收扩张公司，认为真实销售额爆发比短期账面盈利更能持续吸引机构重仓。",
+          "迷你线圈（Mini Coil）低风险入场：在强势上升趋势中等待股价连续数天窄幅盘整、波动率骤降的迷你收缩结构，借极近止损博取大盈亏比突破。",
+          "关注高质量次新 IPO：专门追踪上市后证明营收与盈利兑现能力、尚未被华尔街过度覆盖的早期新赛道公司。",
+          "强留弱汰与金字塔加仓：仅在逻辑与价格走势双重验证正确后顺势加码，对跟风滞涨仓位毫不留情迅速清理。"
+        ],
+        "riskManagement": "受前机构做市商经验熏陶，极度强调市场广度与仓位节奏，不把情绪带入执行；通过紧止损限制单笔下行风险，靠大周期趋势持仓与金字塔加仓拉高整体收益曲线。",
+        "keyInsight": "把机构做市商的纪律嫁接到欧奈尔成长选股上：先用 40%+ 营收增速与相对强度选对池子，再等迷你线圈给出极窄止损点出手。",
+        "styleTags": [
+          "前机构做市商",
+          "40%营收+次新IPO",
+          "迷你线圈突破"
+        ]
+      }
+    },
+    {
+      "id": "champ-264",
+      "num": "#264",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Shahid Saleem 沙希德·萨利姆",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2020 股票组第 5 名 (+322.0%) · 2022 熊市股票组第 5 名 (+56.0%) · 2019 (+4.9%)",
+      "topic": "为什么前石油工程师把选股和仓位比作“21 点算牌”——牌面不利下极小注，优势倾斜才重注？",
+      "takeaway": "把交易拆成“劣势牌面”与“优势牌面”两套完全不同的仓位标准：统计你过去三个月在市场弱势期硬做重仓亏掉了多少利润。",
+      "recordUrl": "https://www.businesswire.com/news/home/20230125005300/en/United-States-Investing-Championship-2022-Final-Standings",
+      "paper": "paper-2026-12-06-2612_09851",
+      "paperTitle": "十笔小单省一跳，一笔大单多付两跳，总账怎样？",
+      "method": "常驻苏格兰阿伯丁的前斯伦贝谢（Schlumberger）油藏工程师，凭借连续实盘成绩实现全职交易：2019 年 +4.9%、2020 年 USIC 股票组第 5 名（+322.0%）、2022 年大熊市再度杀入全美股票组第 5 名（+56.0%）。他在 22 万播放英文专访中用“21 点算牌优势投注”精辟概括自己的实盘精髓：行情赔率不利时极小仓甚至观望，只有当大盘环境与 VCP 形态把概率显著推向自己一边时才逐级加重筹码。",
+      "methodUrl": "https://www.youtube.com/watch?v=NR4S_entRDI",
+      "medium": "英文视频专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 Richard Moglen 22 万播放英文长访谈，熊市+牛市双进全美前五",
+      "extraSources": [
+        {
+          "label": "USIC 2020 官方终榜公告（+322.0% 第 5 名）",
+          "url": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings"
+        }
+      ],
+      "shareDetails": {
+        "background": "巴基斯坦裔石油油藏工程师，曾任职斯伦贝谢、ENI、Talisman 等能源巨头，后定居英国苏格兰并转型全职交易员。在 USIC 股票组留下极强跨周期战绩：2020 牛市第 5 名（+322.0%）、2022 熊市第 5 名（+56.0%）。",
+        "coreStrategy": "深耕米勒维尼与欧奈尔波动率收缩形态（VCP）与动态赔率思维，将交易视为纯粹的概率与期望值游戏而非单次对错博弈，核心在于辨识胜率与盈亏比共振的“优势桌面”并动态缩放下注额。",
+        "executionRules": [
+          "21 点算牌式动态押注：行情混乱、突破频繁失败时如同牌面不利，只做极小试探仓或离桌等待；一旦领涨股连续突破走出赚钱效应，才逐步放大仓位与集中度。",
+          "依托 VCP（波动率逐级收缩）与相对强度寻找强势领涨股，等待卖压枯竭后的清晰枢轴突破点介入。",
+          "将工程学科的严谨统计思维迁移至交易，持续跟踪实盘胜率、平均盈利与平均亏损，只参与期望值为正的博弈结构。"
+        ],
+        "riskManagement": "在 2022 年标普大跌近 20% 时仍能录得 +56.0% 第 5 名，靠的是严苛止损与绝不在不利赔率下强行重仓；只要市场反馈转冷立即把单笔风险压回最低档。",
+        "keyInsight": "赌场输给算牌团队不是因为算牌者每把都赢，而是因为他们在胜算低时只下 1 块、胜算高时敢下 100 块——仓位弹性才是穿越 2020 牛市与 2022 熊市的共同密码。",
+        "styleTags": [
+          "牛熊双进前五",
+          "算牌式赔率仓位",
+          "工程师VCP系统"
+        ]
+      }
+    },
+    {
+      "id": "champ-265",
+      "num": "#265",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Anish Sikri 阿尼什·西克里",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2020 年度 $20,000+ 股票组第 6 名 (+209.6%)",
+      "topic": "连亏期为什么绝不能硬扛着维持原仓位？如何用“连败阶梯减半 + 百分比视角”守住交易心态？",
+      "takeaway": "把交易软件界面里的“当日盈亏美元金额”隐藏起来，只看百分比与 R 倍数；并为自己定一条规则：连续止损 3 笔后，下一笔仓位强制减半直到重新盈利。",
+      "recordUrl": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings",
+      "paper": "paper-300-263-08_0059",
+      "paperTitle": "失灵的认知刹车？过度自信与自控力如何共同塑造投资选择（JBEF）",
+      "method": "2020 年 USIC $20,000+ 股票组第 6 名（+209.6%）。他在 TraderLion 近两小时英文长访谈（《The Art of Position Sizing》）中强调“不要照抄任何大师的模子，而要通过大量看图研究、纪律执行与严守止损演化出匹配自己性格的仓位艺术”，特别拆解了在短爆发市况下调整交易频率、连亏时自动削减头寸，以及用百分比而非绝对美元思考盈亏的实战技巧。",
+      "methodUrl": "https://www.youtube.com/watch?v=7GFP1Y9Udes",
+      "medium": "英文视频专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 TraderLion 近 2 小时英文专访，专攻仓位艺术与连亏动态缩仓",
+      "extraSources": [
+        {
+          "label": "USIC 2020 官方终榜公告（+209.6% 第 6 名）",
+          "url": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings"
+        }
+      ],
+      "shareDetails": {
+        "background": "2020 年全美投资锦标赛股票组第 6 名（+209.6%），深受欧奈尔与米勒维尼体系启发，同时通过长期线下交易员研讨与个人实战日志提炼出鲜明的仓位管理与心理自控体系。",
+        "coreStrategy": "以第二阶段相对强度突破为主体，强调“高绩效四步闭环”——扎实盘后研究建立正向信念 → 形成适配自我的非照搬规则 → 果断执行并挂硬止损 → 根据账户反馈动态调节仓位规模。",
+        "executionRules": [
+          "杜绝照搬套模板：借鉴大师框架但坚持用个人实战数据迭代出贴合自身时间与性格的入场与持股节奏。",
+          "聚焦第二阶段上升趋势且相对强度线同步走强、无近端重套牢盘阻力的强势突破股。",
+          "按百分比与 R 倍数而非绝对金额评估得失，下单后离开屏幕干扰，让预先挂好的硬止损自动履职，绝不临盘动摇止损线。",
+          "把“学会坦然接受小亏损”当作刻意训练的核心技能，拒绝在市场中充当“抄底英雄”。"
+        ],
+        "riskManagement": "在连亏期严格执行动态缩仓机制（减少单笔风险与出手频率），等市场走出清晰短波段爆发窗口、账户重新拿到正反馈后再渐进恢复正常头寸。",
+        "keyInsight": "正向交易心态不是靠喊口号喊出来的，而是来自“盘后做足图表功课 + 盘中严格执行硬止损 + 连亏自动缩仓”的真实反馈闭环。",
+        "styleTags": [
+          "仓位缩放艺术",
+          "连亏降频风控",
+          "百分比思维"
+        ]
+      }
+    },
+    {
+      "id": "champ-266",
+      "num": "#266",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Vibha Jha 维芭·贾",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (MMVR $1M+ 股票组) 2021 第 2 名 (+100.4%) · 2023 第 2 名 (+69.7%) · 2024 (+78.2%) · 2020 女子第一 (+155.2%)",
+      "topic": "退休医疗高管如何在百万美元大账户里，用“TQQQ 波段 + 50 日/10 周均线止损”四年稳稳三度杀进顶尖梯队？",
+      "takeaway": "如果你交易指数期货或杠杆 ETF，模仿 Vibha 的双信号规则：仅在指数重新站上 50 日/10 周均线且走高底点时介入，一旦出现 4–5 个放量派发日或有效跌破均线就分批落袋。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024",
+      "paper": "paper-2026-12-08-2612_13072",
+      "paperTitle": "年底赚得一样，中间哪条路你能拿得住？",
+      "method": "前医疗行业高管，2000 年科网泡沫曾惨亏 80%，用十年潜心精研欧奈尔体系后在 USIC 百万美元股票组屡创佳绩（2020 +155.2% 女子第一、2021 百万组第 2 名 +100.4%、2023 百万组第 2 名 +69.7%、2024 百万组 +78.2%）。她在 TraderLion 完整公开了“IRA 免税账户波段做三倍纳指 ETF（TQQQ）+ 精选 6–8 只高成长领涨股”的双轨策略及清晰均线出场条款。",
+      "methodUrl": "https://traderlion.com/investing-champions/vibha-jha-tqqq/",
+      "medium": "英文深度策略拆解",
+      "disclosureStatus": "public",
+      "statusLabel": "有 TraderLion 与 IBD 完整英文深度拆解（TQQQ 百万美元波段策略）",
+      "extraSources": [
+        {
+          "label": "TraderLion 专访视频：百万美元 TQQQ 波段实战",
+          "url": "https://www.youtube.com/watch?v=aDRYV4mjlHA"
+        },
+        {
+          "label": "USIC 2023 官方终榜核验（$1M+ 股票组第 2 名 +69.7%）",
+          "url": "https://financial-competitions.com/previousstandings/2024/1/23/december-standings-2023"
+        }
+      ],
+      "shareDetails": {
+        "background": "退休医疗机构高管，1990 年代末受在高盛担任工程师的兄长影响入市并遭遇 80% 账户重创，随后十年系统研读《笑傲股市》。2020–2024 年间四度在 USIC 交出亮眼审计成绩，两度斩获百万美元资金管理人股票组第 2 名。",
+        "coreStrategy": "双轨并进：在税务递延的 IRA 账户中高频波段操作纳斯达克 100 三倍杠杆 ETF（TQQQ），捕捉一年多次 20%–30% 的指数级主升段；同时精选 6–8 只基本面季度增速 25%–35%+ 的早期基底成长龙头。",
+        "executionRules": [
+          "TQQQ 入场三条件：纳指回调结束后出现新反弹迹象、价格走出抬高底点（Higher Lows）并重新站上 50 日或 10 周关键均线。",
+          "TQQQ 逢强分批止盈信号：创新 52 周新高但成交量明显萎缩、纳指累计出现 4–5 个机构派发日（Distribution Days），或在关键阻力区多次受阻回落。",
+          "个股基本面+图形共振：锁定季度营收/盈利增速 ≥25%–35%、机构持续增持、相对强度线创新高的早期杯柄或双底突破。",
+          "仓位纪律：单只起始仓位约 10%，在缩量回踩或紧凑整固时谨慎加码，总持股严控在 6–8 只防止过度分散或过度集中。"
+        ],
+        "riskManagement": "以技术止损线反推仓位，一旦标的跌破 50 日或 10 周核心均线无条件离场，绝不重蹈早年 80% 深度套牢覆辙；在 IRA 账户中执行高频 TQQQ 波段也大幅减少了短期资本利得税对复利的损耗。",
+        "keyInsight": "在百万美元级实盘账户里，你不需要天天抓妖股——盯紧纳指大周期转折、配合 50 日均线与派发日计数反复做干净的波段，照样能四年稳步复利。",
+        "styleTags": [
+          "百万组两届亚军",
+          "TQQQ均线波段",
+          "派发日止盈纪律"
+        ]
+      }
+    },
+    {
+      "id": "champ-267",
+      "num": "#267",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Evan Buenger 埃文·邦格",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2020 年度 $20,000+ 股票组审计盈利 (+141.8%)",
+      "topic": "如何把都铎·琼斯/德鲁肯米勒的宏观视角，与欧奈尔/米勒维尼的技术择时拼成一个可实盘验证的流程？",
+      "takeaway": "当你同时读宏观和看技术图表时，明确给它们分工：宏观只负责决定大周期方向和仓位上限，具体进场点和止损点必须严格交给价格图表。",
+      "recordUrl": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings",
+      "paper": "paper-300-208-07_0538",
+      "paperTitle": "实时宏观信息与美债收益可预测性：加权分组深度学习",
+      "method": "11 岁生日礼物就要了一份《华尔街日报》订阅，少年时期反复研读保罗·都铎·琼斯、德鲁肯米勒与索罗斯访谈，2020 年在 USIC 股票组以 +141.8% 完赛。他在 Business Insider 专访中拆解了自己的三层改良框架：用宏观经济与政策周期判断大方向，用 CANSLIM 基本面筛选高景气成长股，再用技术图形做低风险入场——每一项大师法则都必须先在实盘小仓测试、只保留对自己管用的部分。",
+      "methodUrl": "https://www.businessinsider.com/investing-strategy-evan-buenger-shares-secret-process-to-returns-canslim-2020-9",
+      "medium": "权威财经专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 Business Insider 英文专访，分享宏观自上而下叠加 CANSLIM 的改良流程",
+      "extraSources": [
+        {
+          "label": "USIC 2020 官方终榜公告（+141.8% 完赛）",
+          "url": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings"
+        }
+      ],
+      "shareDetails": {
+        "background": "自幼痴迷财经研报与宏观大师访谈的美国独立交易员，2020 年在全美投资锦标赛 $20,000+ 股票组以 +141.8% 审计净回报完赛，并获 Business Insider 专题报道。",
+        "coreStrategy": "将全球宏观趋势判断、CANSLIM 基本面盈利/营收催化，以及技术形态突破三者有机拼装，强调“广采众长、实盘检验、去伪存真”的模块化构建思路。",
+        "executionRules": [
+          "三层清晰分工：宏观经济与流动性环境判定市场大背景，基本面筛选新产品与高业绩增长龙头，技术图表负责精确择时与止损锚定。",
+          "改良欧奈尔 CANSLIM 框架：重点保留当季盈利、年度增长、新催化（N）、流通盘结构与领涨股相对强度（L），并叠加自身宏观周期过滤。",
+          "对从前辈书籍里学到的每一条规则都在真实市场中逐一测试验证，只保留与自己执行习惯和当下行情契合的组件。"
+        ],
+        "riskManagement": "受宏观巨匠与技术大师双重风控文化影响，将宏观顺风期与技术止损线结合，拒绝在宏观与图形双重逆风环境下盲目死扛基本面故事。",
+        "keyInsight": "宏观视角与技术分析并不冲突：宏观告诉你“该往哪片海撒网、撒多大的网”，图表告诉你“哪一秒拉网、拉空了什么时候松手”。",
+        "styleTags": [
+          "宏观+CANSLIM",
+          "模块化实盘验证",
+          "三层分工框架"
+        ]
+      }
+    },
+    {
+      "id": "champ-268",
+      "num": "#268",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Trent McGraw 特伦特·麦格劳",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2020 年度 $20,000+ 股票组审计盈利 (+59.4%，前 8 个月曾达 +104.3%)",
+      "topic": "在 2008 金融危机前夕听信亲戚建议加两倍融资爆亏后，澳洲交易员如何靠“K.I.S.S. 极简法 + 100 周均线回踩”翻身？",
+      "takeaway": "针对你常被假突破套牢的痛点，试着把策略改成“突破列入观察，回踩关键长周期均线（如 50 日/100 周 EMA）企稳拐头再买”，并把单笔止损钉死、止损时一次性全部出清。",
+      "recordUrl": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings",
+      "paper": "paper-2026-12-16-2612_25661",
+      "paperTitle": "一笔扫单把价格推远，为什么很快又退回来？",
+      "method": "澳大利亚独立交易员，2008 年全球金融危机前夕听信金融业内亲戚推荐并用 5 万自有资金叠加 5 万银行融资重仓入市惨遭洗劫。痛定思痛后自创 K.I.S.S.（Keep It Simple, Stupid）四指标动量系统，2020 年 USIC 股票组终榜录得 +59.4%（8 个月中期曾达 +104.3%）。他公开了两套最常用波段模板：其中核心模型放弃追第一下突破，而是耐心等待标的回踩 100 周指数移动平均线（100-week EMA）并重新拐头向上时介入。",
+      "methodUrl": "https://www.businessinsider.com/us-investing-championship-trent-mcgraw-shares-secrets-to-huge-returns-2020-10",
+      "medium": "权威财经专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 Business Insider 英文专访，公开 4 指标极简系统与 100 周 EMA 回踩模型",
+      "extraSources": [
+        {
+          "label": "USIC 2020 官方终榜公告（+59.4% 完赛）",
+          "url": "https://www.businesswire.com/news/home/20210125005140/en/U.S.-Investing-Championship-2020-Final-Standings"
+        }
+      ],
+      "shareDetails": {
+        "background": "澳大利亚交易员，2008 年金融海啸前因盲信亲友推荐并叠加 1:1 银行保证金融资惨败，此后耗时多年彻底建立独立交易体系，2020 年在 USIC 股票组完赛录得 +59.4%（前 8 个月一度冲至 +104.3%）。",
+        "coreStrategy": "奉行“K.I.S.S.（越简单越好）”原则，全套技术工具不超过 4 个指标，基本面不合格直接跳过，核心围绕“大周期均线回踩确认”的动量波段展开，常规集中持有 4–6 只股票，平均持仓约 30 天。",
+        "executionRules": [
+          "先审基本面门槛：若公司基本面背景达不到标准，无论图形多诱人都直接放弃。",
+          "不追第一次突破、专等回踩确认：首次突破仅把标的放入雷达名单，必须等到价格回撤测试 100 周指数均线（100-week EMA）并确认企稳拐头向上才扣动扳机。",
+          "集中而不分散：同时只跟踪并持有 4–6 只精选标的，平均持仓周期约 30 天，把注意力集中在少数高把握机会。",
+          "分批建仓、一次性砍仓（Scale in, Cut out in one fell swoop）：进场可分步试探加码，但一旦触发止损条件毫不拖泥带水一次性全部平仓。"
+        ],
+        "riskManagement": "单笔最大风险容忍度明确锁定在约 3% 上限，彻底吸取 2008 年杠杆融资暴亏教训，以一次性干脆止损杜绝“先卖一半再看看”引发的深度套牢。",
+        "keyInsight": "分批建仓是为了验证节奏，一次性止损是为了杜绝幻想——等待突破后回踩 100 周 EMA 再拐头，能帮你躲掉绝大多数追高假突破。",
+        "styleTags": [
+          "100周EMA回踩",
+          "分批买一次砍",
+          "4指标极简动量"
+        ]
+      }
+    },
+    {
+      "id": "champ-269",
+      "num": "#269",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Javi Medina 哈维·梅迪纳",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 五年审计盈利：2020 (+59.6%) · 2021 (+46.4%) · 2023 (+9.4%) · 2024 (+178.5%) · 2025 (+60.5%)",
+      "topic": "为什么跨越五届 USIC 全部盈利的基金经理说：“交易里学会对什么说‘不’，比学会买什么更重要”？",
+      "takeaway": "立刻写一张“绝对不做的交易清单”（Not-to-do List），列出最常让你亏钱的 3 种情绪场景（如追高、逆势摊平、无计划盘中乱点），下个月只考核你能不能 100% 做到“说不”。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025",
+      "paper": "paper-300-263-08_0059",
+      "paperTitle": "失灵的认知刹车？过度自信与自控力如何共同塑造投资选择（JBEF）",
+      "method": "Deeptech Investment Management 董事总经理兼 CIO，在 USIC 股票组留下罕见的五年审计盈利记录（2020 +59.6%、2021 +46.4%、2023 +9.4%、2024 +178.5%、2025 +60.5%），并在第三方券商直连平台 Kinfo 公开实时成交记录。他在英文访谈与播客《Trading Conversations》中直指交易核心：市场中“去学习/戒掉坏习惯（Unlearn）”比堆砌新技巧更关键，决定长期复利成败的 70%–80% 是专注力与信念体系重构。",
+      "methodUrl": "https://www.youtube.com/watch?v=MIWmunjTdEg",
+      "medium": "英文播客与券商实盘页",
+      "disclosureStatus": "public",
+      "statusLabel": "五年 USIC 审计正收益 + Kinfo 券商实时验证流水 + 英文播客专访",
+      "extraSources": [
+        {
+          "label": "Kinfo：Javi Medina 券商自动同步实时交易绩效",
+          "url": "https://kinfo.com/portfolio/44389/performance"
+        },
+        {
+          "label": "USIC 2024 终榜核验（股票组 +178.5%）",
+          "url": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024"
+        }
+      ],
+      "shareDetails": {
+        "background": "Deeptech Investment Management 董事总经理兼首席投资官，2020–2025 年间五度在全美投资锦标赛股票组以正收益完赛（2024 年更达 +178.5%），同时在 Kinfo 公开对接真实券商的实盘流水。",
+        "coreStrategy": "高度聚焦的动量与主题成长波段交易，结合市场大盘对冲/反向 ETF（如 Kinfo 流水可见的灵活多空工具）以及严苛的“少即是多（Focus & Unlearn）”减法哲学。",
+        "executionRules": [
+          "先学会说“不”再谈买入：主动剔除市场上 90% 看似热闹但期望值为负的噪音信号，把专注力留给极少数自己彻底验证过的形态。",
+          "重视“反学习（Unlearn）”：定期检视并主动剥离从社交喧嚣或错误书本中学来的亏损条件反射，而非不断叠加新指标。",
+          "用券商直连第三方审计工具（Kinfo）与年度实盘赛双轨透明追踪交易行为，倒逼执行一致性。"
+        ],
+        "riskManagement": "认为交易心理与信念结构占长期实盘成败的 70%–80%：当大环境不利（如 2023 震荡阶段）宁可把年度回报压在 +9.4% 保全本金，待 2024–2025 顺风窗口再来释放 +178.5% 与 +60.5% 的弹性。",
+        "keyInsight": "多数亏损交易员缺的不是再学一套新战法，而是缺乏把“明知不该做的单”坚决拒之门外的减法自律。",
+        "styleTags": [
+          "五年USIC正收益",
+          "反学习减法哲学",
+          "Kinfo券商实盘"
+        ]
+      }
+    },
+    {
+      "id": "champ-270",
+      "num": "#270",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Roy Mattox 罗伊·马托克斯",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2021 年度 $20,000+ 股票组第 2 名 (+214.4%) · 2022 熊市审计盈利 (+3.8%)",
+      "topic": "为什么历史上 13 个单日暴涨最猛的交易日里，有 10 个其实是熊市逃命卖点而不是牛市大底？",
+      "takeaway": "下次大盘在下跌趋势里突发单日暴涨 +5% 甚至 +10% 时，别急着满仓追进——打开市场广度指标（50 日/200 日均线上方股票占比）并等待财报季浮现真正的新主线龙头。",
+      "recordUrl": "https://www.businesswire.com/news/home/20220124005241/en/2021-United-States-Investing-Championship-Winners-Minervini-Smashes-Record",
+      "paper": "paper-300-005-L14",
+      "paperTitle": "2020年3月三次熔断日的ES逐笔回放：订单流、流动性与成交聚集度",
+      "method": "北卡罗来纳州 Integrated Financial Strategies LLC 资深持牌投资顾问兼 CIO（逾 35 年金融从业经验，持 Series 63/65 牌照），与持 CFA/CMT 双证的儿子 Wesley Mattox 联手操盘。2021 年获 USIC 股票组第 2 名（+214.4%），2022 年大熊市亦稳健收红（+3.8%）。他在 TraderLion 专栏中用百年纳指/美股历史数据证明：绝大多数单日暴涨发生在熊市空头回补，真正的底部必须由“新领涨股 + 财报催化 + 连续抬高高低点”确认。",
+      "methodUrl": "https://traderlion.com/profile/roy-wesley-mattox/best-performing-days/",
+      "medium": "英文专栏与视频访谈",
+      "disclosureStatus": "public",
+      "statusLabel": "30+ 年持牌机构老将，公开大反弹历史统计与市场广度择时专栏",
+      "extraSources": [
+        {
+          "label": "TraderLion 视频专访：识别高胜率市场窗口与躲避毁灭性亏损",
+          "url": "https://www.youtube.com/watch?v=P3f-GxHmi8M"
+        },
+        {
+          "label": "TraderLion 视频：与 Wesley Mattox (CFA/CMT) 解析大盘择时",
+          "url": "https://www.youtube.com/watch?v=7wLpsTXgQWc"
+        }
+      ],
+      "shareDetails": {
+        "background": "拥有超过 35 年华尔街及财富管理经验的持牌投资顾问（Series 63/65），执掌 Integrated Financial Strategies LLC。2021 年在 USIC 股票组以 +214.4% 斩获亚军，2022 熊市年稳守 +3.8% 正收益。",
+        "coreStrategy": "基于历史先例研究（Historical Precedent Analysis）与市场宽度择时的趋势交易体系，重点辨别“熊市暴力空头回补假反弹”与“真正新牛市起点”，只在趋势顺风且新领涨板块浮现的窗口重仓运作。",
+        "executionRules": [
+          "历史单日暴涨警示律：统计显示历史上 13 次最大单日涨幅中有 10 次在随后 100 天内失败走低（仅 2009 与 2020 等少数例外），因此绝不凭单日大阳线盲目抄底。",
+          "多维市场广度监测：结合跌破 50 日均线与 200 日均线的个股占比以及极端多空情绪，但明确指出“超卖≠可以重仓做多”，仍需等待上方套牢阻力消化。",
+          "真底三要素确认：持续的更高高点与更高低点（Higher Highs & Higher Lows）、亮眼财报后的强势跳空反馈，以及一整批同板块新龙头同步启动。",
+          "用历史大牛股模型图鉴（Model Books）校准当下形态，绝不用超跌垃圾股替代具备 CANSLIM 特征的真领涨股。"
+        ],
+        "riskManagement": "逾 30 年实战淬炼的核心防线是“避免毁灭性熊市回撤”——2022 年标普重挫 19.4% 时其账户仍维持 +3.8% 盈利，体现出在无领导力与熊市阻力区果断轻仓观望的成熟风控。",
+        "keyInsight": "最猛烈的单日暴涨几乎都长在熊市里；真正的老将不会在空头回补那天冲动满仓，而是耐心等待新领涨股在财报季自己站出来举手。",
+        "styleTags": [
+          "熊市假反弹拆解",
+          "35年持牌老将",
+          "新龙头确认真底"
+        ]
+      }
+    },
+    {
+      "id": "champ-271",
+      "num": "#271",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Jeff Sun, CFTe 孙杰夫",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2021 股票组第 8 名 (+89.8%) · 2022 熊市股票组第 7 名 (+43.0%)",
+      "topic": "单笔交易只敢冒约 0.42% 的极微小风险，怎么反而能在 2021 牛市和 2022 大熊市连续两年冲进全美前十？",
+      "takeaway": "把你的单笔止损风险降到 0.5% 以内，并用 ATR 倍数量化“过热卖点”：统计你的盈利单在远离短期均线多少倍 ATR 时最容易出现大幅回吐。",
+      "recordUrl": "https://www.businesswire.com/news/home/20230125005300/en/United-States-Investing-Championship-2022-Final-Standings",
+      "paper": "paper-2026-12-06-2612_09851",
+      "paperTitle": "十笔小单省一跳，一笔大单多付两跳，总账怎样？",
+      "method": "新加坡/英文圈知名国际持证技术分析师（CFTe），拥有 16 年多资产实战经验，2021 年（+89.8%，第 8 名）与 2022 大熊市（+43.0%，第 7 名）连续两年位居 USIC 股票组前十。他在 Substack 与公开 17 章交易手册中透明披露了极度量化化的波段细则：基于 20 日 ADR% 与 ATR 过滤高弹性相对强度领涨股，单笔平均风险仅约 0.42% 账户净值，配合三段式止损与偏离 10 倍 ATR 的极端延伸止盈纪律。",
+      "methodUrl": "https://substack.com/@jfsrev",
+      "medium": "英文 Substack 交易手册",
+      "disclosureStatus": "public",
+      "statusLabel": "CFTe 持证交易员，公开 0.42% 极小单笔风险、ADR%/ATR 与 10x ATR 止盈规则",
+      "extraSources": [
+        {
+          "label": "Tradepiko：Jeff Sun 0.42% 风险与 10x ATR 出场拆解",
+          "url": "https://www.tradepiko.com/blog/jeff-sun-trading-strategy"
+        },
+        {
+          "label": "Jeff Sun 交易哲学与 5 项结构性底线",
+          "url": "https://substack.com/@jfsrev/note/c-258916366"
+        }
+      ],
+      "shareDetails": {
+        "background": "国际技术分析师联合会认证（CFTe）多资产波段交易员，历经 16 年实盘打磨成长为千万美元级独立操盘手。2021 年与 2022 熊市年背靠背闯入全美投资锦标赛股票组前十（+89.8% 与 +43.0%）。",
+        "coreStrategy": "高度数据化的相对强度动量波段系统，核心口诀为“相对强度先于图形形态（Relative Strength Precedes Setup）”与“耐心本身就是仓位”，借 ADR%/ATR 量化标的波动弹性并精准计算风险与过热边界。",
+        "executionRules": [
+          "先看相对强度再看形态：持续跟踪年初至今（YTD）领涨前 40 名标的及其 20 日平均日波幅（ADR%），只把资金投向真实机构资金流入的高弹性强势股。",
+          "识别“单日停顿即再启”的极强走势：明白最顶级的领涨股有时根本不会回踩 10 日均线，而是仅做单日紧缩停顿就继续拉升。",
+          "三段式止损与极微风险：单笔平均风险控制在约 0.42% 账户净值，通过紧密结构止损与分档防线在保护本金的同时保留足够容错。",
+          "ATR 延伸量化止盈：当标的短线加速远离核心均线达到约 10 倍 ATR 等极端延伸区间时，分批逢强兑现利润。"
+        ],
+        "riskManagement": "以约 0.42% 的极小单笔风险作为账户“永不爆仓护城河”，通过数百笔正期望交易的长期一致性（而非单笔豪赌）推动复利；每日强制执行筛选、记日志、复盘三件套习惯。",
+        "keyInsight": "把单笔风险压到 0.5% 以下绝不是胆小——恰恰因为止损极小、心态稳如磐石，你才敢在 2022 熊市里从容出手并连续两年稳进全美前十。",
+        "styleTags": [
+          "0.42%极小单笔风险",
+          "ADR%/ATR量化波段",
+          "相对强度优先"
+        ]
+      }
+    },
+    {
+      "id": "champ-272",
+      "num": "#272",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Christian Fromhertz 克里斯蒂安·弗罗姆赫茨",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 四年审计盈利：2021 增强成长组 (+77.0%，官方公告第 3) · 2023 股票 (+41.1%) · 2024 (+41.6%) · 2025 (+22.8%)",
+      "topic": "前美银美林 ETF 与 Delta One 机构交易总监，如何看穿“表面板块轮动”并结合机构持仓调查抄底反转？",
+      "takeaway": "别只听财经新闻说“成长切价值”——直接对比细分行业 ETF 的相对强弱走势和成交量异动，同时把重要均线（如 200 日均线）写死为结构止损。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025",
+      "paper": "paper-2026-12-18-2612_30973",
+      "paperTitle": "看到多笔同向成交，能数出几家机构在买入吗？",
+      "method": "前美国银行美林（Bank of America Merrill Lynch）机构 ETF 与 Delta One 交易总监，现任 Tribeca Trade Group CEO。在 USIC 连续四年斩获稳定正收益：2021 增强成长组 +77.0%、2023 股票组 +41.1%、2024 +41.6%、2025 +22.8%。他在 Real Vision、CNBC/财经访谈与每周 PreMarket Prep 节目中公开分享其机构级打法：通过 ETF 资金流监测跨板块暗流轮动、以长期大底突破叠加明确期权或 200 日均线止损布局，并参考美银基金经理调查（FMS）现金水位判断情绪是否真正出清。",
+      "methodUrl": "https://www.youtube.com/watch?v=uRIeSuyg1_I",
+      "medium": "权威财经视频与专栏",
+      "disclosureStatus": "public",
+      "statusLabel": "前美银美林机构 ETF/Delta One 交易总监，Real Vision 与 PreMarket Prep 公开拆解",
+      "extraSources": [
+        {
+          "label": "Christian Fromhertz Substack 专栏与履历",
+          "url": "https://substack.com/@ttgtrading"
+        },
+        {
+          "label": "PreMarket Prep 2026 市场定位与机构仓位剖析",
+          "url": "https://www.stocktradernetwork.com/premarket-prep-recap-hedging-positioning-and-2027-predictions/"
+        }
+      ],
+      "shareDetails": {
+        "background": "前美银美林（BAML）机构 ETF 与 Delta One 交易总监，创立 Tribeca Trade Group 并经常受邀彭博、Real Vision 与 PreMarket Prep 评论 ETF 资金流。2021、2023、2024、2025 四度在 USIC 交出稳健审计正回报。",
+        "coreStrategy": "机构级自上而下板块轮动 + 趋势动量跟踪，擅长穿透指数表象捕捉细分行业 ETF（如半导体、硬件、生物科技、价值 ETF）的资金迁移，并用清晰结构止损或风险限定的买方看涨期权执行长期大基地突破。",
+        "executionRules": [
+          "紧盯底层板块轮动与 ETF 资金流：不迷信泛泛的宏观标签，直接对比细分行业相对强弱（如从拥挤软件切向长期滞涨的半导体/硬件）。",
+          "长期大基地突破配合结构期权：当核心龙头经历 1–2 年横向大箱体蓄势并试探突破时，用清晰到期日和明确成本上限的看涨期权博取高赔率突破。",
+          "每笔多头预先锚定客观大结构止损位（如有效跌破 200 日均线即离场），绝不做没有底线的“价值长持”。",
+          "结合机构仓位指标（如美银基金经理调查现金水位与行业异常放量抛售）验证情绪是否真正出清，在政策/基本面风险未落地前坚决保持耐心。"
+        ],
+        "riskManagement": "强调“AI 也教不会你耐心”——当板块出现突发恐慌抛压且机构现金仓位仍偏低时，宁可错过第一段反弹也不盲目接飞刀，严格等出清信号与关键均线企稳再介入。",
+        "keyInsight": "把机构 ETF 资金流、基金经理持仓水位与 200 日均线止损结合起来，你就能比散户早一步看见大资金真正流向了哪个板块。",
+        "styleTags": [
+          "前美林ETF总监",
+          "四年稳健盈利",
+          "板块轮动+情绪出清"
+        ]
+      }
+    },
+    {
+      "id": "champ-273",
+      "num": "#273",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Levan Seperteladze 列万·塞佩尔特拉泽",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2021 增强成长组第 4 名 (+72.7%) · 同期股票组双账户盈利 (+39.8%)",
+      "topic": "全职上班族怎样在期权大爆仓清零后，靠“期权单笔≤0.5% 资金 + 股票 4% 硬止损”实现双账户审计盈利？",
+      "takeaway": "如果你一边全职上班一边想用期权放大股票收益，直接抄作业他的两条风控红线：单个期权头寸上限压到总资金 0.5%，且每笔入场同时挂好 4%–5% 自动止损单。",
+      "recordUrl": "https://www.businesswire.com/news/home/20220124005241/en/2021-United-States-Investing-Championship-Winners-Minervini-Smashes-Record",
+      "paper": "paper-2026-12-22-2612_30542",
+      "paperTitle": "期权对冲调得越勤，风险就越小吗？",
+      "method": "全职上班族，早年借牛市赚钱飘飘然、随后重仓期权亏光全部本金，耗时 13 年打磨出极度纪律化的“极窄止损 + 微仓期权增强”模型。2021 年 USIC 双线完赛：增强成长组第 4 名（+72.7%，Business Insider 现场核验其 TD Ameritrade 月度对账单）及纯股票组 +39.8%。其公开参数极为清晰：单笔期权最大仓位严格不超过总资金的 0.5%，股票最大止损 4%、期权最大止损 5%，突破枢轴失败立刻先砍一半。",
+      "methodUrl": "https://www.businessinsider.com/trading-strategy-for-huge-gain-stocks-investing-championship-levan-seperteladze-2021-8",
+      "medium": "权威财经专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 Business Insider 英文专访（含 TD Ameritrade 账单核验与精确止损比例）",
+      "extraSources": [
+        {
+          "label": "USIC 2021 官方终榜公告核验",
+          "url": "https://www.businesswire.com/news/home/20220124005241/en/2021-United-States-Investing-Championship-Winners-Minervini-Smashes-Record"
+        }
+      ],
+      "shareDetails": {
+        "background": "拥有 13 年市场摸索经验的全职上班族交易员，曾因盲目使用期权杠杆亏光全部身家，后痛定思痛写下铁血规则。2021 年同时运营两个 USIC 实盘账户全部录得高盈利（增强成长组 +72.7% 第 4 名、股票组 +39.8%）。",
+        "coreStrategy": "“极简杯柄形态放量突破 + 极微仓位期权增强”，认为真正有效的突破理应瞬间发力爆发（“If the breakouts are legit, they just blast off”），拒绝与磨蹭走弱的假突破纠缠。",
+        "executionRules": [
+          "基本面硬门槛：要求标的公司盈利或销售额实现 30%–40% 的强劲增长，不碰无基本面支撑的纯题材股。",
+          "经典深杯放量突破：重点捕捉如 8 周左右构筑的清晰杯形基底（Cup Pattern），在价格突破关键枢轴且成交量显著激增、确认大资金进场时出手。",
+          "期权微仓增强：多数优质波段辅以期权放大弹性，但单笔期权投入上限严格锁死在总资金的 0.5%，绝不允许单笔期权伤及元气。",
+          "枢轴失效先减半：只要价格突破枢轴后迅速回落失守，立刻先砍掉一半仓位；触及止损线则无条件清仓。"
+        ],
+        "riskManagement": "因白天全职工作无法全天盯盘，所有头寸全天候挂好硬止损单——股票最大止损 4%、期权最大止损 5%；同时提醒“就像艺术品只有原作有价值，盲目抄别人单子永远行不通”。",
+        "keyInsight": "上班族用期权最怕“赢十次不够一次归零”——把期权仓位锁死在 0.5% 并强制挂出 4%–5% 止损，你就把暴雷的门彻底焊死了。",
+        "styleTags": [
+          "0.5%期权仓位上限",
+          "4%极窄硬止损",
+          "上班族双账户盈利"
+        ]
+      }
+    },
+    {
+      "id": "champ-274",
+      "num": "#274",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Marios Stamatoudis 马里奥斯·斯塔马图迪斯",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2023 年度 $20,000+ 股票组第 4 名 (+291.2%)",
+      "topic": "33% 胜率如何凭借“单笔 0.25%–0.4% 微风险 + 5–30R 非对称盈亏比”一年打出 +291.2%？",
+      "takeaway": "按 Marios 的标准重算你的交易公式：若你的胜率只有 33%，你每笔必须追求 5R–10R 以上的大盈亏比，并把单笔风险压在 0.3% 左右，才能在连亏 10 笔时心态纹丝不动。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2024/1/23/december-standings-2023",
+      "paper": "paper-2026-12-06-2612_09851",
+      "paperTitle": "十笔小单省一跳，一笔大单多付两跳，总账怎样？",
+      "method": "希腊雅典全职波段交易员，首笔账户仅 3 天就因无知用杠杆爆仓，后通过逆向拆解顶级交易员历史自选单建立起自己的系统，2023 年以 +291.2% 夺得 USIC 股票组第 4 名。他在 TraderLion 3 小时深度拆解中完整披露了自己精确到小数点的风控与三大核心战法：紧凑整固突破、重大催化跳空（Episodic Pivots）与垂直拉升衰竭做空（Parabolic Shorts），单笔仅冒 0.25%–0.4% 风险，哪怕连亏 10 笔总回撤也仅 2.5%–4%。",
+      "methodUrl": "https://traderlion.com/investing-champions/marios-stamatoudis-usic/",
+      "medium": "英文深度专访与原则手册",
+      "disclosureStatus": "public",
+      "statusLabel": "有 TraderLion 3 小时完整英文专访与 12 条交易原则全文",
+      "extraSources": [
+        {
+          "label": "TraderLion：Marios 12 条实战交易原则全文",
+          "url": "https://traderlion.com/profile/marios-stamatoudis/12-trading-principles/"
+        },
+        {
+          "label": "TraderLion 专访视频：3 套超额收益核心形态",
+          "url": "https://www.youtube.com/watch?v=7UfHg8PpDZk"
+        }
+      ],
+      "shareDetails": {
+        "background": "希腊独立波段交易员与 TraderLion 导师，入市 3 天即爆仓、2020 年做日内交易濒临倦怠崩溃，转型波段并精研历史成交量足迹后，于 2023 年 USIC 股票组录得 +291.2% 位列全美第 4。",
+        "coreStrategy": "核心哲学是“技术分析不是用来预测未来，而是用来制造极端非对称盈亏比（Asymmetry）”，全市场只反复打磨三套结构清晰、快速验证对错的波段模型。",
+        "executionRules": [
+          "形态一（紧凑整固突破）：大涨后缩量横盘、10/20/50 日均线多头排列托底，放量上破阻力瞬间由日线预警+分时精准切入。",
+          "形态二（事件催化跳空 Episodic Pivots）：超预期财报、FDA 批文或重磅并购触发高成交量跳空越过关键阻力，开盘迅速延续强势时顺势介入并按 20 日均线跟踪止盈。",
+          "形态三（垂直暴涨衰竭做空 Parabolic Shorts）：短期数日暴涨 100%–200% 后出现巨量长上影或突破失败，用极小仓位和极紧止损博取快速回落。",
+          "严格日/周复盘节奏：每日盘前筛选 1/3/6 个月涨幅榜锁定主线题材（如 2023 年的 AI 与加密板块），周末逐笔复盘错失与失败案例。"
+        ],
+        "riskManagement": "实盘数据透明：单笔风险仅 0.25%–0.4% 账户净值，常规仓位 13%–16%，同时持股 7–10 只（绝不超 15 只）；胜率约 33%，但盈利单常达 5–10R（大牛股 20–30R）。严禁隔夜乱加融资杠杆，仅在现有持仓已赚钱且止损推至保本后，日内短暂把总敞口扩至 110%–120% 用于高效换仓。",
+        "keyInsight": "把单笔亏损压到 0.3%、哪怕连错 10 笔也只亏 3% 时，你就彻底摆脱了止损恐惧——非对称盈亏比才是散户唯一真正的超能力。",
+        "styleTags": [
+          "0.3%微风险大R比",
+          "三套核心波段",
+          "日内克制融资"
+        ]
+      }
+    },
+    {
+      "id": "champ-275",
+      "num": "#275",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Deepak Uppal 迪帕克·乌帕尔",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2023 股票组第 5 名 (+259.2%) · 2024 MMVR $1M+ 百万美元股票组第 3 名 (+153.2%)",
+      "topic": "平均盈利只有 +3.25%、平均亏损 -2.3%、全年只做 152 笔交易，凭什么既能小资金赚 259% 又能百万美元赚 153%？",
+      "takeaway": "立刻算出你过去 100 笔交易的“盈利平均持有天数 vs 亏损平均持有天数”和“平均赚 % vs 平均亏 %”——像 Deepak 一样把亏损控制在 2 天内斩断、让高胜率小复利滚雪球。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024",
+      "paper": "paper-2026-12-06-2612_09851",
+      "paperTitle": "十笔小单省一跳，一笔大单多付两跳，总账怎样？",
+      "method": "芝加哥 MBA 背景资深交易员（1990 年代初入市，亲历 2000 科网崩盘与 2008 金融危机），实现从小账户组到百万美元大资金组的华丽跃迁：2023 年 USIC 股票组第 5 名（+259.2%）、2024 年百万美元股票组第 3 名（+153.2%）。他在 TraderLion 罕见公开了 2023 年全部 152 笔完整统计：胜率 50%、平均赚 3.25%（平均持有 6 天）、平均亏 2.3%（平均持有 2 天），靠“单笔风险≤1% + 触及 3R 坚决落袋 + 顺风集中复利”实现惊人稳定性。",
+      "methodUrl": "https://traderlion.com/investing-champions/deepak-uppals-trading-strategy/",
+      "medium": "英文深度策略拆解",
+      "disclosureStatus": "public",
+      "statusLabel": "有 TraderLion 完整英文专访，公开 152 笔交易精确胜率/盈亏比与 3R 止盈法则",
+      "extraSources": [
+        {
+          "label": "TraderLion 视频：稳定回报的风险管理核心",
+          "url": "https://www.youtube.com/watch?v=oPeTkxTnooA"
+        },
+        {
+          "label": "USIC 2024 官方终榜核验（$1M+ 股票组第 3 名 +153.2%）",
+          "url": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024"
+        }
+      ],
+      "shareDetails": {
+        "background": "自 1990 年代初开始交易的 MBA 资深波段交易员，在经历 2000 与 2008 熊市回吐后系统精研欧奈尔、丹·赞格与米勒维尼体系。2023 年 USIC $20k+ 组第 5 名（+259.2%），次年升入 $1M+ 百万美元股票组即斩获第 3 名（+153.2%）。",
+        "coreStrategy": "“只控制三件可控之事（选股、何时买多少、何时卖多少）”的高胜率短波段系统，围绕个人交易统计均值运转，不追虚无缥缈的十倍神单，靠高换手小复利（Hit for Singles）滚大雪球。",
+        "executionRules": [
+          "量化选股六门槛：50 日均线位于 200 日均线之上（多头趋势）、强相对强度、股价大于 $75、高波动率（ATR > 5%）、正向盈利，且聚焦科技/半导体/零售/杠杆 ETF 成长板块。",
+          "结合 VIX、看跌/看涨期权比（Put/Call Ratio）与 200 日均线广度判断市场顺逆风，并用“最近几笔交易的实时反馈”决定加减仓：突破顺利就加大集中度，交易接连受挫立刻收手缩仓。",
+          "坚持 3R 逢强止盈纪律：单笔最大风险严控 1% 账户净值以内，利润达到 3 倍初始风险（如每股风险 $2、盈利达 $6）即果断兑现，不恋战。",
+          "经典买点覆盖杯柄、牛旗突破、下降趋势线突破以及强势大盘科技股回调至支撑后的反复波段操作。"
+        ],
+        "riskManagement": "公开的 2023 全年 152 笔统计极具教科书意义：胜率 50%、均赚 3.25%、均亏 2.3%、盈亏比 1.41、盈利平均拿 6 天、亏损平均仅拿 2 天即止损；集中持仓与适度融资仅在账户曲线与大盘（QQQ）双双顺风时才开启。",
+        "keyInsight": "不需要每笔抓翻倍暴涨——只要你能把亏损死死按在 2 天和 -2.3% 以内、守住 50% 胜率和 3R 纪律，哪怕“只打一垒安打”也能在百万美元账户跑出 153%。",
+        "styleTags": [
+          "百万组第3名",
+          "152笔精确统计",
+          "3R安打复利法"
+        ]
+      }
+    },
+    {
+      "id": "champ-276",
+      "num": "#276",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "John Rodrigues (@corkyinvestor) 约翰·罗德里格斯",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2023 增强成长组第 2 名 (+270.4%) & 股票组 (+106.5%) · 2024 股票 (+71.1%) & 增强成长 (+68.2%) · 2022 熊市 (+15.2%)",
+      "topic": "朝九晚五的资管运营经理不用昂贵量化软件，如何仅靠“三年最高成交量突破”三年多账户全部高盈？",
+      "takeaway": "每周复盘放量突破榜时，把 K 线图往后拉长到 3 年尺度——专门标记那些“单日或单周成交量刷新过去 2–3 年最高纪录”的真机构扫货标的（HVE）。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2024/1/23/december-standings-2023",
+      "paper": "paper-2026-12-18-2612_30973",
+      "paperTitle": "看到多笔同向成交，能数出几家机构在买入吗？",
+      "method": "保德信资管（PGIM）运营部全职副经理，在 2022 熊市（+15.2%）、2023（增强成长组第 2 名 +270.4%、股票组 +106.5%）与 2024（股票组 +71.1%、增强成长组 +68.2%）连续三年实现跨牛熊、双账户全胜。他在 Business Insider 专访中公开了自己极易落地的盘后筛选信号：从 IBD 50 与《巴伦周刊》周榜寻找相对强度 RS > 80、当日成交量高出 50 日均量 25% 以上、尤其是创出“过去 2–3 年历史最高成交量尖峰”的突破标的。",
+      "methodUrl": "https://www.businessinsider.com/stock-trader-shares-his-top-breakout-signal-2024-7",
+      "medium": "权威财经专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 Business Insider 英文专访，公开“2–3 年最高成交量突破 + RS>80”信号",
+      "extraSources": [
+        {
+          "label": "USIC 2024 终榜核验（股票+增强成长双账户再盈）",
+          "url": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024"
+        }
+      ],
+      "shareDetails": {
+        "background": "美国大型资管机构 PGIM 运营部朝九晚五在职经理，拥有数十年实战积累。2022–2024 连续三年在 USIC 多个账户保持零亏损年纪录，2023 年更以 +270.4% 夺得增强成长组第 2 名。",
+        "coreStrategy": "中长线趋势持仓（3 个月至数年）叠加灵活期权与做空工具，坚信“不需要复杂昂贵的选股器”，直接用极端成交量足迹识别机构抢筹拐点，并借助波动率情绪指数逆向把握大盘恐慌底部。",
+        "executionRules": [
+          "极简标的池来源：直接从每周 IBD 50 成长股榜单与《巴伦周刊》（Barron's）周度量价榜中挖掘候选标的，省去繁杂代码维护。",
+          "相对强度与放量双过滤：要求个股相对强度评级（RS Rating）高于 80，且突破当日成交量高出 50 日均量 25% 以上。",
+          "核心王牌信号——2 至 3 年最高成交量（Highest Volume）：把成交量异动股拉远到三年周/日线尺度，一旦确认创出过去 2–3 年最大成交量向上突破（如 2024 Q1 的 SMCI）立即果断建仓。",
+          "顺势长拿大波段：只要大级别上升趋势未破坏，愿意持有主升龙头 3 个月至数年，吃足完整机构建仓周期。"
+        ],
+        "riskManagement": "结合市场恐慌/波动率水平反向评估系统性风险（极度恐慌往往临近中期底部），并通过股票账户与期权/衍生品账户分轨管理风险，成功在 2022 熊市年依然录得 +15.2% 正收益。",
+        "keyInsight": "价格可以被短线资金画出来，但创出两三年天量的成交量只能由大型机构真金白银砸出来——把图表拉长到三年看量能极值，是上班族最高效的选股利器。",
+        "styleTags": [
+          "2-3年天量突破",
+          "三年双账户全胜",
+          "上班族波段长拿"
+        ]
+      }
+    },
+    {
+      "id": "champ-277",
+      "num": "#277",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "John Zachary 约翰·扎卡里",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2023 年度 $20,000+ 增强成长组第 3 名 (+234.1%)",
+      "topic": "为什么他把每日关注名单死死压缩在仅约 5 只股票里，并在同一只标的上反复执行同一套双规则周度期权？",
+      "takeaway": "把你每天盯的 50 只自选股删到只剩最符合条件的 5 只，并明确定义“哪一种价格重新钻回拥挤区间的形态出现时，必须无条件停止重复交易”。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2024/1/23/december-standings-2023",
+      "paper": "paper-300-092-05_0916",
+      "paperTitle": "散户关注度对期权收益的影响：非参数条件独立检验",
+      "method": "Secret Edge 创始人，2023 年 USIC 增强成长组第 3 名（+234.1%）。他在 2026 年英文视频专访与官网文档中公开了其高专注度周度期权体系的核心逻辑：用极严苛参数将观察名单压缩到通常仅 5 只左右，围绕单笔期望年化回报门槛筛选交易、过滤掉高风险低赔率标的，并在同一趋势结构反复触发时机械重复执行（仅在 K 线重回内部拥挤区间如 KB13 时暂停观望），且配备专门的提前止盈/离场信号防止个股突然崩塌。",
+      "methodUrl": "https://www.youtube.com/watch?v=XIrg-okz1JY",
+      "medium": "英文视频访谈与官网文档",
+      "disclosureStatus": "public",
+      "statusLabel": "有 2026 年英文视频专访与官网周度期权规则披露",
+      "extraSources": [
+        {
+          "label": "Secret Edge 官网：精选 5 股周度期权与提前离场规则说明",
+          "url": "https://secretedge.us/consider/"
+        }
+      ],
+      "shareDetails": {
+        "background": "美国期权与股票交易员（Secret Edge 创始人），2023 年在全美投资锦标赛（USIC）$20,000+ 增强成长组以 +234.1% 的审计收益斩获全美第 3 名。",
+        "coreStrategy": "极度收窄标的池（通常仅 5 只股票左右）的高频短周期期权重复交易法，强调只挑具备高赔率门槛、趋势清晰的强势股反复收割两周以内的周度期权波段，绝不碰低回报高风险的平庸交易。",
+        "executionRules": [
+          "严苛压缩观察名单：入池参数极其紧凑，使得每日值得交易的观察池通常仅维持在约 5 只领涨股左右，一旦个股失宠立刻移出名单。",
+          "可重复执行与停手过滤：只要股票走势反复满足相同的结构条件就机械重复做下一轮短周期期权；但若 K 线价格重新缩回关键通道（如其提及的 KB13 内部区间）则坚决停手跳过。",
+          "日度更新大盘趋势过滤：在经历地缘冲突等突发冲击后，建立每日动态刷新市场总趋势的机制以保护期权多空暴露。",
+          "设置“提前离场信号（Early Exit Signal）”：在强势股彻底反转瓦解前提前锁定盈利，避免周度期权利润瞬间回吐。"
+        ],
+        "riskManagement": "通过预先计算单笔交易的潜在回报率门槛主动剔除“高风险/低回报”交易，并用动态更新的观察池淘汰机制与提前离场规则控制周度期权的剧烈时间价值与方向回撤风险。",
+        "keyInsight": "把注意力集中在 5 只真正处在风口、结构干净的标的上反复执行简单规则，并清晰划出“什么状态下停手”，效率远高于满市场追逐几十只杂毛股。",
+        "styleTags": [
+          "极简5股观察池",
+          "周度期权重复做",
+          "提前离场机制"
+        ]
+      }
+    },
+    {
+      "id": "champ-278",
+      "num": "#278",
+      "part": "PART 06",
+      "category": "审计 CTA 与系统化管理期货",
+      "author": "Naoufel Taief 纳乌费尔·塔耶夫",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2023 增强成长组审计盈利 (+44.7%，Algo 账户) · Kinfo 多年实盘验证逾百套算法组合",
+      "topic": "为什么量化实盘老手反而提醒：“不要迷信单届比赛搏出来的冠军，而要看多年实盘曲线和蒙特卡洛最坏序列”？",
+      "takeaway": "马上检查你的策略回测区间：如果你的多头策略回测与样本外全都落在单边牛市，请立刻补跑包含完整熊市和横盘年的样本，并设定清晰的“实盘失效停机线”。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2024/1/23/december-standings-2023",
+      "paper": "paper-2026-12-17-2612_29770",
+      "paperTitle": "回测说限价成交了，队列真的排到你了吗？",
+      "method": "加拿大魁北克无代码量化交易员，2023 年以 Algo 实盘账户在 USIC 增强成长组录得 +44.7% 审计收益，并在 Kinfo 长期实盘运行逾 100 套无相关性算法系统。他在 StrategyQuant 两篇重磅英文长访谈中彻底拆解了防过拟合工作流：按单个品种性格用最少规则建模、强制在样本内与样本外都同时涵盖牛/熊/震荡三种市况、用蒙特卡洛打乱交易顺序测算最坏运气，并明确“知道什么时候关掉失效策略，和开发策略一样重要”。",
+      "methodUrl": "https://strategyquant.com/blog/an-interview-with-successful-trader-naoufel/",
+      "medium": "量化平台英文专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 StrategyQuant 完整英文专访与 20 万美元波动期组合管理长文",
+      "extraSources": [
+        {
+          "label": "StrategyQuant：Naoufel 如何在动荡市管理 20 万美元算法组合",
+          "url": "https://strategyquant.com/blog/managing-200k-usd-portfolio-during-current-turbulent-period/"
+        },
+        {
+          "label": "Chart Fanatics：无代码算法风控与系统设计专题",
+          "url": "https://www.chartfanatics.com/strategies/algorithmic-strategy"
+        }
+      ],
+      "shareDetails": {
+        "background": "加拿大魁北克系统化交易员，不写底层编程代码而是借助 StrategyQuant X（SQX）建立严密的自动化策略挖掘与稳健性筛查流程。2023 年以 Algo 账户参加 USIC 增强成长组获 +44.7% 审计盈利，并在 Kinfo 公开验证多年实盘多策略组合。",
+        "coreStrategy": "100% 机械化、零主观干预的“超百套低相关算法组合”，追求的不是某一套神策略，而是让跨品种、跨板块、跨周期的上百套简单规则彼此对冲回撤——当 A 策略回撤时，B/C 策略正处盈利期。",
+        "executionRules": [
+          "研究品种“性格”且极简规则：挑选波动充足的活跃品种，针对每个品种独特的运行性格（例如不同股票或期货波动韵律迥异）用最少数量的规则构建信号，减少自由度以防过拟合。",
+          "全周期样本划分铁律：强制要求样本内（In-Sample）与样本外（Out-of-Sample）两个区间都同时包含牛市、熊市与震荡市，杜绝“牛市里人人都是股神”的假回测。",
+          "蒙特卡洛序列重排检验：随机打乱历史交易盈亏顺序，检验在最倒霉的连续亏损排列下账户的最大回撤，剔除靠运气排序好看的策略。",
+          "相关性矩阵与人工视觉终审：通过自动化稳健检验后再做人工图形核查，并放入组合相关性工具控制总体敞口。"
+        ],
+        "riskManagement": "建立了策略级与组合级双层停机机制——实时监控实盘与历史预期偏离，明确提出“果断关停不再按预期表现的策略，与开发新策略同等重要”；同时公开警示远离不敢展示多年实盘真金曲线、只靠单次短期高杠杆竞赛营销的“假导师”。",
+        "keyInsight": "把“多策略低相关性”和“果断停用失效策略”结合起来，才是量化交易最接近圣杯的真实形态。",
+        "styleTags": [
+          "百套低相关算法",
+          "全牛熊样本检验",
+          "策略失效停机线"
+        ]
+      }
+    },
+    {
+      "id": "champ-279",
+      "num": "#279",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Andrew O'Connell, CFA, FRM 安德鲁·奥康奈尔",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2023 增强成长组 (+103.5%) · 2024 增强成长组第 4 名 (+254.0%) · 2025 MMVR $1M+ 增强成长组 (+39.1%)",
+      "topic": "什么时候该买深度实值长期看涨期权，什么时候又必须老老实实买正股避开期权？",
+      "takeaway": "下次想买期权博大行情前，先查一眼标的当前的隐含波动率（IV）分位：IV 已经爆表时改用正股或价差，别把赚对方向的利润全白送给期权波动率回落。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025",
+      "paper": "paper-2026-12-15-2612_25552",
+      "paperTitle": "几档期权一起跳，是整片变贵还是只动了一角？",
+      "method": "Pristine Capital 创始人，同时持有 CFA（特许金融分析师）与 FRM（金融风险管理师）双证，在 USIC 增强成长组实现三年连续审计盈利并成功跨入百万美元大资金组（2023 +103.5%、2024 第 4 名 +254.0%、2025 $1M+ 组 +39.1%）。他在 TraderLion 完整拆解了“按隐含波动率择器”的实战细则：低 IV 底部反转（如 BABA）用深度实值长期 Call，高 IV 暴涨标的（如 MSTR）坚决弃用期权改买正股，并死守“绝不向下摊平（No Averaging Down）”铁律。",
+      "methodUrl": "https://traderlion.com/investing-champions/andrew-oconnell-254-return/",
+      "medium": "英文深度策略拆解",
+      "disclosureStatus": "public",
+      "statusLabel": "CFA/FRM 双证，有 TraderLion 完整策略拆解与“永不摊平”风控细则",
+      "extraSources": [
+        {
+          "label": "Confessions of a Market Maker 播客第 128 期专访",
+          "url": "https://rss.com/podcasts/confessionsmm/1746854/"
+        },
+        {
+          "label": "USIC 2024 终榜核验（增强成长组第 4 名 +254.0%）",
+          "url": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024"
+        }
+      ],
+      "shareDetails": {
+        "background": "持 CFA 与 FRM 双重专业认证的职业交易员及 Pristine Capital 创始人，拥有逾十年实盘经验。2023（+103.5%）、2024（+254.0%，全美第 4）、2025（升入 $1M+ 百万美元增强成长组 +39.1%）连续三年审计盈利。",
+        "coreStrategy": "宏观主题资金流 + 技术结构择时，核心特色是根据标的隐含波动率（IV）与所处趋势阶段精确选择现货正股或深度实值长期期权，做到“追随大机构资金主线，但绝不溢价买单”。",
+        "executionRules": [
+          "追随机构资金主线而非随机选股：2024 年重点围绕加密关联（MSTR）、中概趋势反转（BABA）与利率敏感板块（RKT）三大宏观主题顺势下注。",
+          "按隐含波动率决定工具：在底部反转、IV 偏低时于箱体下沿买入深度实值长期到期 Call（Deep ITM Long-dated Calls）并在突破时顺势加仓；在 MSTR 这类 IV 极高的标的则果断改用正股规避期权高溢价损耗。",
+          "均线乖离逢强止盈：当标的加速拉升、显著远离 50 日或 20 日均线且临近情绪高潮时，分批逢强兑现，不等彻底崩盘。",
+          "严格“绝不向下摊平（No Averaging Down）”铁律：只给已经证明正确的盈利单加仓，亏损单绝不补仓拉低均价。"
+        ],
+        "riskManagement": "以 FRM 风险管理思维驾驭账户回撤——在 2024 年大赚 254% 后主动反思并收紧 2025 年百万美元账户的回撤控制，增加跟踪止损比例、在重大风险事件前主动降仓，把目标从单年爆发转向十年维度的风险调整后复利。",
+        "keyInsight": "同是做多，低 IV 底部用深度实值长期 Call、高 IV 主升改用正股、永远只加赢单绝不摊平亏单——工具选对了，风控就已经赢了一半。",
+        "styleTags": [
+          "CFA/FRM双证",
+          "按IV选股或期权",
+          "绝不向下摊平"
+        ]
+      }
+    },
+    {
+      "id": "champ-280",
+      "num": "#280",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Matthew \"Shake\" Pryzby 马修·普里兹比",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (MMVR $1M+ 百万美元增强成长组) 2024 年度第 2 名 (+59.1%)",
+      "topic": "为什么前华尔街自营交易员反而强调“买在支撑拐点、卖给追突破的人”，并用“四分法”彻底治好拿不住大牛股的毛病？",
+      "takeaway": "试着把你下一笔理想波段仓位拆成四份：1/4 在 5–10R 先卖掉收回全仓风险，1/4 趁加速冲高兑现，1/4 沿 10 EMA 跟踪，最后 1/4 沿 20 EMA 拿大趋势。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024",
+      "paper": "paper-2026-12-11-2612_19340",
+      "paperTitle": "方向看对了，自己下单能把利润吃掉吗？",
+      "method": "前 T3 Trading Group 高杠杆自营交易台老兵，13 年以上实战经验，2024 年在 USIC 百万美元增强成长组夺得第 2 名（+59.1%）。他在 TraderLion 18 问英文长访谈中毫不保留地拆解了自营出身的绝活：在支撑“生死拐点（Make-or-Break Spots）”贴近止损位重仓切入（30 分钟枢轴、VWAP 收回、20 EMA 收回），用最近 5–10 笔胜率实时切换单笔风险（冷期 0.1%–0.2% → 热期 0.5%–1%），并用“四等分出场法”一边把风险免费化、一边让底仓顺 10/20 EMA 奔跑。",
+      "methodUrl": "https://traderlion.com/profile/shake-pryzby-profile/shake-pryzby-qa/",
+      "medium": "英文深度问答",
+      "disclosureStatus": "public",
+      "statusLabel": "前 T3 自营交易员，有 TraderLion 18 问完整英文问答与四分法出场细则",
+      "extraSources": [
+        {
+          "label": "USIC 2024 官方终榜核验（$1M+ 增强成长组第 2 名 +59.1%）",
+          "url": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024"
+        }
+      ],
+      "shareDetails": {
+        "background": "前纽约知名自营交易公司 T3 Trading 交易台成员，入行约 2.5 年实现盈利、第 5 年成熟，拥有 13 年以上穿越多轮牛熊的实盘履历，2024 年获 USIC $1M+ 百万美元增强成长组亚军（+59.1%）。",
+        "coreStrategy": "“贴近止损买在支撑压缩拐点、借大初仓迅速止盈降本、再留底仓吃大波段”的自营进化打法——当年在 T3 交易台靠提前买在支撑并在大家追突破失败时逢高派发一战顿悟。",
+        "executionRules": [
+          "专打“生死拐点（Inflection Points）”：在领涨股高位收窄压缩（低点抬高+高点降低）叠加周线、板块与财报共振处出手，利用 30 分钟枢轴、VWAP 收回或 20 EMA 假破收回，买得离止损位越近越好。",
+          "把仓位当工具、迅速降成免费单：极近止损位时敢拿 30%–40% 较大初仓，仅持 1–2 周趁第一波冲高 5–10R 即减仓至 10%–20% 核心底仓，心理彻底松弛后交由均线自由奔跑。",
+          "四等分精准出场法：1/4 在 5–10R 逢强止盈覆盖全单风险；1/4 趁情绪高潮高抛；1/4 用 10 EMA 移动止盈；最后 1/4 用 20 EMA 博取长波段。",
+          "熊市与震荡市“大缩周期”：大盘跌破 200 日均线后放弃长波段，转为 1–3 天极端洗盘支撑快反（常买在支撑、次日高开 3–5R 全部清仓且绝不后悔卖飞）。"
+        ],
+        "riskManagement": "完全依据“最近 5–10 笔交易的真实牵引力”动态定风险：手冷期把单笔账户风险死压到 0.1%–0.2%，只有近期连赢建立顺风牵引力后才放大到 0.5%–1%；坚持每日必写复盘日志、每周末固定 2 小时复盘整周，并提醒“盈亏只是流程的滞后指标，切忌大赚后盲目升级消费且低估税负杀伤力”。",
+        "keyInsight": "同样一笔 0.5% 的账户风险，买在离止损极近的支撑收回点可以买出两倍于追高突破的仓位——早一步买在压缩拐点、趁突破拉升减半锁本，你就永远立于不败之地。",
+        "styleTags": [
+          "前T3自营老兵",
+          "四等分出场法",
+          "0.1%-1%动态风险"
+        ]
+      }
+    },
+    {
+      "id": "champ-281",
+      "num": "#281",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Theo Gustincic (Sila) 西奥·古斯廷契奇",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (MMVR $1M+ 百万美元股票组) 2024 第 6 名 (+107.0%) · 2025 第 8 名 (+58.3%)",
+      "topic": "如何区分“昙花一现的短期消息催化”与“能持续数月到数年的宏观周期性优势（Cyclical Edge）”并据此动态调仓？",
+      "takeaway": "不要把每一笔交易都分配完全相同的风险敞口：盘点未来一个季度最重大的宏观政策或利率窗口，把你的主力仓位留给具备“宏观大背景 + 图表共振”的周期性大机会。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025",
+      "paper": "paper-300-272-12_0126",
+      "paperTitle": "战争威胁与地缘不确定性下的行为金融反应（JBEF）",
+      "method": "连续两年杀入 USIC 百万美元资金管理人股票组前十的稳健波段交易员（2024 年 +107.0% 第 6 名、2025 年 +58.3% 第 8 名）。他在 TraderLion 原创长文中系统阐释了核心框架“Cyclical Edge（周期性优势）”：不同于机械套用日历季节性或追逐单一财报高开，他专门捕捉利率转向、大选政策切换、地缘与年末税收收割共振引发的跨季度宏观周期窗口，在常规 1% 单笔风控上限框架内随周期强弱动态缩放整体敞口。",
+      "methodUrl": "https://traderlion.com/profile/sila/cyclical-edge/",
+      "medium": "英文原创方法论长文",
+      "disclosureStatus": "public",
+      "statusLabel": "连续两年百万美元组前十，在 TraderLion 发表《周期性优势（Cyclical Edge）》方法论全文",
+      "extraSources": [
+        {
+          "label": "USIC 2024 终榜核验（$1M+ 股票组第 6 名 +107.0%）",
+          "url": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024"
+        },
+        {
+          "label": "USIC 2025 终榜核验（$1M+ 股票组第 8 名 +58.3%）",
+          "url": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025"
+        }
+      ],
+      "shareDetails": {
+        "background": "百万美元级独立波段交易员（网名 Sila），2024 年与 2025 年连续两年位居全美投资锦标赛 MMVR 百万美元股票组前十，分别录得 +107.0% 与 +58.3% 的稳定审计业绩。",
+        "coreStrategy": "专精单一波段交易流派后融入宏观动态视角，提出“周期性优势（Cyclical Edge）”——以统计规律叠加央行政策、监管变革、选举与年末资金流等中长期宏观催化，识别出胜率与持续性远高于平常的黄金进攻时段。",
+        "executionRules": [
+          "区分“周期性优势”与“一次性短期催化”：普通财报利好往往只影响单只股票数日，而宏观利率/政策大转向会重塑整个行业数月至数年的资金流向。",
+          "先筑牢情绪与自省根基：直言新手在牛市里赢几把容易自大，真正考验在于高波动与下跌期首次遭遇深回撤时能否压住自负（Ego）。",
+          "以 2024 年美国大选后 TSLA 等政策受益主线为例，将宏观逻辑、早期进场时机、标的流动性与非对称赔率结合，不盲追脱离大背景的孤立跳空。",
+          "摒弃对每笔交易机械套用一成不变风险的做法，在确认宏观周期顺风打开时（如 2024 年末）果断提升组合整体敞口，其余时间保持克制。"
+        ],
+        "riskManagement": "单笔交易常规严守最高 1% 账户净值风险红线，但在高确定性宏观周期窗口内灵活调控总仓位暴露；强调纪律是框架、灵活适应是把优秀交易员推向顶尖的关键。",
+        "keyInsight": "把统计纪律与宏观大周期结合起来，在普通时段稳扎稳打、在宏观顺风大周期果断加码，百万美元账户也能连续两年跑出顶尖收益。",
+        "styleTags": [
+          "百万组连进前十",
+          "宏观周期性优势",
+          "动态敞口调节"
+        ]
+      }
+    },
+    {
+      "id": "champ-282",
+      "num": "#282",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Mohamed Gad 穆罕默德·加德",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2024 年度 $20,000+ 股票组第 5 名 (+308.8%，5 月中途参赛至年底 8 个月战绩)",
+      "topic": "对爱股产生感情回吐 75% 盈利后，工程师如何靠“30% 胜率 + 21 日均线止损 + 盈利切周线”8 个月赚出 +308.8%？",
+      "takeaway": "审视你现在手里亏钱却舍不得卖的“信仰仓位”：把公司名字遮住，只看它的 K 线与 21 日均线——如果它只是一串陌生代码，你今天还会继续拿吗？",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024",
+      "paper": "paper-300-269-08_0065",
+      "paperTitle": "风险汇总任务中的个人“心理账户窄化（Bracketing）”行为（JBEF）",
+      "method": "埃及裔工程师（业余兼职交易），2022 年因过于热爱特斯拉（Tesla）舍不得卖出而回吐了前期 75% 的利润。痛定思痛后研读冠军奥利弗·凯尔的著作，彻底斩断对任何公司的主观情感依恋，将每只股票纯粹视为图表上的代码。2024 年 5 月中途报名 USIC 股票组，仅用 8 个月即以 +308.8% 夺得全美第 5 名。他在 Business Insider 专访中极为诚实地披露：自己的胜率其实只有 30%（亏多赢少），全靠 21 日均线移动止损把每次错误砍小、盈利跑出来后放大到周线图持有大趋势。",
+      "methodUrl": "https://www.businessinsider.com/how-to-trade-stocks-trader-high-returns-best-strategy-2025-1",
+      "medium": "权威财经专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 Business Insider 英文专访，坦承 30% 低胜率与 21 日均线移动止损细则",
+      "extraSources": [
+        {
+          "label": "USIC 2024 官方终榜核验（股票组第 5 名 +308.8%）",
+          "url": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024"
+        }
+      ],
+      "shareDetails": {
+        "background": "业余兼职交易股票的埃及裔工程师，2021–2022 年因对钟爱的特斯拉产生“公司信仰”拒不止损而损失约 75% 历史盈利；彻底重塑纪律后，于 2024 年 5 月中途加入 USIC 股票组并在 8 个月内录得 +308.8% 斩获第 5 名。",
+        "coreStrategy": "典型的低胜率、大赔率顺势跟踪打法（胜率约 30%、败率 70%），结合 MarketSurge 筛选、历史波段规律复盘，以及在高确定性主线（如 2024 年比特币周期下的 MSTR 与 IBIT）上的重仓趋势持有。",
+        "executionRules": [
+          "彻底剥离情感依恋：把每一只心仪公司都冷酷地还原为图表上的代码（Merely a ticker on a chart），触及离场条件哪怕是最喜欢的公司也立刻卖出。",
+          "21 日均线动态止损：用 21 日移动平均线作为短中线防守锚点，快速截断 70% 失败试错单的亏损幅度。",
+          "盈利后切换大周期（Zoom Out to Weekly）：一旦头寸脱离成本并走出主升趋势，主动缩小看短线噪音的冲动，切换至周线图沿更重要的结构支撑设置跟踪止损以吃足主升浪。",
+          "复盘反思自身弱点：坦承大部分小亏损源于突破延伸过远后仍手痒追高与过度交易，持续用收窄入场区间修正这一习惯。"
+        ],
+        "riskManagement": "坦率承认自己不靠极度分散控仓，因此 21 日均线硬止损是账户存活的生命线——既然 70% 的单子都会错，就必须让每次小亏迅速出局、确保那 30% 的大赢单赚出数倍乃至十倍的覆盖利润。",
+        "keyInsight": "爱上一只股票或一个期货品种是交易员最昂贵的感情——把公司情怀从大脑里清空，只剩 21 日均线和周线结构，30% 胜率照样能 8 个月翻三倍。",
+        "styleTags": [
+          "30%低胜率高赔率",
+          "21日均线止损",
+          "盈利切周线长拿"
+        ]
+      }
+    },
+    {
+      "id": "champ-283",
+      "num": "#283",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Mike Silva 迈克·席尔瓦",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2024 $20,000+ 股票组审计盈利 (+45.0%) · 2025 股票组连续盈利 (+55.5%)",
+      "topic": "为什么强拉升到达前高阻力位时先落袋一部分、等消化完毕再买回来，比死赌“卖在最高点”更稳定？",
+      "takeaway": "写下一条反完美主义条款：当你的波段多单强势拉升撞上前高阻力区时，先平掉 1/3 到 1/2 锁定收益、同步抬高余仓止损，破除“要么全卖要么死拿”的二选一僵局。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025",
+      "paper": "paper-2026-12-09-10-2139-ssrn-7764658",
+      "paperTitle": "碰到期权墙就反手，和碰到普通整数位相比有优势吗？",
+      "method": "英文知名市场分析频道 Figuring Out Money 主理人，2024（+45.0%）与 2025（+55.5%）连续两年在 USIC 股票组交出稳健审计业绩。他在多期英文访谈中拆解了“波动率预期区间 + 关键结构位分批止盈 + 上移止损”的周期波段打法：拒绝追求卖在绝对顶和买在绝对底，强调在大幅拉升逼近前阻力区时果断先收部分利润、把剩余仓位止损上移，等回调消化整理完随时可以再买回来。",
+      "methodUrl": "https://www.youtube.com/watch?v=KY0PCDp_1Ew",
+      "medium": "英文视频访谈",
+      "disclosureStatus": "public",
+      "statusLabel": "Figuring Out Money 频道主理人，连续两年 USIC 审计盈利并公开波动率波段法",
+      "extraSources": [
+        {
+          "label": "YouTube 专访：如何穿越高波动率市场进行波段交易",
+          "url": "https://www.youtube.com/watch?v=OFEvG_ueiBI"
+        },
+        {
+          "label": "USIC 2024 官方终榜核验（股票组 +45.0%）",
+          "url": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024"
+        }
+      ],
+      "shareDetails": {
+        "background": "资深英文财经创作者（Figuring Out Money）与活跃波段交易员，不满足于纸上谈兵解盘，连续在 2024 与 2025 两届全美投资锦标赛股票组用真金账户交出 +45.0% 与 +55.5% 的稳健审计成绩。",
+        "coreStrategy": "结合市场隐含波动率预期波幅（Expected Move）与清晰的前期支撑阻力结构进行新周期波段操作，强调“顺势在强势高位买、卖在更高处，或顺破位防守”，放弃毫无胜算的精准抄底摸顶。",
+        "executionRules": [
+          "先问“价格从哪里启动的”：在一波急拉后客观评估涨幅与当前距离前高阻力区的空间，不盲目在短期超买末端追高。",
+          "结构位分批止盈 + 动态抬升止损：价格进入前期重要阻力或支撑带时，不必非黑即白全清，可先落袋一部分利润并同步上移余仓止损，既减风险又保留继续上涨的敞口。",
+          "习惯“卖后等消化再接回”：大方接受大幅拉升后先获利了结、等待横盘消化后再在新突破点重新上车，消除“一卖就怕永远买不回来”的执念。"
+        ],
+        "riskManagement": "把波动率周期变化当作风险调节旋钮，在市场剧烈波动时主动通过上移止损和分批止盈锁住既得利润，连续两年保持 45%–55% 的平滑稳健收益。",
+        "keyInsight": "大多数人亏钱不是因为没买到好标的，而是总幻想一口吃掉绝对底到绝对顶；学会在阻力区先拿走一块利润、等消化完再重新上车，收益曲线立刻丝滑很多。",
+        "styleTags": [
+          "连续两年稳健盈利",
+          "阻力位分批止盈",
+          "波动率波段周期"
+        ]
+      }
+    },
+    {
+      "id": "champ-284",
+      "num": "#284",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Clement Ang 洪克莱门特",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (MMVR $1M+ 百万美元股票组) 2025 第 3 名 (+140.4%) · 2024 $20k+ 组 (+79.3%) · 两年累计 +522%",
+      "topic": "为什么“震荡市不是换策略的问题，而是改出场与等待前 30 分钟的问题”，且如何用账本统计彻底戒掉 FOMO 追高？",
+      "takeaway": "照着 Clement 的戒 FOMO 实操做一次审计：翻开你过去 50 笔成交记录，把所有“冲动追高/手痒乱做”的单子标出来加总盈亏，算一算如果删掉这批垃圾单，你的真实年化收益能多高。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025",
+      "paper": "paper-300-263-08_0059",
+      "paperTitle": "失灵的认知刹车？过度自信与自控力如何共同塑造投资选择（JBEF）",
+      "method": "常驻香港并已晋升 SilverCape 组合经理的英文圈人气实战高手，从下班兼职翻图起步，2024 年 USIC 股票组 +79.3% 后一举跃升百万美元组并夺得 2025 年 MMVR 百万美元股票组第 3 名（+140.4%，两年综合实盘回报 +522%）。他在 TraderLion 28 问全文中给出了极度可落地的量化清单：日均成交额 ≥5000 万美元、ADR ≥4%、距 50 日均线 <4 倍 ATR、当日已涨幅 <60% ATR、常规等待开盘前 30 分钟，并披露了按 YTD 利润垫阶梯发力的“House Money”资金管理法。",
+      "methodUrl": "https://traderlion.com/profile/clement-ang/clement-ang-qa/",
+      "medium": "英文深度问答",
+      "disclosureStatus": "public",
+      "statusLabel": "有 TraderLion 28 问完整英文问答，逐项公开 A+ 量化选股清单与利润垫加码法",
+      "extraSources": [
+        {
+          "label": "USIC 2025 官方终榜核验（$1M+ 股票组第 3 名 +140.4%）",
+          "url": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025"
+        },
+        {
+          "label": "USIC 2024 官方终榜核验（$20k+ 股票组 +79.3%）",
+          "url": "https://financial-competitions.com/previousstandings/2025/2/12/december-final-standings-2024"
+        }
+      ],
+      "shareDetails": {
+        "background": "常驻香港的英文圈成长股波段及中线交易员，早年边做企业全职工作边坚持每晚/周末翻图，2024 年 USIC 股票组录得 +79.3%，2025 年跻身百万美元股票组斩获第 3 名（+140.4%），现于 SilverCape 担任组合经理。",
+        "coreStrategy": "纯正的机构级高动量成长波段系统，将“每天/每周末雷打不动翻阅数百张图表”作为无可替代的盘感护城河，并在回调重置初期主攻突破、在趋势拥挤中后期切换回踩买点。",
+        "executionRules": [
+          "A+ 标的七项硬清单：处于当季主线题材、强相对强度、周线呈对称多周大基底、日线出现波动率收缩（VCP）、临近 52 周/历史新高、距 50 日均线不超过 4 倍 ATR、且日均成交额 ≥5000 万美元并具 ≥4% 日波幅（ADR）。",
+          "拒绝追高红线：当日从日内低点（LoD）起的涨幅若已超过 60% ATR 一律不追；除非极热动量行情，否则常规耐心观察开盘前 30 分钟后再挂限价/止损触发单切入。",
+          "震荡市不换策略只调管理：保留相同形态标准，但在震荡市加快落袋（如在 3R 就先卖一半而非趋势期的 1/3）、限制单日最大新开仓数与单日最大风险。",
+          "数据化戒除 FOMO 与过度交易：把日志里每笔 FOMO/不该做的交易单独打标签并汇总真实盈亏，让惨痛数字倒逼行为彻底改变。"
+        ],
+        "riskManagement": "采用德鲁肯米勒式“利润垫（House Money）”年度节奏：每年年初归零起跑时只打稳健安打积累安全垫；直到当年盈利超过约 +20% YTD 且市场环境顺风、现有持仓展现强牵引力时才全面加速进攻（大赚 50%+ 后允许从净值高点承受 20%–25% 回撤以博取超大年收益）；若最近 5 笔连续止损且龙头转弱则立刻缩减风险。",
+        "keyInsight": "多数人在震荡市亏钱是因为来回切换策略导致风格漂移；真正的解法是守死同一套 A+ 清单、加快止盈、等过开盘 30 分钟，并用账本数字彻底处决你的 FOMO 单。",
+        "styleTags": [
+          "百万组第3名",
+          "7项量化A+清单",
+          "利润垫阶梯进攻"
+        ]
+      }
+    },
+    {
+      "id": "champ-285",
+      "num": "#285",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Emanuela Elias 埃马努埃拉·埃利亚斯",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2025 年度 $20,000+ 增强成长组第 4 名 (+259.9%)",
+      "topic": "为什么“不是兰博基尼式暴富，而是靠书面操作系统一砖一瓦复利”反而跑出了全美第 4 名的 +259.9%？",
+      "takeaway": "模仿 Emanuela 写盘前计划的方式：不要只写“看涨”或“看跌”，而要写成明确的三段式条件语句——“守住 A 点看 B；失守 A 看 C；跌破 C 且反抽收不回立刻切换防守”。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025",
+      "paper": "paper-2026-12-09-10-2139-ssrn-7764658",
+      "paperTitle": "碰到期权墙就反手，和碰到普通整数位相比有优势吗？",
+      "method": "《The Trader Reset》通讯主理人，2019 年入市头两年因缺乏结构与情绪化补仓亏损数万美元，后来通过反复重写书面交易计划、不再把信心外包给他人，自 2021 年起持续稳定盈利并转为全职交易员，2025 年以 +259.9% 夺得 USIC 增强成长组第 4 名。她在公开周报中详述了自己的标普 SPX 关键结构位推演与个股期权波段细则：紧盯均线收拢压缩区间、预先画清“守住做轮动/跌破且无法收回即切换风险状态”的硬坐标，且在大幅跳空 30% 后耐心等待缺口回踩企稳再二次用期权介入。",
+      "methodUrl": "https://thetraderreset.com/p/not-lambo-money",
+      "medium": "英文个人周报与实盘拆解",
+      "disclosureStatus": "public",
+      "statusLabel": "《The Trader Reset》主理人，公开从连亏数万美元到全职盈利的书面交易操作系统",
+      "extraSources": [
+        {
+          "label": "USIC 2025 官方终榜核验（增强成长组第 4 名 +259.9%）",
+          "url": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025"
+        }
+      ],
+      "shareDetails": {
+        "background": "2019 年起步、头两年亏损数万美元后彻底转向纪律化建设的女性全职期权与股票交易员。自 2021 年起实现连续多年稳定盈利、清偿全部债务，并于 2025 年斩获 USIC 增强成长组第 4 名（+259.9%）。",
+        "coreStrategy": "围绕标普指数（SPX）关键结构位与个股期权波段构建“适配自身神经系统与心理节奏的书面操作系统”，反对暴富赌博思维，专注一砖一瓦的可持续期权现金流与结构突破复利。",
+        "executionRules": [
+          "三段式关键价位地图：盘前精准标出核心多空分界线（如守住某位向上轮动、跌破看次级支撑、跌破且反抽无法收回则立刻判定格局转弱并改变风控等级）。",
+          "捕捉均线收敛压缩：重点盯防均线收紧、连续一周日内波幅持续收窄的蓄势区，等真实方向有效突破并站稳再顺势站队。",
+          "绝不追大跳空高潮：当个股自基底急拉近 30% 并跳空高开后，即使已持有正股也耐心等待缺口起点/缺口 K 线低点回测或横向消化出明确新枢轴，再重新动用期权加码。",
+          "区分周线早期反转与成熟多头：若周线仍位于主要均线下方，清醒将其定性为“早期反转”而非全面牛市，相应克制仓位期待。"
+        ],
+        "riskManagement": "从早期“不断往亏损账户续钱想一次回本”的深渊中爬出，把所有规则落实为反复迭代的书面 Operating System；不再依赖外部喊单，由自己对每一笔交易结果负 100% 责任。",
+        "keyInsight": "把信心外包给任何导师或社群终究会在高压行情中崩溃——建立一套贴合自己性格、写死价位应对剧本的书面操作系统，才是一砖一瓦复利的真正起点。",
+        "styleTags": [
+          "书面操作系统",
+          "三段式关键价位",
+          "期权稳健复利"
+        ]
+      }
+    },
+    {
+      "id": "champ-286",
+      "num": "#286",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Steve McIntosh 史蒂夫·麦金托什",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (MMVR $1M+ 百万美元股票组) 2025 年度第 6 名 (+70.0%，Nighthawk Management Group)",
+      "topic": "经历 2018 年 Volmageddon 爆仓惨剧后，连续创业 20 年的企业家如何用“3–5% 试仓 + 0.1%–0.2% 风险”在百万美元账户赚出 +70%？",
+      "takeaway": "把你的百万或小资金建仓流程改成创业试错思维：先投 3%–5% 最小可行仓位（MVP）验证市场买单意愿，跑出利润垫再逐级追加至 12%–15%，验证失败仅亏 0.1%–0.2% 立刻离场。",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025",
+      "paper": "paper-300-005-L14",
+      "paperTitle": "2020年3月三次熔断日的ES逐笔回放：订单流、流动性与成交聚集度",
+      "method": "拥有 20 年创业公司创办经验的企业家与 Nighthawk Management Group 负责人，曾亲历 2018 年 Volmageddon 波动率崩盘并遭遇爆仓重创，后从日内交易彻底转型为“把交易当正规公司运营”的领涨股波段体系，2025 年在 USIC 百万美元股票组斩获第 6 名（+70.0%）。他在 2026 年 TraderLion 播客中逐条公开了精确仓位与四套入场形态：平底箱体突破、下破收回（Undercut & Reclaim）、抬高底点与 6/20 均线交叉；每笔仅以 3%–5% 小试仓起手，走强后再金字塔加至 12%–15%，单笔净风险严控在惊人的 0.1%–0.2%。",
+      "methodUrl": "https://podcasts.apple.com/us/podcast/how-steve-mcintosh-went-from-blowing-up-accounts-to/id1586336923?i=1000750810142",
+      "medium": "英文播客专访",
+      "disclosureStatus": "public",
+      "statusLabel": "有 TraderLion 2026 英文播客长访谈，公开 3–5% 初仓与 0.1%–0.2% 极微风险体系",
+      "extraSources": [
+        {
+          "label": "YouTube 播客：把交易当成一门创业生意来经营",
+          "url": "https://music.youtube.com/podcast/Qf1Kl3sF3jI"
+        },
+        {
+          "label": "USIC 2025 官方终榜核验（$1M+ 股票组第 6 名 +70.0%）",
+          "url": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025"
+        }
+      ],
+      "shareDetails": {
+        "background": "20 年连续创业者、Nighthawk Management Group 主理人，早年曾在 2018 年 Volmageddon 灾难中重创爆仓，后放弃耗神日内交易、将商业化系统经营理念注入波段交易，2025 年获 USIC $1M+ 百万美元股票组第 6 名（+70.0%）。",
+        "coreStrategy": "企业级极微风险金字塔波段系统：把每一笔初始建仓当作低成本商业试探，仅在市场用价格涨幅验证逻辑正确后才逐级追加资本，彻底杜绝单次黑天鹅击穿账户。",
+        "executionRules": [
+          "四套标准化波段形态：平底箱体突破（Flat Base Breakouts）、下破关键支撑后迅速收回（Undercut & Reclaims）、趋势中抬高底点（Higher Lows）以及 6/20 均线金叉共振。",
+          "3–5% 轻试仓起手、盈利金字塔加码：初仓仅占账户 3%–5%，绝不一上来就满仓赌方向；只有标的走出正反馈并抬升保护后，才逐步加码到 12%–15% 的主力仓位。",
+          "以“商业运营 KPI”逐根 K 线复盘每一笔真实进场、加仓、减仓与出场动作，拒绝任何不可复制的随性赌单。"
+        ],
+        "riskManagement": "单笔目标账户风险低至 0.1%–0.2%——这是经历 Volmageddon 爆仓后刻进骨子里的生存底线：宁可多试几次极微成本的错单，也绝不允许任何单日跳空或波动率暴涨重创百万美元本金。",
+        "keyInsight": "把创业公司的“小步试错、验证有效再放大投入”搬进交易室：3%–5% 试仓、0.1%–0.2% 风险，既能让你夜夜安眠，又能在一轮顺风年稳稳跑出 +70%。",
+        "styleTags": [
+          "0.1-0.2%超低风险",
+          "3-5%初仓金字塔",
+          "Volmageddon重生"
+        ]
+      }
+    },
+    {
+      "id": "champ-287",
+      "num": "#287",
+      "part": "PART 04",
+      "category": "2020-2026 新锐审计与公开实盘派",
+      "author": "Alfredo Holguin 阿尔弗雷多·霍尔金",
+      "role": "其他完赛名次",
+      "verification": "全美投资锦标赛 (USIC) 2025 年度 $20,000+ 增强成长组第 9 名 (+100.2%，官方新闻稿特别致敬的完全失明期权选手)",
+      "topic": "一位完全失明、根本看不到任何 K 线图表的期权交易员，凭什么单靠一张 Excel 公式表和电话下单一年赚出 +100.2%？",
+      "takeaway": "问自己一个扎心问题：一位完全看不见屏幕的选手靠 150 只白名单 + 200 日均线 + 权利金公式都能年化翻倍，你每天盯着 6 块屏幕红绿闪烁，究竟是帮你增加了优势，还是制造了 99% 的情绪噪音？",
+      "recordUrl": "https://financial-competitions.com/previousstandings/2026/1/24/december-standings-2025",
+      "paper": "paper-2026-12-22-2612_30542",
+      "paperTitle": "期权对冲调得越勤，风险就越小吗？",
+      "method": "加州圣地亚哥完全失明的职业期权交易员，在 2025 年 USIC 增强成长组以 +100.2% 位列全美第 9 名，成为整部锦标赛历史上最震撼人心的实证案例之一。他在 2026 年英文视频中完整演示了自己的极简无图系统：根本不看五花八门的 K 线和盘口噪音，只维护约 150 只高流动性核心标的池，在自编 Excel 中按下 `Ctrl+Shift+R` 刷新 5 秒——自动筛出股价位于 200 日均线上方的标的并按权利金收益率排序挑出约 15 只，再逐一打电话让经纪人下达周度卖出看跌期权（Weekly Put Selling）指令。",
+      "methodUrl": "https://www.youtube.com/watch?v=SIh7tXQjTks",
+      "medium": "英文视频访谈",
+      "disclosureStatus": "public",
+      "statusLabel": "有 2026 年英文实战视频访谈，公开全自动 Excel 200 日均线周度卖 Put 筛选流程",
+      "extraSources": [
+        {
+          "label": "Holguin Trades 官网：完全失明期权交易员的系统哲学",
+          "url": "https://holguintrades.com/"
+        },
+        {
+          "label": "YouTube 播客：+100.2% 审计收益背后如何靠零噪音系统制胜",
+          "url": "https://music.youtube.com/podcast/ki4cqrTM4Uo"
+        }
+      ],
+      "shareDetails": {
+        "background": "居住在加州圣地亚哥的完全失明期权交易员与演讲者，2025 年在全美投资锦标赛（USIC）$20,000+ 增强成长组以 +100.2% 斩获第 9 名，其真实事迹震撼了整个英文专业交易界。",
+        "coreStrategy": "彻底剥离视觉噪音与盘中情绪干扰的“纯数据公式周度卖 Put 体系”：不靠主观盯 K 线猜涨跌，而是把大趋势安全垫（200 日均线上方）与期权时间价值权利金溢价全部转化为客观排序公式。",
+        "executionRules": [
+          "固定高质量标的池：全年只专注维护约 150 只高流动性、基本面扎实的熟悉标的，不四处追逐陌生垃圾股。",
+          "200 日均线多头铁过滤：只在股价运行于 200 日移动平均线之上的上升大趋势标的中卖出看跌期权（Short Puts），避开深跌接飞刀。",
+          "5 秒全自动 Excel 量化排序：一键按 `Ctrl+Shift+R` 刷新全部报价，公式在 5 秒内过滤出当日约 15 只兼具更高隐含权利金与更优盈亏结构的候选合约。",
+          "电话冷静执行：聚焦排在最前面的高胜率标的，直接致电经纪人按既定参数下单，彻底免疫盘口闪烁带来的冲动追单。"
+        ],
+        "riskManagement": "通过“150 只流动性白名单 + 200 日均线长期趋势过滤 + 客观公式替代人眼情绪”三层护栏压缩风险；同时作为周度期权卖方策略，客观上也需警惕极端黑天鹅跳空风险，严控单一标的保证金占用。",
+        "keyInsight": "最顶尖的去噪工具往往不是更贵的看盘终端——当你把趋势过滤、标的池和赔率排序全变成冷冰冰的 5 秒表格公式，你连“看不见 K 线”都能打败 95% 沉迷盯盘的交易员。",
+        "styleTags": [
+          "无图公式化交易",
+          "200日均线卖Put",
+          "零视觉噪音纪律"
+        ]
+      }
+    },
+    {
       "id": "champ-001",
       "num": "#001",
       "part": "PART 01",
