@@ -580,6 +580,65 @@
       background: #614011;
     }
 
+    /* ==================== 复盘卡片图表截图大图预览 ==================== */
+    .trade-shot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .trade-shot-grid.is-single {
+      grid-template-columns: minmax(0, 640px);
+    }
+    .trade-shot-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: #060a12;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .trade-shot-card:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 12px 28px -12px rgba(59, 130, 246, 0.45);
+    }
+    .trade-shot-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 440px;
+      object-fit: contain;
+    }
+    .trade-shot-grid:not(.is-single) .trade-shot-img {
+      max-height: 360px;
+    }
+    .trade-shot-zoom-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      color: #e2e8f0;
+      background: rgba(9, 13, 22, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      pointer-events: none;
+    }
+    .trade-shot-card:hover .trade-shot-zoom-badge {
+      opacity: 1;
+    }
+
     /* ==================== 手机端专属排版与滚动优化（< 768px） ==================== */
     @media (max-width: 767px) {
       html, body {
@@ -667,6 +726,15 @@
       #view-forecast-calendar .mb-5,
       #view-study-calendar .mb-5 {
         margin-bottom: 10px !important;
+      }
+      .trade-shot-grid,
+      .trade-shot-grid.is-single {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .trade-shot-img,
+      .trade-shot-grid:not(.is-single) .trade-shot-img {
+        max-height: 320px;
       }
     }
   </style>
@@ -3750,10 +3818,13 @@
 
       const imagesHtml = (t.images && t.images.length > 0) ? `
         <div class="mt-3 pt-3 border-t border-slate-800/60">
-          <span class="text-slate-500 text-[11px] block mb-2"><i class="fa-solid fa-images mr-1"></i>图表截图 (${t.images.length})</span>
-          <div class="flex flex-wrap gap-2">
-            ${t.images.map(img => `
-              <img src="${img}" onclick="openImageModal('${img}')" class="w-20 h-14 object-cover rounded-lg border border-slate-700 hover:border-blue-500 cursor-pointer transition">
+          <span class="text-slate-500 text-[11px] block mb-2"><i class="fa-solid fa-images text-blue-400 mr-1"></i>图表截图 (${t.images.length}) · 点击可放大查看</span>
+          <div class="trade-shot-grid ${t.images.length === 1 ? 'is-single' : ''}">
+            ${t.images.map((img, idx) => `
+              <div class="trade-shot-card" onclick="openImageModal(this.querySelector('img').src)" title="点击放大查看图表 #${idx + 1}">
+                <img src="${img}" alt="图表截图 ${idx + 1}" loading="lazy" class="trade-shot-img">
+                <span class="trade-shot-zoom-badge"><i class="fa-solid fa-magnifying-glass-plus text-[10px]"></i>点击放大</span>
+              </div>
             `).join('')}
           </div>
         </div>
