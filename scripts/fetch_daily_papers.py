@@ -72,6 +72,8 @@ GEMINI_MODELS = [
     "gemini-3.5-flash",
     "gemini-3-flash-preview",
     "gemini-flash-latest",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
 ]
 
 MAX_PAPERS_PER_RUN = int(os.environ.get("MAX_PAPERS_PER_RUN", "2"))
@@ -225,9 +227,15 @@ def call_gemini_summarize(paper: dict, api_key: str) -> dict:
                 raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
                 raw_text = re.sub(r"\s*```$", "", raw_text)
                 parsed = json.loads(raw_text)
-                if parsed.get("title") and parsed.get("practicalImpact"):
+                if isinstance(parsed, list) and parsed and isinstance(parsed[0], dict):
+                    parsed = parsed[0]
+                if isinstance(parsed, dict) and all(
+                    format_multiline_field(parsed.get(f))
+                    for f in ("title", "summary", "practicalImpact", "actionItems", "limitations")
+                ):
                     print(f"[OK] ({model}) {paper['published']} -> {parsed['title']}")
                     return parsed
+                last_err = f"{model} 返回字段不完整: {sorted(parsed.keys()) if isinstance(parsed, dict) else type(parsed).__name__}"
             except urllib.error.HTTPError as e:
                 err_body = ""
                 try:
@@ -375,6 +383,10 @@ def main() -> int:
             res = call_gemini_summarize(p, api_key)
             added.append(build_entry(p, res, d))
             time.sleep(1.5)
+
+    if not added:
+        print(f"[DONE] 本次无新增论文，保持现有 {len(existing)} 篇不变 -> {DATA_FILE}")
+        return 0
 
     merged = added + existing
     # 年度专题不随每日更新滚出存档。

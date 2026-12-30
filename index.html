@@ -676,10 +676,10 @@
   <link rel="stylesheet" href="./assets/library.css?v=20261223-8">
   <link rel="stylesheet" href="./assets/announcements.css?v=20261223-1">
   <script src="./assets/study.js?v=20261225-1" defer></script>
-  <script src="./assets/bookshelf.js?v=20261224-10" defer></script>
+  <script src="./assets/bookshelf.js?v=20261230-1" defer></script>
   <script src="./assets/library-sync.js?v=20261223-8" defer></script>
   <script src="./assets/library.js?v=20261223-8" defer></script>
-  <script src="./assets/announcements.js?v=20261224-4" defer></script>
+  <script src="./assets/announcements.js?v=20261230-1" defer></script>
   <script src="./assets/playbook.js?v=20261223-3" defer></script>
   <script src="./assets/factors.js?v=20261222-2" defer></script>
 </head>
@@ -4203,17 +4203,20 @@
       const renderSummaryBlock = (text) => {
         const str = String(text || '');
         if (n.announcementFileId && !n.announcementPaperIndex && str.length > 720) {
-          const preview = str.slice(0, 700).trimEnd() + '…';
+          const splitAt = str.lastIndexOf('\n', 700);
+          const cut = splitAt > 420 ? splitAt : 700;
+          const preview = str.slice(0, cut).trimEnd();
+          const rest = str.slice(cut).trimStart();
           return `
             <div class="study-note-body text-xs leading-relaxed whitespace-pre-line p-3.5 rounded-xl border">
               <div class="text-[11px] font-bold mb-1.5 flex items-center gap-1.5" style="color: #047857;">
                 <i class="fa-solid fa-file-lines"></i> 期货交易研究综述 · 报告正文摘录
               </div>
-              <div>${escapeHtml(preview)}</div>
-              <details class="mt-2.5">
-                <summary class="cursor-pointer text-[11px] font-semibold" style="color: #077659;">展开查看完整提取正文</summary>
-                <div class="mt-2 pt-2 border-t border-emerald-200/70 whitespace-pre-line">${escapeHtml(str)}</div>
-              </details>
+              <div>${escapeHtml(preview)}${rest ? '…' : ''}</div>
+              ${rest ? `<details class="mt-2.5">
+                <summary class="cursor-pointer text-[11px] font-semibold" style="color: #077659;">展开查看剩余提取正文</summary>
+                <div class="mt-2 pt-2 border-t border-emerald-200/70 whitespace-pre-line">${escapeHtml(rest)}</div>
+              </details>` : ''}
             </div>
           `;
         }
@@ -4512,7 +4515,7 @@
 
     // ==================== 每日公告「期货交易研究综述」按单篇自动拆条入库学习日历与全部笔记 ====================
     const DISMISSED_ANN_NOTES_KEY = 'tradelog_dismissed_ann_notes_v1';
-    const ANN_SPLIT_VERSION = 2;
+    const ANN_SPLIT_VERSION = 3;
 
     function getDismissedAnnouncementIds() {
       try {

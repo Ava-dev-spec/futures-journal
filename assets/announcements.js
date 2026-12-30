@@ -556,42 +556,104 @@ const DailyAnnouncements = (() => {
     return String(raw || '')
       .replace(/[\u2F00-\u2FDF\uF900-\uFAFF\uFB00-\uFB06]/g, ch => ch.normalize('NFKC'))
       .replace(CJK_RADICAL_RE, ch => CJK_RADICAL_MAP[ch] || ch)
-      .replace(/[\u2012\u2013]/g, '-')
-      .replace(/\r\n?/g, '\n');
+      .replace(/[\u2012\u2013\u2212]/g, '-')
+      .replace(/\r\n?/g, '\n')
+      // 清理 PDF 两端对齐在中文字符与中文标点间插入的多余空格（保留 ｜ 与 · 分隔符）
+      .replace(/([\u4e00-\u9fff，。！？；：、（）《》“”‘’【】])[ \t]+(?=[\u4e00-\u9fff，。！？；：、（）《》“”‘’【】])/g, '$1')
+      .replace(/([（《“‘【，。！？；：、])[ \t]+/g, '$1')
+      .replace(/[ \t]+([）》”’】])/g, '$1');
+  }
+
+  function joinUrlOrLine(prev, next) {
+    if (!prev) return next;
+    if (!next) return prev;
+    if (/https?:\/\/\S*$/.test(prev) && !/\s/.test(next) && !/^https?:\/\//i.test(next)) {
+      return prev + next;
+    }
+    const tail = (prev.match(/\S+$/) || [''])[0];
+    const head = next.split(/\s/)[0];
+    if (tail && head && /^https?:\/\//i.test(tail + head) && !/^https?:\/\//i.test(tail)) {
+      return prev + next;
+    }
+    return null;
   }
 
   function smartJoinLines(prev, next) {
     if (!prev) return next;
     if (!next) return prev;
+    const urlJoined = joinUrlOrLine(prev, next);
+    if (urlJoined !== null) return urlJoined;
+    if (/[A-Za-z0-9]-$/.test(prev) && /^[A-Za-z0-9]/.test(next)) return prev + next;
     const a = prev[prev.length - 1];
     const b = next[0];
-    if (/[A-Za-z0-9.,;:!?)\]]/.test(a) && /[A-Za-z0-9(\[]/.test(b)) return prev + ' ' + next;
+    if (/[A-Za-z0-9.,;:!?=)\]]/.test(a) && /[A-Za-z0-9(\[]/.test(b)) return prev + ' ' + next;
     return prev + next;
   }
 
+  function isMetricHeadline(line) {
+    const s = String(line || '').trim();
+    if (!s || s.length > 26 || /[。！？；：:]$/.test(s)) return false;
+    return /\d/.test(s) && !/^(?:第[一二三四五六七八九十]|一、|二、|三、)/.test(s);
+  }
+
   function reflowPdfParagraphs(lines) {
-    const paras = [];
-    let cur = '';
-    const isNewBlock = line =>
-      /^(?:[•·\-]\s|\d+[\.、\)]\s|第[一二三四五六七八九十]+[，,、]|[^\s：:]{2,26}[：:])/.test(line);
+    const blocks = [];
+    let curBlock = [];
     for (const raw of lines) {
-      const line = raw.trim();
-      if (!line) continue;
-      if (!cur) { cur = line; continue; }
-      if (/[。！？；]$/.test(cur) || isNewBlock(line)) {
-        paras.push(cur);
-        cur = line;
-      } else {
-        cur = smartJoinLines(cur, line);
+      const line = String(raw || '').trim();
+      if (!line) {
+        if (curBlock.length) {
+          blocks.push(curBlock);
+          curBlock = [];
+        }
+        continue;
+      }
+      curBlock.push(line);
+    }
+    if (curBlock.length) blocks.push(curBlock);
+
+    const isExplicitList = line => /^(?:[•·\-]\s|\d+[\.、\)]\s)/.test(line);
+    const isLabelBlock = line => /^(?:第[一二三四五六七八九十]+[，,、]|[^\s：:]{2,32}[：:])/.test(line);
+
+    const paras = [];
+    let prevWasMetric = false;
+    for (const blk of blocks) {
+      // 识别横向 KPI 指标卡：首行为简短数字指标，后续为无句号说明
+      if (blk.length >= 2 && isMetricHeadline(blk[0]) && blk.slice(1).every(l => l.length <= 32)) {
+        const desc = blk.slice(1).reduce((acc, l) => smartJoinLines(acc, l), '');
+        if (desc && desc.length <= 84 && !/[。！？]$/.test(desc)) {
+          paras.push(`• ${blk[0]}：${desc}`);
+          prevWasMetric = true;
+          continue;
+        }
+      }
+      let cur = '';
+      for (const line of blk) {
+        if (!cur) { cur = line; continue; }
+        const curDone = /[。！？；]$/.test(cur);
+        if (curDone || isExplicitList(line) || (/[。！？；”’）]$/.test(cur) && isLabelBlock(line))) {
+          paras.push(cur);
+          cur = line;
+        } else {
+          cur = smartJoinLines(cur, line);
+        }
+      }
+      if (cur) {
+        // 若上一块不是指标卡且以半截句子结尾（跨页/跨栏截断），且当前块非列表项，则续接回上一段
+        if (!prevWasMetric && paras.length && !/[。！？；：:”’）\]]$/.test(paras[paras.length - 1]) && !isExplicitList(cur)) {
+          paras[paras.length - 1] = smartJoinLines(paras[paras.length - 1], cur);
+        } else {
+          paras.push(cur);
+        }
+        prevWasMetric = false;
       }
     }
-    if (cur) paras.push(cur);
     return paras.join('\n');
   }
 
   function parseReferenceSection(lines) {
     const refs = new Map();
-    const startIdx = lines.findIndex(x => /^(?:[三四五六]、\s*)?(?:原始论文参考链接|参考来源链接|参考文献)/.test(x.line));
+    const startIdx = lines.findIndex(x => x.line && /^(?:[三四五六]、\s*)?(?:原始论文参考链接|参考来源链接|参考文献)/.test(x.line));
     if (startIdx < 0) return refs;
     let curNum = 0;
     let buf = [];
@@ -599,7 +661,9 @@ const DailyAnnouncements = (() => {
       if (!curNum || !buf.length) return;
       const joined = buf.reduce((acc, s) => {
         if (!acc) return s;
-        if (/https?:\/\/\S*$/.test(acc) && !/\s/.test(s) && !/^https?:/.test(s)) return acc + s;
+        const urlJoined = joinUrlOrLine(acc, s);
+        if (urlJoined !== null) return urlJoined;
+        if (/[A-Za-z0-9]-$/.test(acc) && /^[A-Za-z0-9]/.test(s)) return acc + s;
         return acc + ' ' + s;
       }, '');
       const urlMatch = joined.match(/https?:\/\/[^\s)）\]】]+/);
@@ -613,6 +677,7 @@ const DailyAnnouncements = (() => {
     };
     for (let i = startIdx + 1; i < lines.length; i++) {
       const line = lines[i].line;
+      if (!line) continue;
       const m = line.match(/^(\d{1,2})\.\s+(.+)$/);
       if (m) {
         flush();
@@ -640,48 +705,169 @@ const DailyAnnouncements = (() => {
       .slice(0, 3);
   }
 
+  const META_KEY_RE = /^(英文原题|英文标题|原文标题|原题|作者与出处|作者与来源|作者|来源|出处|期刊|发表|原文链接|原文|链接|URL)\s*[：:]\s*(.*)$/i;
+  const META_INLINE_SPLIT_RE = /\s*[|｜]\s*(?=(?:英文原题|英文标题|原文标题|原题|作者与出处|作者与来源|作者|来源|出处|期刊|发表|原文链接|原文|链接|URL)\s*[：:])/i;
+  const PAPER_LOOKAHEAD_RE = /(?:英文原题|英文标题|原文标题|原题|作者(?:与(?:出处|来源))?|来源|出处|原文(?:链接)?|链接)[：:]|论文讲了啥/i;
+
+  function parsePaperMetaLines(metaLines) {
+    const records = [];
+    const pushSegment = seg => {
+      const trimmed = seg.trim();
+      if (!trimmed) return;
+      const m = trimmed.match(META_KEY_RE);
+      if (m) {
+        records.push({ key: m[1].toUpperCase(), rawKey: m[1], value: m[2].trim() });
+      } else if (records.length) {
+        const last = records[records.length - 1];
+        last.value = smartJoinLines(last.value, trimmed);
+      } else {
+        records.push({ key: '_RAW', rawKey: '', value: trimmed });
+      }
+    };
+
+    for (const raw of metaLines) {
+      const line = String(raw || '').trim();
+      if (!line) continue;
+      for (const seg of line.split(META_INLINE_SPLIT_RE)) {
+        pushSegment(seg);
+      }
+    }
+
+    let englishTitle = '';
+    let author = '';
+    let venue = '';
+    let sourceUrl = '';
+
+    for (const rec of records) {
+      const val = rec.value.trim();
+      if (!val) continue;
+      const urlHit = val.match(/https?:\/\/[^\s|｜)）\]】]+/);
+      if (urlHit && !sourceUrl) {
+        sourceUrl = urlHit[0].replace(/[.,;。，；]+$/, '');
+      }
+      const k = rec.rawKey;
+      if (/^(?:英文原题|英文标题|原文标题|原题)$/.test(k)) {
+        if (!englishTitle) englishTitle = val;
+      } else if (k === '原文') {
+        if (!/^https?:\/\//i.test(val) && !englishTitle) englishTitle = val;
+      } else if (/^作者与(?:出处|来源)$/.test(k)) {
+        const cleanVal = val.replace(/https?:\/\/\S+/g, '').trim();
+        const pipeParts = cleanVal.split(/\s*[|｜]\s*/).map(s => s.trim()).filter(Boolean);
+        if (pipeParts.length >= 2) {
+          if (!author) author = pipeParts[0];
+          if (!venue) venue = pipeParts.slice(1).join(' · ');
+        } else {
+          const dotParts = cleanVal.split(/\s*[·•]\s*/).map(s => s.trim()).filter(Boolean);
+          if (dotParts.length >= 2) {
+            if (!author) author = dotParts[0];
+            if (!venue) venue = dotParts.slice(1).join(' · ');
+          } else if (!author) {
+            author = cleanVal;
+          }
+        }
+      } else if (k === '作者') {
+        if (!author) author = val.replace(/https?:\/\/\S+/g, '').replace(/\s*[|｜·•]+\s*$/, '').trim();
+      } else if (/^(?:来源|出处|期刊|发表)$/.test(k)) {
+        if (!venue) venue = val.replace(/https?:\/\/\S+/g, '').replace(/\s*[|｜·•]+\s*$/, '').trim();
+      }
+    }
+
+    return {
+      englishTitle: englishTitle.trim(),
+      author: author.replace(/\s*[|｜·•]+\s*$/, '').trim(),
+      venue: venue.replace(/\s*[|｜·•]+\s*$/, '').trim(),
+      sourceUrl
+    };
+  }
+
+  function isPageHeaderFooterLine(line) {
+    return /^第\s*\d+\s*页(?:\s*\/\s*共\s*\d+\s*页)?(?:\s*期货交易|\s*英文期货|$)/.test(line);
+  }
+
   function parseResearchOverviewPdf(pages) {
     if (!Array.isArray(pages) || !pages.length) return [];
     const allLines = [];
     for (const p of pages) {
       const norm = normalizePdfText(p.text);
+      let skipBlankAfterHeader = false;
       for (const raw of norm.split('\n')) {
         const line = raw.trim();
-        if (!line) continue;
-        if (/^第\s*\d+\s*页(?:\s*\/\s*共\s*\d+\s*页)?(?:\s*期货交易|\s*英文期货|$)/.test(line)) continue;
+        if (!line) {
+          if (skipBlankAfterHeader) continue;
+          if (allLines.length && allLines[allLines.length - 1].line !== '') {
+            allLines.push({ page: p.page, line: '' });
+          }
+          continue;
+        }
+        if (isPageHeaderFooterLine(line)) {
+          skipBlankAfterHeader = true;
+          continue;
+        }
+        skipBlankAfterHeader = false;
         allLines.push({ page: p.page, line });
       }
     }
     if (!allLines.length) return [];
 
     const refs = parseReferenceSection(allLines);
-    let endIdx = allLines.findIndex(x => /^(?:[三四五六]、\s*)?(?:本期)?(?:跨论文|原始论文参考链接|参考来源链接|参考文献)/.test(x.line));
+    let endIdx = allLines.findIndex(x => x.line && /^(?:[三四五六]、\s*)?(?:本期)?(?:跨论文|原始论文参考链接|参考来源链接|参考文献)/.test(x.line));
     if (endIdx < 0) endIdx = allLines.length;
     const bodyLines = allLines.slice(0, endIdx);
 
-    // 模板 A：论文 01：标题 ...
+    const lookaheadText = (idx, count = 10) => {
+      const picked = [];
+      for (let j = idx + 1; j < bodyLines.length && picked.length < count; j++) {
+        if (bodyLines[j].line) picked.push(bodyLines[j].line);
+      }
+      return picked.join('\n');
+    };
+    const prevNonBlankLine = (idx, minIdx = 0) => {
+      for (let j = idx - 1; j >= minIdx; j--) {
+        if (bodyLines[j].line) return bodyLines[j].line;
+      }
+      return '';
+    };
+
+    // 模板 A：论文 01：标题 / 论文 1：标题 / Paper 01：标题
     let starts = [];
     for (let i = 0; i < bodyLines.length; i++) {
-      const m = bodyLines[i].line.match(/^论文\s*0?(\d{1,2})\s*[：:]\s*(.*)$/);
+      const line = bodyLines[i].line;
+      if (!line) continue;
+      const m = line.match(/^(?:论文|篇目|Paper)\s*0?(\d{1,2})\s*[：:｜|]\s*(.*)$/i);
       if (m) {
         starts.push({ idx: i, num: Number(m[1]), firstTitle: m[2].trim(), page: bodyLines[i].page, format: 'A', preTag: '' });
+      }
+    }
+
+    // 模板 C：01｜标题 / 02|标题（2026-12-30 起 Gemini 新版简报格式）
+    if (starts.length < 2) {
+      starts = [];
+      for (let i = 0; i < bodyLines.length; i++) {
+        const line = bodyLines[i].line;
+        if (!line) continue;
+        const m = line.match(/^0?(\d{1,2})\s*[｜|]\s*(.+)$/);
+        if (!m) continue;
+        if (!PAPER_LOOKAHEAD_RE.test(lookaheadText(i, 10))) continue;
+        const prev = prevNonBlankLine(i, 0);
+        const preTag = /(?:批次|扩展|·)/.test(prev) && prev.length < 95 && !/[。！？]$/.test(prev) ? prev : '';
+        starts.push({ idx: i, num: Number(m[1]), firstTitle: m[2].trim(), page: bodyLines[i].page, format: 'C', preTag });
       }
     }
 
     // 模板 B：二、逐篇精读与实盘转化 -> 1. 标题 ...
     if (starts.length < 2) {
       starts = [];
-      const sec2 = bodyLines.findIndex(x => /^二、\s*(?:逐篇精读|精读|论文精读)/.test(x.line));
+      const sec2 = bodyLines.findIndex(x => x.line && /^二、\s*(?:逐篇精读|精读|论文精读)/.test(x.line));
       const from = sec2 >= 0 ? sec2 + 1 : 0;
       for (let i = from; i < bodyLines.length; i++) {
-        const m = bodyLines[i].line.match(/^(\d{1,2})\.\s+(.+)$/);
+        const line = bodyLines[i].line;
+        if (!line) continue;
+        const m = line.match(/^0?(\d{1,2})[\.、]\s+(.+)$/);
         if (!m) continue;
-        const num = Number(m[1]);
-        const lookahead = bodyLines.slice(i + 1, i + 8).map(x => x.line).join('\n');
-        if (/(?:作者|作者与出处|出处|原文)[：:]|论文讲了啥/.test(lookahead)) {
-          const prev = i > from ? bodyLines[i - 1].line : '';
+        if (PAPER_LOOKAHEAD_RE.test(lookaheadText(i, 10))) {
+          const prev = prevNonBlankLine(i, from);
           const preTag = /(?:批次|扩展|·)/.test(prev) && prev.length < 95 && !/[。！？]$/.test(prev) ? prev : '';
-          starts.push({ idx: i, num, firstTitle: m[2].trim(), page: bodyLines[i].page, format: 'B', preTag });
+          starts.push({ idx: i, num: Number(m[1]), firstTitle: m[2].trim(), page: bodyLines[i].page, format: 'B', preTag });
         }
       }
     }
@@ -691,32 +877,34 @@ const DailyAnnouncements = (() => {
       const cur = starts[s];
       const nextIdx = s + 1 < starts.length ? starts[s + 1].idx : bodyLines.length;
       let slice = bodyLines.slice(cur.idx + 1, nextIdx).map(x => x.line);
+      while (slice.length && slice[slice.length - 1] === '') slice.pop();
       if (s + 1 < starts.length && starts[s + 1].preTag && slice.length && slice[slice.length - 1] === starts[s + 1].preTag) {
         slice = slice.slice(0, -1);
       }
 
-      const isMetaStart = l => /^(?:作者|作者与出处|来源|出处|原文)[：:]/.test(l);
+      const isMetaStart = l => META_KEY_RE.test(l);
       const isSec1 = l => /^(?:[一1]、\s*)?论文讲了啥/.test(l);
       const isSec2 = l => /^(?:[二2]、\s*)?(?:对手工日内有什么用|对我的手工交易有什么用|实盘落地)/.test(l);
 
       let title = cur.firstTitle;
       let englishTitle = '';
       let i = 0;
-      while (i < slice.length && !isMetaStart(slice[i]) && !isSec1(slice[i]) && !isSec2(slice[i])) {
+      while (i < slice.length && (!slice[i] || (!isMetaStart(slice[i]) && !isSec1(slice[i]) && !isSec2(slice[i])))) {
         const l = slice[i];
+        i++;
+        if (!l) continue;
         const cjkCount = (l.match(/[\u4e00-\u9fff]/g) || []).length;
         const latinCount = (l.match(/[A-Za-z]/g) || []).length;
         if (latinCount >= 6 && cjkCount === 0) {
-          englishTitle = englishTitle ? englishTitle + ' ' + l : l;
+          englishTitle = englishTitle ? smartJoinLines(englishTitle, l) : l;
         } else {
           title = smartJoinLines(title, l);
         }
-        i++;
       }
 
       const metaLines = [];
-      while (i < slice.length && !isSec1(slice[i]) && !isSec2(slice[i])) {
-        metaLines.push(slice[i]);
+      while (i < slice.length && (!slice[i] || (!isSec1(slice[i]) && !isSec2(slice[i])))) {
+        if (slice[i]) metaLines.push(slice[i]);
         i++;
       }
 
@@ -725,27 +913,21 @@ const DailyAnnouncements = (() => {
       let mode = 'none';
       for (; i < slice.length; i++) {
         const l = slice[i];
-        if (isSec1(l)) { mode = 'sec1'; continue; }
-        if (isSec2(l)) { mode = 'sec2'; continue; }
+        if (l && isSec1(l)) { mode = 'sec1'; continue; }
+        if (l && isSec2(l)) { mode = 'sec2'; continue; }
         if (mode === 'sec2') sec2Lines.push(l);
-        else sec1Lines.push(l);
+        else if (mode === 'sec1') sec1Lines.push(l);
+        else if (l) sec1Lines.push(l);
       }
 
-      const metaJoined = metaLines.reduce((acc, l) => {
-        if (!acc) return l;
-        if (/https?:\/\/\S*$/.test(acc) && !/\s/.test(l) && !/^(?:作者|来源|出处|原文)/.test(l)) return acc + l;
-        return acc + ' ' + l;
-      }, '');
-      const urlMatch = metaJoined.match(/https?:\/\/[^\s|｜)）\]】]+/);
+      const meta = parsePaperMetaLines(metaLines);
       const ref = refs.get(cur.num) || {};
-      const sourceUrl = (urlMatch ? urlMatch[0].replace(/[.,;。，；]+$/, '') : '') || ref.url || '';
-      const finalEng = englishTitle || ref.englishTitle || '';
-      const authorMatch = metaJoined.match(/作者(?:与出处)?[：:]\s*([^|｜]+)/);
-      const venueMatch = metaJoined.match(/(?:来源|出处)[：:]\s*([^|｜]+)/);
+      const sourceUrl = meta.sourceUrl || ref.url || '';
+      const finalEng = meta.englishTitle || englishTitle || ref.englishTitle || '';
 
       const tagSet = new Set(extractPreTagChips(cur.preTag));
       const symPool = `${cur.preTag} ${title} ${sec2Lines.join(' ')}`;
-      for (const sym of ['NQ', 'ES', 'MNQ', 'MES', 'GC', 'SI', 'ZN', 'TY', 'ZB', 'CL', 'NG', 'VIX', 'BTC', 'HG']) {
+      for (const sym of ['NQ', 'ES', 'MNQ', 'MES', 'GC', 'SI', 'ZN', 'TY', 'ZB', 'CL', 'NG', 'RB', 'DX', '6E', '6J', 'SPY', 'VIX', 'BTC', 'HG']) {
         if (tagSet.size >= 4) break;
         if (new RegExp(`\\b${sym}\\b`).test(symPool)) tagSet.add(sym);
       }
@@ -760,8 +942,8 @@ const DailyAnnouncements = (() => {
         page: cur.page,
         title: cleanTitle,
         englishTitle: finalEng,
-        author: authorMatch ? authorMatch[1].replace(/https?:\/\/\S+/g, '').trim() : '',
-        venue: venueMatch ? venueMatch[1].replace(/https?:\/\/\S+/g, '').trim() : '',
+        author: meta.author,
+        venue: meta.venue,
         sourceUrl,
         summary,
         practicalImpact,
@@ -809,7 +991,12 @@ const DailyAnnouncements = (() => {
       const parsed = await Bookshelf.extractPdfText(blob, 30, 60000);
       if (!parsed || (!parsed.text && !(parsed.pages && parsed.pages.length))) return 0;
       const splitPapers = parseResearchOverviewPdf(parsed.pages || []);
-      const cleanText = normalizePdfText(parsed.text || '');
+      const cleanText = normalizePdfText(parsed.text || '')
+        .split('\n')
+        .filter(line => !isPageHeaderFooterLine(line.trim()))
+        .join('\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
       return window.syncAnnouncementReportsToStudyNotes(
         [toStudyReportEntry(file, {
           numPages: parsed.numPages,

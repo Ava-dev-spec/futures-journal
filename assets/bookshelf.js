@@ -844,23 +844,38 @@ function init(){
           const tc=await page.getTextContent();
           let pageBuf='';
           let prevY=null;
+          let prevEndX=null;
+          let prevFont=10;
           for(const item of tc.items||[]){
             const s=typeof item.str==='string'?item.str:'';
-            if(!s){
-              if(item.hasEOL)pageBuf+='\n';
-              continue;
-            }
-            const y=Array.isArray(item.transform)?Math.round(item.transform[5]):null;
+            if(!s)continue;
+            const tr=Array.isArray(item.transform)?item.transform:null;
+            const x=tr?Number(tr[4]):null;
+            const y=tr?Number(tr[5]):null;
+            const font=tr?Math.max(Math.abs(Number(tr[0])||0),Math.abs(Number(tr[3])||0),8):10;
             if(prevY!==null&&y!==null&&Math.abs(y-prevY)>4){
-              pageBuf+='\n';
+              const dy=prevY-y;
+              if(dy<-12||dy>Math.max(24,Math.max(prevFont,font)*2.15)){
+                pageBuf+='\n\n';
+              }else{
+                pageBuf+='\n';
+              }
             }else if(pageBuf&&!/[\s\n]$/.test(pageBuf)&&!/^[\s,.;:!?，。；：！？、）\])]/.test(s)){
               const lastCh=pageBuf[pageBuf.length-1];
               const firstCh=s[0];
-              if(/[A-Za-z0-9]/.test(lastCh)&&/[A-Za-z0-9]/.test(firstCh))pageBuf+=' ';
+              const gap=(prevEndX!==null&&x!==null)?(x-prevEndX):null;
+              const asciiBoundary=/[A-Za-z0-9.,;:!?)\]]/.test(lastCh)&&/[A-Za-z0-9(\[]/.test(firstCh);
+              if(gap!==null){
+                const threshold=Math.max(1.2,font*0.14);
+                if((asciiBoundary&&gap>threshold)||gap>font*0.75)pageBuf+=' ';
+              }else if(/[A-Za-z0-9]/.test(lastCh)&&/[A-Za-z0-9]/.test(firstCh)){
+                pageBuf+=' ';
+              }
             }
             pageBuf+=s;
-            if(item.hasEOL)pageBuf+='\n';
             prevY=y;
+            prevEndX=(x!==null)?(x+(Number(item.width)||0)):null;
+            prevFont=font;
           }
           const cleaned=pageBuf
             .replace(/[ \t]+\n/g,'\n')
